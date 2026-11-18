@@ -11,7 +11,6 @@ import {
   isXPathPolicy,
   type KazumiPolicy,
   type MediaInfo,
-  type SetHeaderRule,
 } from '@danmaku-anywhere/extension-protocol'
 import {
   injectMutation,
@@ -21,7 +20,6 @@ import {
 } from '@tanstack/angular-query'
 import Dexie, { type Table } from 'dexie'
 import {
-  concatMap,
   EMPTY,
   lastValueFrom,
   type Observable,
@@ -52,8 +50,6 @@ const POLICY_ORDER_KEY = 'policyOrder'
 // share one slot pool no matter who starts them or which keyword they belong
 // to.
 const SEARCH_CONCURRENCY = 3
-
-const SET_HEADERS_TIMEOUT_MS = 10_000
 
 class KazumiDb extends Dexie {
   policies!: Table<KazumiPolicy, string>
@@ -306,18 +302,6 @@ export class KazumiService {
     },
   }))
 
-  private async setRequestHeaders(headerRule: SetHeaderRule): Promise<void> {
-    try {
-      await lastValueFrom(
-        this.extensionMessagingService.single('setRequestHeaders', headerRule, {
-          timeoutMs: SET_HEADERS_TIMEOUT_MS,
-        })
-      )
-    } catch (err) {
-      console.warn('Failed to set request headers for media', err)
-    }
-  }
-
   constructor() {
     // set active policy when allPoliciesQuery resolves
     effect(() => {
@@ -422,15 +406,6 @@ export class KazumiService {
     const newStream$ = this.extensionMessagingService
       .stream('extractMedia', { url })
       .pipe(
-        concatMap(async (info: MediaInfo) => {
-          const origin = new URL(url).origin
-          await this.setRequestHeaders({
-            url: new URL(info.src).origin,
-            referer: origin,
-            origin,
-          })
-          return info
-        }),
         // convert stream to emit an array
         scan((acc, value) => [...acc, value], [] as MediaInfo[]),
         startWith([]),

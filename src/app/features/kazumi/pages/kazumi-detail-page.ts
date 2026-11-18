@@ -8,6 +8,7 @@ import {
   inject,
   input,
   linkedSignal,
+  type OnDestroy,
   signal,
   untracked,
 } from '@angular/core'
@@ -16,8 +17,9 @@ import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import type { MediaInfo } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
-import { defer, type Subscription, tap } from 'rxjs'
+import { concatMap, defer, type Subscription, tap } from 'rxjs'
 
+import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
 import { MaterialIcon } from '../../../shared/components/material-icon'
@@ -34,6 +36,7 @@ import { serializeError } from '../../../shared/utils/serializeError'
 import { CommentsTab } from '../../bangumi/components/comments-tab'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
 import { KazumiService } from '../services/kazumi.service'
+import { MediaHeaderRules } from '../services/media-header-rules'
 
 interface Episode {
   name: string
@@ -249,13 +252,16 @@ interface Episode {
     </div>
   `,
 })
-export class KazumiDetailPage {
+export class KazumiDetailPage implements OnDestroy {
   private kazumiService = inject(KazumiService)
   private bangumiService = inject(BangumiService)
   private router = inject(Router)
   private route = inject(ActivatedRoute)
   private readonly trackingService = inject(TrackingService)
   private readonly destroyRef = inject(DestroyRef)
+  private readonly headerRules = new MediaHeaderRules(
+    inject(ExtensionMessagingService)
+  )
 
   // query params
   readonly id = input(undefined, { transform: optionalNumberAttribute })
@@ -495,7 +501,13 @@ export class KazumiDetailPage {
     this.$mediaList.set([])
     // set url to empty string to unload the current video
     this.$videoUrl.set('')
+    void this.headerRules.releaseAll()
     this.subscribeMediaStream(episode.url)
+  }
+
+  ngOnDestroy() {
+    this.mediaSubscription?.unsubscribe()
+    void this.headerRules.releaseAll()
   }
 
   private updateUrlParams(params: { p?: number; e?: number }) {
@@ -536,6 +548,10 @@ export class KazumiDetailPage {
 
     this.mediaSubscription = defer(() => {
       return this.kazumiService.getMediaInfoStream(url).pipe(
+        concatMap(async (mediaInfo) => {
+          await this.headerRules.ensureAll(url, mediaInfo)
+          return mediaInfo
+        }),
         tap((mediaInfo) => {
           this.trackingService.track('fetchMediaInfo', {
             mediaInfo,

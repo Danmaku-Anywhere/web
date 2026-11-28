@@ -32,7 +32,7 @@ const LEAVE_MS = 300
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export function firstTabbable(root: Element | null): HTMLElement | null {
+function firstTabbable(root: Element | null): HTMLElement | null {
   if (!root) {
     return null
   }
@@ -48,10 +48,10 @@ export function firstTabbable(root: Element | null): HTMLElement | null {
     class: 'da-dialog-container',
   },
 })
-export class DialogContainer extends CdkDialogContainer {}
+class DialogContainer extends CdkDialogContainer {}
 
 @Injectable({ providedIn: 'root' })
-export class ScrollLock {
+class ScrollLock {
   private readonly document = inject(DOCUMENT)
   private count = 0
 

@@ -65,6 +65,18 @@ describe('Tooltip', () => {
     ).toBe(false)
   })
 
+  it('hides when its host is clicked', async () => {
+    const fixture = await render()
+    hover('now', 'mouseenter')
+    await wait(0)
+    await fixture.whenStable()
+
+    document.getElementById('now')?.click()
+    await fixture.whenStable()
+
+    expect(tooltip()).toBeNull()
+  })
+
   it('waits for the delay and never shows if the pointer leaves first', async () => {
     const fixture = await render()
 
@@ -95,6 +107,34 @@ describe('Tooltip', () => {
     await fixture.whenStable()
 
     fixture.destroy()
+
+    expect(tooltip()).toBeNull()
+  })
+
+  it('shows on focus and hides on blur', async () => {
+    const fixture = await render()
+    const button = document.getElementById('now') as HTMLElement
+
+    button.focus()
+    await wait(0)
+    await fixture.whenStable()
+    expect(tooltip()).not.toBeNull()
+
+    button.blur()
+    await fixture.whenStable()
+    expect(tooltip()).toBeNull()
+  })
+
+  it('hides on Escape', async () => {
+    const fixture = await render()
+    hover('now', 'mouseenter')
+    await wait(0)
+    await fixture.whenStable()
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    )
+    await fixture.whenStable()
 
     expect(tooltip()).toBeNull()
   })

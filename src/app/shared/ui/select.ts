@@ -57,7 +57,8 @@ let nextId = 0
       tabindex="0"
       aria-haspopup="listbox"
       [class.da-select-placeholder]="$selectedIndex() < 0"
-      [attr.aria-label]="$selectedIndex() < 0 ? placeholder() : $selectedLabel()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-labelledby]="ariaLabelledBy()"
       [attr.aria-expanded]="$open()"
       [attr.aria-controls]="$open() ? listId : null"
       [attr.aria-activedescendant]="$open() && $focused() >= 0 ? optionId($focused()) : null"
@@ -65,7 +66,7 @@ let nextId = 0
       (keydown)="onKeydown($event)"
       (blur)="onTouched?.()"
     >{{ $selectedIndex() < 0 ? placeholder() : $selectedLabel() }}</span>
-    <div class="da-select-dropdown" aria-hidden="true" (click)="toggle()">
+    <div class="da-select-dropdown" aria-hidden="true" (click)="toggle(); trigger.focus()">
       <svg class="da-select-dropdown-icon" daIcon="chevron-down"></svg>
     </div>
     <ng-template
@@ -115,6 +116,8 @@ export class Select implements ControlValueAccessor {
   optionValue = input<string>()
   placeholder = input<string>()
   size = input<'small'>()
+  ariaLabel = input<string>()
+  ariaLabelledBy = input<string>()
 
   protected readonly listId = `da-select-${nextId++}-list`
   protected readonly positions = POSITIONS

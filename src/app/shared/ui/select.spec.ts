@@ -12,6 +12,7 @@ import { Select } from './select'
       optionLabel="label"
       optionValue="value"
       placeholder="Pick a mode"
+      ariaLabel="Panel type"
       [(ngModel)]="value"
     />
     <button id="outside">Outside</button>
@@ -160,5 +161,23 @@ describe('Select', () => {
 
     expect(options()).toHaveLength(0)
     expect(document.activeElement).toBe(outside)
+  })
+
+  it('takes its name from ariaLabel, not from the value', async () => {
+    const fixture = await render()
+    fixture.componentInstance.value.set('cross')
+    await fixture.whenStable()
+
+    expect(trigger().getAttribute('aria-label')).toBe('Panel type')
+  })
+
+  it('focuses the trigger when the chevron opens it', async () => {
+    const fixture = await render()
+
+    document.querySelector<HTMLElement>('.da-select-dropdown')?.click()
+    await fixture.whenStable()
+
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(trigger())
   })
 })

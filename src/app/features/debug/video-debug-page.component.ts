@@ -201,6 +201,7 @@ interface DebugVideoSource {
                 [options]="$sourceOptions()"
                 [(ngModel)]="$selectedSource"
                 optionLabel="name"
+                ariaLabel="Video source"
                 optionValue="name"
                 placeholder="选择视频源"
                 class="mb-4"

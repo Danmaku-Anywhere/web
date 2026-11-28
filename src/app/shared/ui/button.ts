@@ -41,9 +41,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string | null> = {
   template: `
     <ng-content />
     @if (loading()) {
-      <span class="da-button-icon pi pi-spinner pi-spin" aria-hidden="true"></span>
+      <i class="da-button-icon da-button-spinner material-symbols-rounded" aria-hidden="true">progress_activity</i>
     } @else if (icon()) {
-      <span [class]="'da-button-icon ' + icon()" aria-hidden="true"></span>
+      <i class="da-button-icon material-symbols-rounded" aria-hidden="true">{{ icon() }}</i>
     }
     @if (label()) {
       <span class="da-button-label">{{ label() }}</span>

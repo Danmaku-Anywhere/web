@@ -1,12 +1,12 @@
 import { Component, viewChild } from '@angular/core'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Menu, type MenuItem } from './menu'
+import { Menu, type MenuItem, MenuTrigger } from './menu'
 
 @Component({
-  imports: [Menu],
+  imports: [Menu, MenuTrigger],
   template: `
-    <button id="opener" (click)="menu.toggle($event)">Open</button>
+    <button id="opener" [daMenuTrigger]="menu">Open</button>
     <da-menu #menu [items]="items" (hidden)="hidden = hidden + 1" />
     <button id="outside">Outside</button>
   `,
@@ -22,9 +22,9 @@ class Host {
 }
 
 @Component({
-  imports: [Menu],
+  imports: [Menu, MenuTrigger],
   template: `
-    <button id="opener" (click)="menu.toggle($event)">Open</button>
+    <button id="opener" [daMenuTrigger]="menu">Open</button>
     <da-menu #menu>
       <ng-template>
         <input id="value" />
@@ -66,7 +66,22 @@ afterEach(() => {
 })
 
 describe('Menu', () => {
-  it('opens below its trigger with focus on the list', async () => {
+  it('marks its trigger as a menu button', async () => {
+    TestBed.configureTestingModule({ imports: [Host] })
+    const fixture = TestBed.createComponent(Host)
+    document.body.appendChild(fixture.nativeElement)
+    await fixture.whenStable()
+    const opener = document.getElementById('opener') as HTMLElement
+
+    expect(opener.getAttribute('aria-haspopup')).toBe('menu')
+    expect(opener.getAttribute('aria-expanded')).toBe('false')
+    opener.click()
+    await fixture.whenStable()
+    expect(opener.getAttribute('aria-expanded')).toBe('true')
+    expect(opener.getAttribute('aria-controls')).toBe(list()?.parentElement?.id)
+  })
+
+  it('opens with focus on the first item', async () => {
     await render()
 
     expect(items().map((item) => item.getAttribute('aria-label'))).toEqual([
@@ -74,14 +89,12 @@ describe('Menu', () => {
       'Less than',
     ])
     expect(document.activeElement).toBe(list())
-    expect(list()?.hasAttribute('aria-activedescendant')).toBe(false)
+    expect(list()?.getAttribute('aria-activedescendant')).toBe(items()[0].id)
   })
 
   it('moves through items with the arrow keys and runs one on Enter', async () => {
     const { fixture, opener } = await render()
 
-    await press(fixture, 'ArrowDown')
-    expect(list()?.getAttribute('aria-activedescendant')).toBe(items()[0].id)
     await press(fixture, 'ArrowDown')
     await press(fixture, 'ArrowDown')
     expect(list()?.getAttribute('aria-activedescendant')).toBe(items()[1].id)
@@ -119,6 +132,15 @@ describe('Menu', () => {
     expect(escapeReachedDocument).toBe(false)
   })
 
+  it('closes on Tab and puts focus back on the trigger', async () => {
+    const { fixture, opener } = await render()
+
+    await press(fixture, 'Tab')
+
+    expect(list()).toBeNull()
+    expect(document.activeElement).toBe(opener)
+  })
+
   it('closes when the trigger is clicked again', async () => {
     const { fixture, opener } = await render()
 
@@ -151,6 +173,10 @@ describe('Menu', () => {
     await fixture.whenStable()
 
     expect(document.getElementById('value')).not.toBeNull()
+    expect(list()).toBeNull()
+    expect(
+      document.getElementById('opener')?.getAttribute('aria-haspopup')
+    ).toBe('dialog')
     fixture.componentInstance.menu().hide()
     await fixture.whenStable()
     expect(document.getElementById('value')).toBeNull()

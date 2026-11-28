@@ -23,10 +23,11 @@ interface UrlPreset {
   imports: [DebugPanelComponent, Select, InputField, FormsModule],
   template: `
     <da-debug-panel title="Cross-Origin Iframe" (remove)="remove.emit()" class="block h-full">
-      <div toolbar class="flex items-center gap-2 px-3 py-2 border-b border-surface">
+      <div toolbar class="flex items-center gap-2 px-3 py-2 border-b border-content-border">
         <da-select
           [options]="presets"
           optionLabel="label"
+          ariaLabel="Preset"
           optionValue="url"
           placeholder="Presets"
           [ngModel]="$url()"

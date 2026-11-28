@@ -1,4 +1,3 @@
-import type { TreeNode } from 'primeng/api'
 import type { DirectoryHandleSetting } from '../services/local-handle-db.service'
 import {
   type FileSource,
@@ -24,7 +23,17 @@ export interface SubtitleFileInfo {
   source: FileSource
 }
 
-export type FileTreeNode = TreeNode<{ source?: FileSource; key?: string }>
+export interface FileTreeNode {
+  key?: string
+  label?: string
+  type?: 'removableDirectory' | 'directory' | 'file' | 'subtitle'
+  icon?: string
+  data?: { source?: FileSource; key?: string }
+  children?: FileTreeNode[]
+  leaf?: boolean
+  selectable?: boolean
+  expanded?: boolean
+}
 
 export interface TreeNodeInfo {
   node: FileTreeNode
@@ -76,7 +85,7 @@ function attachSubtitleChildren(
       data: { source: sub.source },
       leaf: true,
       selectable: false,
-      icon: 'pi pi-file',
+      icon: 'draft',
       type: 'subtitle',
     }))
     videoNode.leaf = false
@@ -97,7 +106,10 @@ function pruneEmpty(node: FileTreeNode): void {
   })
 }
 
-function cloneWithExpanded(nodes: TreeNode[], expanded: boolean): TreeNode[] {
+function cloneWithExpanded(
+  nodes: FileTreeNode[],
+  expanded: boolean
+): FileTreeNode[] {
   return nodes.map((n) => {
     if (n.type === 'directory' || n.type === 'removableDirectory') {
       return {
@@ -128,7 +140,7 @@ export class FileTree {
       data: settings,
       children: [],
       selectable: false,
-      icon: 'pi pi-folder',
+      icon: 'folder',
     }
 
     const walk = async (
@@ -148,7 +160,7 @@ export class FileTree {
             type: 'directory',
             children: [],
             selectable: false,
-            icon: 'pi pi-folder',
+            icon: 'folder',
           }
           parent.children?.push(node)
           await walk(entry as FileSystemDirectoryHandle, node, key)
@@ -162,7 +174,7 @@ export class FileTree {
                 source: new HandleFileSource(entry as FileSystemFileHandle),
               },
               leaf: true,
-              icon: 'pi pi-video',
+              icon: 'videocam',
               type: 'file',
               selectable: true,
             }
@@ -235,7 +247,7 @@ export class FileTree {
             type: 'directory',
             children: [],
             selectable: false,
-            icon: 'pi pi-folder',
+            icon: 'folder',
           }
           pushChild(parent, dirNode)
           dirMap.set(currentPath, dirNode)
@@ -249,7 +261,7 @@ export class FileTree {
         label: fileName,
         data: { source: new InlineFileSource(entry.file) },
         leaf: true,
-        icon: 'pi pi-video',
+        icon: 'videocam',
         type: 'file',
         selectable: true,
       }

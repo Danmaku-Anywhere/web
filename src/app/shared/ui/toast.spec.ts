@@ -40,13 +40,18 @@ afterEach(() => {
 })
 
 describe('Toast', () => {
-  it('announces each message as an assertive alert', async () => {
+  it('announces errors as alerts and everything else politely', async () => {
     const { add } = await render()
     await add({ severity: 'success', summary: 'Saved', detail: 'All good' })
+    await add({ severity: 'info', summary: 'Note' })
+    await add({ severity: 'error', summary: 'Failed' })
 
-    const [message] = messages()
-    expect(message.getAttribute('role')).toBe('alert')
-    expect(message.getAttribute('aria-live')).toBe('assertive')
+    const [message, info, error] = messages()
+    expect(message.getAttribute('role')).toBe('status')
+    expect(message.getAttribute('aria-live')).toBe('polite')
+    expect(info.getAttribute('role')).toBe('status')
+    expect(error.getAttribute('role')).toBe('alert')
+    expect(error.getAttribute('aria-live')).toBe('assertive')
     expect(message.getAttribute('aria-atomic')).toBe('true')
     expect(message.classList).toContain('da-toast-message-success')
     expect(message.querySelector('.da-toast-summary')?.textContent).toBe(
@@ -102,6 +107,24 @@ describe('Toast', () => {
     expect(messages()).toHaveLength(1)
 
     message.dispatchEvent(new MouseEvent('mouseleave'))
+    await wait(80)
+    await fixture.whenStable()
+    expect(messages()).toHaveLength(0)
+  })
+
+  it('pauses the timer while focus is inside the message', async () => {
+    const { fixture, add } = await render()
+    await add({ severity: 'info', summary: 'Focus', life: 50 })
+    const close = document.querySelector<HTMLElement>(
+      'button[aria-label="Close"]'
+    )
+
+    close?.focus()
+    await wait(80)
+    await fixture.whenStable()
+    expect(messages()).toHaveLength(1)
+
+    document.getElementById('outside')?.focus()
     await wait(80)
     await fixture.whenStable()
     expect(messages()).toHaveLength(0)

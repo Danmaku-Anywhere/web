@@ -212,6 +212,17 @@
     font-size: 1.125rem;
   }
 
+  /* Material Symbols leave a wide margin inside the em box, so the glyph is
+     scaled up to fill the icon slot without changing the button's layout. */
+  .da-button-icon {
+    font-size: 1rem;
+    scale: 1.4;
+  }
+
+  .da-button-spinner {
+    animation: da-spin 1s linear infinite;
+  }
+
   .da-button-sm .da-button-icon {
     font-size: 0.875rem;
   }
@@ -557,6 +568,16 @@
 
   .da-input::placeholder {
     color: var(--color-field-placeholder);
+  }
+
+  .da-input[type="number"] {
+    appearance: textfield;
+  }
+
+  .da-input[type="number"]::-webkit-inner-spin-button,
+  .da-input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
   }
 
   .da-input[aria-invalid="true"] {
@@ -1032,6 +1053,132 @@
     border-top-color: var(--color-surface-700);
   }
 
+  .da-tabs {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .da-tablist {
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    background: var(--color-content);
+  }
+
+  .da-tablist-viewport {
+    flex-grow: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior: contain auto;
+  }
+
+  .da-tablist-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .da-tablist-tabs {
+    display: flex;
+    position: relative;
+    border-style: solid;
+    border-color: var(--color-content-border);
+    border-width: 0 0 1px 0;
+  }
+
+  .da-tablist-nav {
+    all: unset;
+    display: flex;
+    position: absolute !important;
+    inset-block-start: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 100%;
+    outline-color: transparent;
+    background: var(--color-content);
+    color: var(--color-muted-foreground);
+    box-shadow: 0 0 10px 50px
+      color-mix(in srgb, var(--color-content), transparent 50%);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      outline-color 0.2s;
+  }
+
+  .da-tablist-nav:hover {
+    color: var(--color-foreground);
+  }
+
+  .da-tablist-nav:focus-visible {
+    z-index: 1;
+    outline: 1px solid var(--color-primary);
+    outline-offset: -1px;
+  }
+
+  .da-tablist-prev {
+    inset-inline-start: 0;
+  }
+
+  .da-tablist-next {
+    inset-inline-end: 0;
+  }
+
+  .da-tab {
+    position: relative;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    margin: 0 0 -1px 0;
+    padding: 1rem 1.125rem;
+    border-style: solid;
+    border-width: 0 0 1px 0;
+    border-color: var(--color-content-border);
+    outline-color: transparent;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      outline-color 0.2s;
+  }
+
+  .da-tab:not(.da-tab-active):hover {
+    color: var(--color-foreground);
+  }
+
+  .da-tab:focus-visible {
+    z-index: 1;
+    outline: 1px solid var(--color-primary);
+    outline-offset: -1px;
+  }
+
+  .da-tab-active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .da-tablist-active-bar {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset-block-end: -1px;
+    height: 1px;
+    background: var(--color-primary);
+    transition: 250ms cubic-bezier(0.35, 0, 0.25, 1);
+  }
+
+  .da-tabpanels {
+    padding: 0.875rem 1.125rem 1.125rem 1.125rem;
+    background: var(--color-content);
+    color: var(--color-foreground);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .da-dialog,
     .da-drawer,
@@ -1041,6 +1188,10 @@
     .da-toast-message-enter,
     .da-toast-message-leave {
       animation: none;
+    }
+
+    .da-tablist-active-bar {
+      transition: none;
     }
   }
 }
@@ -1156,5 +1307,11 @@
   from {
     opacity: 0;
     transform: scaleY(0.8);
+  }
+}
+
+@keyframes da-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

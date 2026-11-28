@@ -37,6 +37,7 @@ interface PanelTypeOption {
           <da-select
             [options]="panelTypeOptions"
             optionLabel="label"
+            ariaLabel="Panel type"
             optionValue="value"
             [(ngModel)]="$selectedType"
             size="small"
@@ -44,7 +45,7 @@ interface PanelTypeOption {
           <button
             daButton
             label="Add Panel"
-            icon="pi pi-plus"
+            icon="add"
             size="small"
             (click)="addPanel()"
           ></button>
@@ -52,7 +53,7 @@ interface PanelTypeOption {
             <button
               daButton
               label="Clear All"
-              icon="pi pi-trash"
+              icon="delete"
               size="small"
               severity="danger"
               variant="outlined"

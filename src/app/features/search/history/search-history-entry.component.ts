@@ -35,7 +35,7 @@ import type { SearchHistoryEntry } from '../search-model.type'
             variant="text"
             severity="secondary"
             size="small"
-            icon="pi pi-times"
+            icon="close"
             (click)="handleRemove()"
           ></button>
         </ng-template>

@@ -15,11 +15,11 @@ interface EpisodeHandlers {
 }
 
 // Space and Enter belong to whatever control has focus, so a focused button,
-// link or PrimeNG widget keeps its own keyboard behaviour.
+// link or widget keeps its own keyboard behaviour.
 const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'])
 
 // Overlays, plus widgets that take typed input without being a native field:
-// a PrimeNG select is a `span[role=combobox]` whose letters jump to options.
+// a select is a `span[role=combobox]` whose letters jump to options.
 const KEY_OWNING_ROLES = [
   'dialog',
   'menu',

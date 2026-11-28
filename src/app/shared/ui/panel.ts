@@ -5,6 +5,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core'
+import { MaterialIcon } from '../components/material-icon'
 import { Button } from './button'
 
 let nextPanelId = 0
@@ -12,7 +13,7 @@ let nextPanelId = 0
 @Component({
   selector: 'da-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button],
+  imports: [MaterialIcon, Button],
   template: `
     <div class="da-panel-header" (click)="onHeaderClick()">
       @if (header()) {
@@ -29,9 +30,10 @@ let nextPanelId = 0
             iconOnly
             [attr.aria-controls]="contentId"
             [attr.aria-expanded]="!$collapsed()"
+            [attr.aria-label]="header() || '展开或收起'"
             (click)="onToggleButtonClick()"
           >
-            <span [class]="$collapsed() ? 'pi pi-plus' : 'pi pi-minus'" aria-hidden="true"></span>
+            <da-mat-icon [icon]="$collapsed() ? 'add' : 'remove'" aria-hidden="true" class="scale-165" />
           </button>
         }
       </div>

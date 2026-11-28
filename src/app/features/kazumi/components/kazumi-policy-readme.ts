@@ -1,4 +1,9 @@
-import { Component, input, output } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { Button } from '../../../shared/ui/button'
 import { Dialog } from '../../../shared/ui/dialog'
@@ -6,6 +11,7 @@ import { Dialog } from '../../../shared/ui/dialog'
 @Component({
   selector: 'da-kazumi-policy-readme',
   imports: [Button, Dialog, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <da-dialog (visibleChange)="visibleChange.emit($event)"
                [visible]="visible()" header="使用须知"

@@ -1,0 +1,14 @@
+diff --git a/types/webmcp.ts b/types/webmcp.ts
+index 9fb9cfaae6357bee3c5c11da7b5a77fe3f84bc84..daa11d561eb3f08d02f0b54cb9cc738ba97de82a 100644
+--- a/types/webmcp.ts
++++ b/types/webmcp.ts
+@@ -34,9 +34,3 @@ export type WebMcpRecord =
+ export type ToolEvent = Event & {
+   toolName?: unknown;
+ };
+-
+-declare global {
+-  interface Document {
+-    modelContext?: EventTarget;
+-  }
+-}

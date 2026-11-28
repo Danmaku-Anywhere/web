@@ -16,4 +16,4 @@ The backend base URL is `environment.apiRoot`.
 
 ## Deploys
 
-Cloudflare Workers Builds deploys the `danmaku-anywhere-web` Worker to danmaku.weeblify.app from `master` and uploads a preview version for every other branch.
+Cloudflare Workers Builds deploys the `danmaku-anywhere-web` Worker to danmaku.weeblify.app from `master` and publishes a Worker Preview for every other branch at `<preview-name>.danmaku-preview.weeblify.app`, where the preview name comes from the branch.

@@ -10,14 +10,15 @@ import {
   viewChild,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { InputMask } from 'primeng/inputmask'
-import { InputNumber } from 'primeng/inputnumber'
+import { AutofocusDirective } from '../../../shared/directives/autofocus.directive'
 import { Button } from '../../../shared/ui/button'
+import { InputField } from '../../../shared/ui/input-field'
 import { Menu } from '../../../shared/ui/menu'
 import {
   type ComparisonOperator,
   ComparisonSelector,
 } from './comparison-selector.component'
+import { DateMask } from './date-mask'
 
 export interface SearchFilterModel {
   op?: ComparisonOperator
@@ -33,8 +34,9 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     ComparisonSelector,
     Button,
     Menu,
-    InputNumber,
-    InputMask,
+    InputField,
+    AutofocusDirective,
+    DateMask,
     FormsModule,
     NgTemplateOutlet,
   ],
@@ -42,7 +44,7 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     <div class="da-input-group h-6">
       @if (showClose()) {
         <div class="da-input-group-addon min-w-0">
-          <button daButton variant="text" severity="secondary" size="small" icon="pi pi-times" class="p-0 w-6"
+          <button daButton variant="text" severity="secondary" size="small" icon="close" class="p-0 w-6"
                     (click)="remove.emit()"></button>
         </div>
       }
@@ -71,20 +73,18 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     </da-menu>
 
     <ng-template #ratingInput>
-      <p-input-number name="rating" autofocus [(ngModel)]="$tempValue" mode="decimal"
-                      [maxFractionDigits]="1" useGrouping="false" [min]="0"
-                      [max]="10"
-                      [step]="0.1" (onKeyDown)="handleInputKeydown($event)"></p-input-number>
+      <input daInput daAutofocus type="number" name="rating" class="w-[201px]" inputmode="decimal" min="0" max="10" step="0.1"
+             [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
 
     <ng-template #rankInput>
-      <p-input-number name="rank" autofocus [(ngModel)]="$tempValue" useGrouping="false" [min]="1" [step]="1"
-                      [showButtons]="false" (onKeyDown)="handleInputKeydown($event)"></p-input-number>
+      <input daInput daAutofocus type="number" name="rank" class="w-[201px]" inputmode="numeric" min="1" step="1"
+             [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
 
     <ng-template #dateInput>
-      <p-input-mask name="date" autofocus [(ngModel)]="$tempValue" mask="9999-99-99" placeholder="2025-01-01" [invalid]="!$isValueValid()"
-                    (onKeydown)="handleInputKeydown($event)"></p-input-mask>
+      <input daInput daAutofocus daDateMask name="date" placeholder="2025-01-01"
+             [attr.aria-invalid]="!$isValueValid()" [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
   `,
 })

@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core'
+import { MaterialIcon } from '../../../shared/components/material-icon'
 import { Button } from '../../../shared/ui/button'
 import { Menu } from '../../../shared/ui/menu'
 import type { BgmSubjectSearchFilterModel } from '../../bangumi/types/bangumi.types'
@@ -22,7 +23,7 @@ import { parseBangumiFilterList } from './parseBangumiFilter'
   selector: 'da-bangumi-subject-filter-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, Menu, SearchFilterItem, Button],
+  imports: [MaterialIcon, CommonModule, Menu, SearchFilterItem, Button],
   template: `
     <da-menu #addMenu [items]="$addMenuItems" />
     <div class="flex flex-col gap-3">
@@ -57,7 +58,7 @@ import { parseBangumiFilterList } from './parseBangumiFilter'
           />
         }
         <button daButton class="h-6 p-1" label="筛选" severity="secondary" variant="outlined" size="small" (click)="$addMenu().toggle($event)">
-          <i class="pi pi-filter text-xs"></i>
+          <da-mat-icon icon="filter_alt" size="xs" aria-hidden="true" />
         </button>
       </div>
     </div>

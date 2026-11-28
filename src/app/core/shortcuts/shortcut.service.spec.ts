@@ -190,7 +190,7 @@ describe('ShortcutService', () => {
     expect(player.muted).toBe(false)
   })
 
-  it('leaves keys to widgets you type into, like a PrimeNG select', () => {
+  it('leaves keys to widgets you type into, like a select', () => {
     const player = fakePlayer()
     mountPlayer(player)
 

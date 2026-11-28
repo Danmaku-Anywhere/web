@@ -65,6 +65,18 @@ describe('Tooltip', () => {
     ).toBe(false)
   })
 
+  it('hides when its host is clicked', async () => {
+    const fixture = await render()
+    hover('now', 'mouseenter')
+    await wait(0)
+    await fixture.whenStable()
+
+    document.getElementById('now')?.click()
+    await fixture.whenStable()
+
+    expect(tooltip()).toBeNull()
+  })
+
   it('waits for the delay and never shows if the pointer leaves first', async () => {
     const fixture = await render()
 

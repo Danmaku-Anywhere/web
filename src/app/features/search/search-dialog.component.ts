@@ -48,7 +48,7 @@ import type { SearchProvider } from './search-model.type'
           <form (submit)="onSubmit($event)" class="flex flex-col">
             <div class="flex items-center gap-2">
               <div class="relative block flex-1">
-                <span class="pi pi-search absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon"></span>
+                <da-mat-icon icon="search" aria-hidden="true" class="absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon" />
                 <input
                   #input
                   daInput
@@ -62,7 +62,7 @@ import type { SearchProvider } from './search-model.type'
                   [ngModelOptions]="{ standalone: true }"
                 />
                 @if ($term().length > 0 || $hasModel()) {
-                  <button daButton icon="pi pi-times" variant="text" severity="secondary" rounded size="small"
+                  <button daButton icon="close" variant="text" severity="secondary" rounded size="small"
                           (click)="clearTerm()" class="absolute right-1 top-1/2 -translate-y-1/2">
                   </button>
                 }

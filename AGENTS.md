@@ -12,6 +12,8 @@
 - Reactive forms, not template-driven
 - `class`/`style` bindings, not `ngClass`/`ngStyle`
 - `providedIn: 'root'` for singleton services
+- UI building blocks live in `src/app/shared/ui`, built on the Angular CDK and Tailwind. There is no component library; add only what a call site needs.
+- Icons are Material Symbols: `<da-mat-icon icon="...">`, or a symbol name in `daButton`'s `icon`. `svg[daIcon]` holds the few SVG glyphs the controls draw themselves.
 
 ## Traps
 
@@ -19,6 +21,8 @@
 - Build with `pnpm build`, not `pnpm -r build`. The recursive form skips the root app and builds only the packages.
 - `@danmaku-anywhere/danmaku-model` and `@danmaku-anywhere/extension-protocol` come from npm and are built in the `Danmaku-Anywhere/danmaku-anywhere` monorepo. Change them there first.
 - Installed extensions can be older or newer than this app, so the extension protocol must tolerate version skew.
+
+- `<da-tab>` and other `select`-projected children must be the single root of their `@for` or `@if`. Nesting `@if` inside `@for` drops them into the default slot.
 
 ## Rules
 

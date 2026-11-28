@@ -6,8 +6,6 @@ import {
   inject,
   viewChild,
 } from '@angular/core'
-import { PrimeTemplate } from 'primeng/api'
-import { Tree } from 'primeng/tree'
 import { PlatformService } from '../../../core/services/platform.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { Button } from '../../../shared/ui/button'
@@ -15,27 +13,17 @@ import { Card } from '../../../shared/ui/card'
 import { Icon } from '../../../shared/ui/icon'
 import { Menu } from '../../../shared/ui/menu'
 import { ToastService } from '../../../shared/ui/toast'
-import { Tooltip } from '../../../shared/ui/tooltip'
 import { serializeError } from '../../../shared/utils/serializeError'
 import { DuplicateHandleException } from '../duplicate-handle.exception'
 import { LocalPlayerService } from '../services/local-player.service'
 import type { FileTreeNode } from '../util/file-tree'
 import { supportsFilesystemApi } from '../util/supports-filesystem-api'
+import { FileTreeView } from './file-tree-view.component'
 
 @Component({
   selector: 'da-local-folder-selector',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CommonModule,
-    Card,
-    Button,
-    Tree,
-    PrimeTemplate,
-    Tooltip,
-    Menu,
-    Icon,
-  ],
-  styleUrl: './local-folder-selector.component.css',
+  imports: [CommonModule, Card, Button, FileTreeView, Menu, Icon],
   template: `
     <da-card>
       <div
@@ -49,19 +37,19 @@ import { supportsFilesystemApi } from '../util/supports-filesystem-api'
             @if ($hasNodes()) {
               <div>
                 <button daButton (click)="expandAll()" rounded size="small" variant="text" severity="secondary"
-                          icon="pi pi-angle-down"></button>
+                          icon="keyboard_arrow_down"></button>
                 <button daButton (click)="collapseAll()" rounded size="small" variant="text" severity="secondary"
-                          icon="pi pi-angle-up"></button>
+                          icon="keyboard_arrow_up"></button>
               </div>
             }
           </div>
           <div>
             <div class="inline-flex">
               @if (supportsFsApi && !isMobileEdge) {
-                <button daButton label="添加文件夹" size="small" severity="secondary" icon="pi pi-folder"
+                <button daButton label="添加文件夹" size="small" severity="secondary" icon="folder"
                         class="rounded-e-none border-e-0" (click)="onPickFilesystemDir()"></button>
               } @else {
-                <button daButton label="添加文件夹" size="small" severity="secondary" icon="pi pi-file"
+                <button daButton label="添加文件夹" size="small" severity="secondary" icon="draft"
                         class="rounded-e-none border-e-0" (click)="onPickDir()"></button>
               }
               <button daButton size="small" severity="secondary" class="rounded-s-none" aria-label="更多添加方式"
@@ -77,30 +65,13 @@ import { supportsFilesystemApi } from '../util/supports-filesystem-api'
         @if (nodes.length === 0) {
           <div class="text-center">没有找到可播放的视频文件</div>
         } @else {
-          <p-tree
-            [value]="$nodes()"
-            selectionMode="single"
-            (onNodeSelect)="onNodeSelect($event)"
-            [selection]="$selectedNode()"
-            [filter]="true"
-            filterPlaceholder="过滤"
+          <da-file-tree-view
             class="flex-1 overflow-y-auto"
-          >
-            <ng-template let-node pTemplate="removableDirectory">
-              <div class="flex justify-between items-center">
-              <span [daTooltip]="node.label" tooltipDelay="1000">{{ node.label }}
-              </span>
-                <button daButton variant="text" size="small" severity="secondary" icon="pi pi-trash"
-                          (click)="onRemoveNode(node)"></button>
-              </div>
-            </ng-template>
-            <ng-template let-node pTemplate="directory">
-              <span [daTooltip]="node.label" tooltipDelay="1000">{{ node.label }}</span>
-            </ng-template>
-            <ng-template let-node pTemplate="file">
-              <span [daTooltip]="node.label">{{ node.label }}</span>
-            </ng-template>
-          </p-tree>
+            [nodes]="$nodes()"
+            [selection]="$selectedNode()"
+            (nodeSelect)="onNodeSelect($event)"
+            (removeDirectory)="onRemoveNode($event)"
+          />
         }
         <input #dirInput type="file" webkitdirectory directory class="hidden" (change)="onFileInput($event)" />
         <input #fileInput type="file" multiple accept="video/mp4,video/x-m4v,video/*,.mkv" class="hidden"
@@ -196,8 +167,7 @@ export class LocalFolderSelectorComponent {
     input.value = ''
   }
 
-  onNodeSelect(event: { node: FileTreeNode }) {
-    const node = event.node
+  onNodeSelect(node: FileTreeNode) {
     void this.localPlayerService.loadNode(node)
   }
 

@@ -44,7 +44,7 @@ interface PanelTypeOption {
           <button
             daButton
             label="Add Panel"
-            icon="pi pi-plus"
+            icon="add"
             size="small"
             (click)="addPanel()"
           ></button>
@@ -52,7 +52,7 @@ interface PanelTypeOption {
             <button
               daButton
               label="Clear All"
-              icon="pi pi-trash"
+              icon="delete"
               size="small"
               severity="danger"
               variant="outlined"

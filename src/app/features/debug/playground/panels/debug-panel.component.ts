@@ -11,12 +11,12 @@ import { Button } from '../../../../shared/ui/button'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Button],
   template: `
-    <div class="flex flex-col h-full border rounded border-surface">
-      <div class="flex items-center justify-between px-2 py-1 bg-surface-50 dark:bg-surface-800 border-b border-surface">
+    <div class="flex flex-col h-full border rounded border-content-border">
+      <div class="flex items-center justify-between px-2 py-1 bg-surface-50 dark:bg-surface-800 border-b border-content-border">
         <span class="font-medium text-sm">{{ title() }}</span>
         <button
           daButton
-          icon="pi pi-times"
+          icon="close"
           rounded
           variant="text"
           severity="danger"

@@ -9,8 +9,8 @@ import {
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { injectQuery } from '@tanstack/angular-query'
-import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs'
 import { Spinner } from '../../../../shared/ui/spinner'
+import { Tab, TabPanel, Tabs } from '../../../../shared/ui/tabs'
 import { CharactersTab } from '../../components/characters-tab'
 import { CommentsTab } from '../../components/comments-tab'
 import { EpisodesTab } from '../../components/episodes-tab'
@@ -30,9 +30,7 @@ import { SummaryCard } from './components/summary-card'
     CommonModule,
     Spinner,
     Tabs,
-    TabList,
     Tab,
-    TabPanels,
     TabPanel,
     SubjectHeader,
     SummaryCard,
@@ -63,93 +61,89 @@ import { SummaryCard } from './components/summary-card'
 
         <da-summary-card [summary]="subject.summary" />
 
-        <p-tabs lazy [(value)]="activeTab" (valueChange)="onTabChange($event)" scrollable>
-          <p-tablist>
-            <p-tab value="comments">
+        <da-tabs [(value)]="activeTab" (valueChange)="onTabChange($event)" scrollable>
+            <da-tab value="comments">
               吐槽
-            </p-tab>
-            <p-tab value="episodes">
+            </da-tab>
+            <da-tab value="episodes">
               剧集
-            </p-tab>
-            <p-tab value="characters">
+            </da-tab>
+            <da-tab value="characters">
               角色
-            </p-tab>
-            <p-tab value="staff">
+            </da-tab>
+            <da-tab value="staff">
               制作人员
-            </p-tab>
-            <p-tab value="relations">
+            </da-tab>
+            <da-tab value="relations">
               相关作品
-            </p-tab>
-            <p-tab value="recommendations">
+            </da-tab>
+            <da-tab value="recommendations">
               推荐
-            </p-tab>
-            <p-tab value="reviews">
+            </da-tab>
+            <da-tab value="reviews">
               评论
-            </p-tab>
-            <p-tab value="topics">
+            </da-tab>
+            <da-tab value="topics">
               讨论
-            </p-tab>
-          </p-tablist>
+            </da-tab>
 
           @let subjectId = id();
-          <p-tabpanels>
-            <p-tabpanel value="comments">
+            <da-tab-panel value="comments">
               <da-comments-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('comments')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="episodes">
+            <da-tab-panel value="episodes">
               <da-episodes-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('episodes')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="characters">
+            <da-tab-panel value="characters">
               <da-characters-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('characters')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="staff">
+            <da-tab-panel value="staff">
               <da-staff-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('staff')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="relations">
+            <da-tab-panel value="relations">
               <da-relations-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('relations')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="recommendations">
+            <da-tab-panel value="recommendations">
               <da-recommendations-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('recommendations')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="reviews">
+            <da-tab-panel value="reviews">
               <da-reviews-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('reviews')"
               />
-            </p-tabpanel>
+            </da-tab-panel>
 
-            <p-tabpanel value="topics">
+            <da-tab-panel value="topics">
               <da-topics-tab
                 [subjectId]="subjectId"
                 [visited]="visitedTabs().has('topics')"
               />
-            </p-tabpanel>
-          </p-tabpanels>
-        </p-tabs>
+            </da-tab-panel>
+        </da-tabs>
       }
 
     </div>

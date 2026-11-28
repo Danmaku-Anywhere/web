@@ -37,6 +37,7 @@ let nextId = 0
   host: {
     '(mouseenter)': 'schedule()',
     '(mouseleave)': 'hide()',
+    '(click)': 'hide()',
     '[attr.aria-describedby]': '$shown() ? id : null',
   },
 })

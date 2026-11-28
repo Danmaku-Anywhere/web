@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import type { KazumiPolicy } from '@danmaku-anywhere/extension-protocol'
 import { injectInfiniteQuery } from '@tanstack/angular-query'
-import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs'
 import { TrackingService } from '../../../core/tracking.service'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { AutofocusDirective } from '../../../shared/directives/autofocus.directive'
@@ -21,6 +20,7 @@ import { Button } from '../../../shared/ui/button'
 import { Card } from '../../../shared/ui/card'
 import { InputField } from '../../../shared/ui/input-field'
 import { Spinner } from '../../../shared/ui/spinner'
+import { Tab, TabPanel, Tabs } from '../../../shared/ui/tabs'
 import { randomFrom } from '../../../shared/utils/utils'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
 import { SettingsService } from '../../settings/settings.service'
@@ -40,9 +40,7 @@ import { KazumiService } from '../services/kazumi.service'
     Card,
     Button,
     Tabs,
-    TabList,
     Tab,
-    TabPanels,
     TabPanel,
     MaterialIcon,
     KazumiPolicyTab,
@@ -115,10 +113,9 @@ import { KazumiService } from '../services/kazumi.service'
           @let allPolicies = kazumiService.localPoliciesQuery.data();
           @if (allPolicies.length > 0) {
             <div id="search-results" class="self-stretch h-max transition-all">
-              <p-tabs [value]="activePolicy!.name" scrollable>
-                <p-tablist>
+              <da-tabs [value]="activePolicy!.name" scrollable>
                   @for (policy of allPolicies; track policy.name) {
-                    <p-tab
+                    <da-tab
                       [value]="policy.name"
                       (click)="onTabClick(policy)"
                     >
@@ -126,22 +123,19 @@ import { KazumiService } from '../services/kazumi.service'
                         [policy]="policy"
                         [keyword]="kazumiService.$searchQuery()"
                       />
-                    </p-tab>
+                    </da-tab>
                   }
-                </p-tablist>
 
-                <p-tabpanels>
                   @for (policy of allPolicies; track policy.name) {
-                    <p-tabpanel [value]="policy.name">
+                    <da-tab-panel [value]="policy.name">
                       <da-kazumi-search-results
                         [policy]="policy"
                         [keyword]="kazumiService.$searchQuery()"
                         (itemClick)="onItemClick($event, policy)"
                       />
-                    </p-tabpanel>
+                    </da-tab-panel>
                   }
-                </p-tabpanels>
-              </p-tabs>
+              </da-tabs>
             </div>
           }
         }

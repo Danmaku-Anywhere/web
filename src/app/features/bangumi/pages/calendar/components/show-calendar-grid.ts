@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   signal,
 } from '@angular/core'
-import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs'
+import { Tab, TabPanel, Tabs } from '../../../../../shared/ui/tabs'
 import { ShowCard, type ShowCardData } from '../../../components/show-card'
 import { ShowCardSkeleton } from '../../../components/show-card-skeleton'
 
@@ -18,16 +19,7 @@ export interface ShowCardGridItem {
 @Component({
   selector: 'da-show-calendar-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CommonModule,
-    Tabs,
-    TabList,
-    Tab,
-    TabPanels,
-    TabPanel,
-    ShowCard,
-    ShowCardSkeleton,
-  ],
+  imports: [CommonModule, Tabs, Tab, TabPanel, ShowCard, ShowCardSkeleton],
   template: `
     <div class="hidden xl:block">
       <div class="grid grid-cols-7">
@@ -54,43 +46,37 @@ export interface ShowCardGridItem {
     </div>
 
     <div class="xl:hidden">
-      <p-tabs
-        [(value)]="activeTabValue"
-        styleClass="calendar-tabs">
-        <p-tablist>
-          @for (weekday of weekdays(); track $index) {
-            @if (weekday.length > 0) {
-              <p-tab [value]="$index">
-                {{ getTabHeader(WEEKDAYS[$index], weekday.length) }}
-              </p-tab>
-            }
-          }
-        </p-tablist>
-
-        <p-tabpanels>
-          @for (weekday of weekdays(); track $index) {
-            @if (weekday.length > 0) {
-              <p-tabpanel [value]="$index">
-                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  @for (item of weekday; track item.id; ) {
-                    @if (item.isSkeleton) {
-                      <da-show-card-skeleton hideFooter hideAltTitle />
-                    } @else if (item.data) {
-                      <da-show-card [show]="item.data" hideFooter hideAltTitle />
-                    }
-                  }
-                </div>
-              </p-tabpanel>
-            }
-          }
-        </p-tabpanels>
-      </p-tabs>
+      <da-tabs [(value)]="activeTabValue">
+        @for (day of $days(); track day.index) {
+          <da-tab [value]="day.index">
+            {{ getTabHeader(WEEKDAYS[day.index], day.items.length) }}
+          </da-tab>
+        }
+        @for (day of $days(); track day.index) {
+          <da-tab-panel [value]="day.index">
+            <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              @for (item of day.items; track item.id; ) {
+                @if (item.isSkeleton) {
+                  <da-show-card-skeleton hideFooter hideAltTitle />
+                } @else if (item.data) {
+                  <da-show-card [show]="item.data" hideFooter hideAltTitle />
+                }
+              }
+            </div>
+          </da-tab-panel>
+        }
+      </da-tabs>
     </div>
 
   `,
 })
 export class ShowCalendarGrid {
   weekdays = input<ShowCardGridItem[][]>([])
+  protected $days = computed(() => {
+    return this.weekdays()
+      .map((items, index) => ({ items, index }))
+      .filter((day) => day.items.length > 0)
+  })
   protected activeTabValue = signal(this.getTodayIndex())
 
   protected WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']

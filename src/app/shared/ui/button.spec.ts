@@ -75,14 +75,12 @@ describe('Button', () => {
   it('renders the label and an icon', () => {
     const { fixture, host, get } = render()
 
-    host.icon.set('pi pi-check')
+    host.icon.set('check')
     fixture.detectChanges()
 
     const native = get('native')
     expect(native.querySelector('.da-button-label')?.textContent).toBe('Save')
-    expect(native.querySelector('.da-button-icon')?.className).toContain(
-      'pi-check'
-    )
+    expect(native.querySelector('.da-button-icon')?.textContent).toBe('check')
     expect(native.classList).not.toContain('da-button-icon-only')
   })
 
@@ -90,7 +88,7 @@ describe('Button', () => {
     const { fixture, host, get } = render()
 
     host.label.set(undefined)
-    host.icon.set('pi pi-check')
+    host.icon.set('check')
     fixture.detectChanges()
 
     expect(get('native').classList).toContain('da-button-icon-only')
@@ -113,14 +111,15 @@ describe('Button', () => {
   it('disables the button and shows a spinner while loading', () => {
     const { fixture, host, get } = render()
 
-    host.icon.set('pi pi-check')
+    host.icon.set('check')
     host.loading.set(true)
     fixture.detectChanges()
 
     const native = get<HTMLButtonElement>('native')
     expect(native.disabled).toBe(true)
-    expect(native.querySelector('.pi-spinner')).not.toBeNull()
-    expect(native.querySelector('.pi-check')).toBeNull()
+    const icon = native.querySelector('.da-button-icon')
+    expect(icon?.textContent).toBe('progress_activity')
+    expect(native.querySelectorAll('.da-button-icon')).toHaveLength(1)
   })
 
   it('takes a loading link out of the tab order instead of disabling it', () => {

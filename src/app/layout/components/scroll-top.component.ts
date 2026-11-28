@@ -4,6 +4,7 @@ import {
   HostListener,
   signal,
 } from '@angular/core'
+import { MaterialIcon } from '../../shared/components/material-icon'
 import { Button } from '../../shared/ui/button'
 
 const SCROLL_THRESHOLD = 400
@@ -11,7 +12,7 @@ const SCROLL_THRESHOLD = 400
 @Component({
   selector: 'da-scroll-top',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button],
+  imports: [MaterialIcon, Button],
   template: `
     @if ($visible()) {
       <button
@@ -21,7 +22,7 @@ const SCROLL_THRESHOLD = 400
         class="da-scroll-top"
         (click)="scrollToTop()"
       >
-        <span class="pi pi-chevron-up" aria-hidden="true"></span>
+        <da-mat-icon icon="keyboard_arrow_up" aria-hidden="true" />
       </button>
     }
   `,

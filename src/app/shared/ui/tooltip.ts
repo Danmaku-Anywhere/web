@@ -25,7 +25,7 @@ import {
     '[id]': 'id()',
   },
 })
-export class TooltipPanel {
+class TooltipPanel {
   id = input.required<string>()
   text = input.required<string>()
 }

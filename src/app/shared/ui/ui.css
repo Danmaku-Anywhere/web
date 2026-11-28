@@ -639,15 +639,19 @@
     animation: da-dialog-mask-leave 300ms forwards;
   }
 
-  .da-dialog {
+  .da-dialog,
+  .da-drawer {
     flex-direction: column;
-    border: 1px solid var(--color-content-border);
-    border-radius: var(--radius-xl);
     background: var(--color-content);
     color: var(--color-foreground);
     box-shadow:
       0 20px 25px -5px rgba(0, 0, 0, 0.1),
       0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
+
+  .da-dialog {
+    border: 1px solid var(--color-content-border);
+    border-radius: var(--radius-xl);
     transform: scale(1);
     will-change: transform;
     animation: da-dialog-enter 300ms cubic-bezier(0.19, 1, 0.22, 1);
@@ -837,15 +841,9 @@
   }
 
   .da-drawer {
-    flex-direction: column;
     width: 20rem;
     border: 0 solid var(--color-content-border);
     border-inline-end-width: 1px;
-    background: var(--color-content);
-    color: var(--color-foreground);
-    box-shadow:
-      0 20px 25px -5px rgba(0, 0, 0, 0.1),
-      0 8px 10px -6px rgba(0, 0, 0, 0.1);
     transform: translate3d(0, 0, 0);
     animation: da-drawer-enter 0.5s cubic-bezier(0.32, 0.72, 0, 1);
   }

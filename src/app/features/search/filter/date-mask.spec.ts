@@ -21,14 +21,26 @@ async function render() {
   return { fixture, input }
 }
 
-async function type(fixture: ComponentFixture<Host>, keys: string[]) {
-  const input = document.activeElement as HTMLElement
-  for (const key of keys) {
-    input.dispatchEvent(
-      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
-    )
-  }
+async function edit(
+  fixture: ComponentFixture<Host>,
+  input: HTMLInputElement,
+  text: string,
+  start = input.selectionStart ?? 0,
+  end = input.selectionEnd ?? start
+) {
+  input.setRangeText(text, start, end, 'end')
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await fixture.whenStable()
+}
+
+async function type(
+  fixture: ComponentFixture<Host>,
+  input: HTMLInputElement,
+  chars: string
+) {
+  for (const char of chars) {
+    await edit(fixture, input, char)
+  }
 }
 
 afterEach(() => {
@@ -47,11 +59,11 @@ describe('DateMask', () => {
     input.focus()
     input.select()
 
-    await type(fixture, ['2', '0', '2', '4'])
+    await type(fixture, input, '2024')
 
     expect(input.value).toBe('2024-__-__')
     expect(fixture.componentInstance.value()).toBe('2024-__-__')
-    expect(input.selectionStart).toBe(5)
+    expect(input.selectionStart).toBe(4)
   })
 
   it('fills the slots in order and ignores letters', async () => {
@@ -59,40 +71,55 @@ describe('DateMask', () => {
     input.focus()
     input.select()
 
-    await type(fixture, [
-      'Backspace',
-      '2',
-      '0',
-      'x',
-      '2',
-      '4',
-      '0',
-      '3',
-      '0',
-      '1',
-      '9',
-    ])
+    await edit(fixture, input, '')
+    await type(fixture, input, '20x2403019')
 
     expect(fixture.componentInstance.value()).toBe('2024-03-01')
   })
 
-  it('removes the last digit on Backspace', async () => {
+  it('takes a whole value at once, as dictation or paste deliver it', async () => {
     const { fixture, input } = await render()
     input.focus()
 
-    await type(fixture, ['Backspace', 'Backspace', 'Backspace'])
+    await edit(fixture, input, '2024年3月1日', 0, input.value.length)
 
-    expect(fixture.componentInstance.value()).toBe('2025-1_-__')
+    expect(fixture.componentInstance.value()).toBe('2024-31-__')
+    await edit(fixture, input, '20240301', 0, input.value.length)
+    expect(fixture.componentInstance.value()).toBe('2024-03-01')
+  })
+
+  it('keeps the model in step when a digit is deleted from the middle', async () => {
+    const { fixture, input } = await render()
+    input.focus()
+
+    await edit(fixture, input, '', 5, 6)
+
+    expect(input.value).toBe('2025-12-8_')
+    expect(fixture.componentInstance.value()).toBe('2025-12-8_')
+    expect(input.selectionStart).toBe(4)
+  })
+
+  it('steps back over a dash instead of getting stuck on it', async () => {
+    const { fixture, input } = await render()
+    input.focus()
+    input.select()
+    await type(fixture, input, '2025')
+
+    await edit(fixture, input, '', 4, 5)
+    expect(input.selectionStart).toBe(4)
+    await edit(fixture, input, '', 3, 4)
+
+    expect(fixture.componentInstance.value()).toBe('202_-__-__')
   })
 
   it('shows the mask while focused and clears an unfinished date on blur', async () => {
     const { fixture, input } = await render()
     input.focus()
     input.select()
-    await type(fixture, ['Backspace'])
+    await edit(fixture, input, '')
     expect(input.value).toBe('____-__-__')
 
-    await type(fixture, ['2', '0'])
+    await type(fixture, input, '20')
     input.blur()
     await fixture.whenStable()
 

@@ -30,6 +30,7 @@ let nextPanelId = 0
             iconOnly
             [attr.aria-controls]="contentId"
             [attr.aria-expanded]="!$collapsed()"
+            [attr.aria-label]="header() || '展开或收起'"
             (click)="onToggleButtonClick()"
           >
             <da-mat-icon [icon]="$collapsed() ? 'add' : 'remove'" aria-hidden="true" class="scale-165" />

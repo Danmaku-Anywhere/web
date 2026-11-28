@@ -23,6 +23,7 @@ interface VideoOption {
         <da-select
           [options]="videoOptions"
           optionLabel="label"
+          ariaLabel="Video"
           optionValue="url"
           [ngModel]="$videoUrl()"
           (ngModelChange)="$videoUrl.set($event)"

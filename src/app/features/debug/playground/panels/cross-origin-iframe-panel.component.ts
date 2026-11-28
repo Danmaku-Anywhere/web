@@ -27,6 +27,7 @@ interface UrlPreset {
         <da-select
           [options]="presets"
           optionLabel="label"
+          ariaLabel="Preset"
           optionValue="url"
           placeholder="Presets"
           [ngModel]="$url()"

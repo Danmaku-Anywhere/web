@@ -110,4 +110,32 @@ describe('Tooltip', () => {
 
     expect(tooltip()).toBeNull()
   })
+
+  it('shows on focus and hides on blur', async () => {
+    const fixture = await render()
+    const button = document.getElementById('now') as HTMLElement
+
+    button.focus()
+    await wait(0)
+    await fixture.whenStable()
+    expect(tooltip()).not.toBeNull()
+
+    button.blur()
+    await fixture.whenStable()
+    expect(tooltip()).toBeNull()
+  })
+
+  it('hides on Escape', async () => {
+    const fixture = await render()
+    hover('now', 'mouseenter')
+    await wait(0)
+    await fixture.whenStable()
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    )
+    await fixture.whenStable()
+
+    expect(tooltip()).toBeNull()
+  })
 })

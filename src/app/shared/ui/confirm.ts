@@ -23,6 +23,8 @@ export interface ConfirmOptions {
   reject: () => void
 }
 
+let nextId = 0
+
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
   private readonly $_current = signal<ConfirmOptions | null>(null)
@@ -49,9 +51,10 @@ export class ConfirmService {
       [visible]="confirmService.$current() !== null"
       [header]="options?.header"
       [closable]="false"
-      [closeOnEscape]="false"
+      [ariaDescribedBy]="messageId"
+      (visibleChange)="settle('reject')"
     >
-      <span class="da-confirm-dialog-message">{{ options?.message }}</span>
+      <span class="da-confirm-dialog-message" [id]="messageId">{{ options?.message }}</span>
       <ng-container daDialogFooter>
         <button
           daButton
@@ -73,6 +76,7 @@ export class ConfirmService {
 })
 export class ConfirmDialog {
   protected readonly confirmService = inject(ConfirmService)
+  protected readonly messageId = `da-confirm-message-${nextId++}`
 
   // Keeps the text on screen while the dialog plays its leave animation.
   protected readonly $options = linkedSignal<

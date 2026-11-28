@@ -37,13 +37,15 @@ let nextId = 0
   host: {
     '(mouseenter)': 'schedule()',
     '(mouseleave)': 'hide()',
+    '(focus)': 'schedule()',
+    '(blur)': 'hide()',
     '(click)': 'hide()',
     '[attr.aria-describedby]': '$shown() ? id : null',
   },
 })
 export class Tooltip {
   private readonly overlay = inject(Overlay)
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement
+  readonly host: HTMLElement = inject(ElementRef).nativeElement
 
   daTooltip = input.required<string>()
   tooltipDelay = input(0, { transform: numberAttribute })
@@ -57,13 +59,14 @@ export class Tooltip {
     inject(DestroyRef).onDestroy(() => this.hide())
   }
 
-  protected schedule() {
+  schedule() {
     this.clearTimer()
     this.timer = setTimeout(() => this.show(), this.tooltipDelay())
   }
 
-  protected hide() {
+  hide() {
     this.clearTimer()
+    this.host.ownerDocument.removeEventListener('keydown', this.onKeydown)
     this.overlayRef?.dispose()
     this.overlayRef = null
     this.$shown.set(false)
@@ -89,6 +92,13 @@ export class Tooltip {
     panel.setInput('id', this.id)
     panel.setInput('text', this.daTooltip())
     this.$shown.set(true)
+    this.host.ownerDocument.addEventListener('keydown', this.onKeydown)
+  }
+
+  private readonly onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      this.hide()
+    }
   }
 
   private clearTimer() {

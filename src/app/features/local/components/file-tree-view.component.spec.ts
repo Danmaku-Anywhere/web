@@ -196,4 +196,27 @@ describe('FileTreeView', () => {
 
     expect(labels()).toEqual(['shows', 'movie.mkv', 's1'])
   })
+
+  it('jumps to the first and last rows with Home and End', async () => {
+    const fixture = await render()
+    item('shows').focus()
+    await press(fixture, 'ArrowRight')
+
+    await press(fixture, 'End')
+    expect(document.activeElement).toBe(item('s1'))
+    await press(fixture, 'Home')
+    expect(document.activeElement).toBe(item('shows'))
+  })
+
+  it('shows the tooltip of the focused row', async () => {
+    const fixture = await render()
+    item('shows').focus()
+    await press(fixture, 'ArrowRight')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await fixture.whenStable()
+
+    expect(
+      document.querySelector('[role="tooltip"]')?.textContent?.trim()
+    ).toBe('movie.mkv')
+  })
 })

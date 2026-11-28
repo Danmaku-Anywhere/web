@@ -115,4 +115,16 @@ describe('Tabs', () => {
     expect(tabs()[1].classList).toContain('da-tab-active')
     expect(panels()[1].hidden).toBe(false)
   })
+
+  it('keeps the first tab reachable when no tab matches the value', async () => {
+    const fixture = await render()
+    fixture.componentInstance.value.set('Sun')
+    await fixture.whenStable()
+
+    expect(tabs().map((tab) => tab.getAttribute('tabindex'))).toEqual([
+      '0',
+      '-1',
+      '-1',
+    ])
+  })
 })

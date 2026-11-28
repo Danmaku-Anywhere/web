@@ -37,6 +37,7 @@ interface PanelTypeOption {
           <da-select
             [options]="panelTypeOptions"
             optionLabel="label"
+            ariaLabel="Panel type"
             optionValue="value"
             [(ngModel)]="$selectedType"
             size="small"

@@ -27,7 +27,7 @@ let nextId = 0
     '[id]': 'tabs.tabId(value())',
     '[attr.aria-controls]': 'tabs.panelId(value())',
     '[attr.aria-selected]': '$active()',
-    '[attr.tabindex]': '$active() ? 0 : -1',
+    '[attr.tabindex]': '$tabStop() ? 0 : -1',
     '(click)': 'tabs.select(value(), element)',
   },
 })
@@ -40,6 +40,7 @@ export class Tab {
   protected readonly $active = computed(() => {
     return this.tabs.value() === this.value()
   })
+  protected readonly $tabStop = computed(() => this.tabs.$tabStop() === this)
 }
 
 @Component({
@@ -102,6 +103,10 @@ export class Tabs {
 
   private readonly id = `da-tabs-${nextId++}`
   private readonly $tabs = contentChildren(Tab)
+  readonly $tabStop = computed(() => {
+    const tabs = this.$tabs()
+    return tabs.find((tab) => tab.value() === this.value()) ?? tabs[0]
+  })
   private readonly $viewport =
     viewChild.required<ElementRef<HTMLElement>>('viewport')
 

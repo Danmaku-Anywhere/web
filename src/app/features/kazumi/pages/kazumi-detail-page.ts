@@ -181,7 +181,7 @@ interface Episode {
             <div class="max-h-72 xl:h-max xl:w-[24rem]">
               @if (episodesQuery.isSuccess() && episodesQuery.data().length > 1) {
                 <da-select [options]="$playlistOptions()" [(ngModel)]="$playlistOption" optionLabel="label"
-                          class="mb-4" />
+                          ariaLabel="播放列表" class="mb-4" />
               }
               <div class="h-full overflow-auto pb-4.5 da-scrollbar">
                 <div class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-3 gap-2">

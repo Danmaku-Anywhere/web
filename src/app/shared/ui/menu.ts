@@ -5,6 +5,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   contentChild,
+  Directive,
   ElementRef,
   Injector,
   inject,
@@ -53,30 +54,31 @@ let nextId = 0
         @if ($content(); as content) {
           <ng-container [ngTemplateOutlet]="content" />
         }
-        <ul
-          #list
-          role="menu"
-          class="da-menu-list"
-          tabindex="0"
-          [attr.aria-activedescendant]="$focused() >= 0 ? itemId($focused()) : null"
-          (keydown)="onListKeydown($event)"
-          (blur)="$focused.set(-1)"
-        >
-          @for (item of items(); track $index) {
-            <li
-              role="menuitem"
-              class="da-menu-item"
-              [id]="itemId($index)"
-              [attr.aria-label]="item.label"
-              [class.da-menu-item-focused]="$index === $focused()"
-              (click)="run(item)"
-            >
-              <div class="da-menu-item-content">
-                <span class="da-menu-item-label">{{ item.label }}</span>
-              </div>
-            </li>
-          }
-        </ul>
+        @if (items().length > 0) {
+          <ul
+            #list
+            role="menu"
+            class="da-menu-list"
+            tabindex="0"
+            [attr.aria-activedescendant]="$focused() >= 0 ? itemId($focused()) : null"
+            (keydown)="onListKeydown($event)"
+          >
+            @for (item of items(); track $index) {
+              <li
+                role="menuitem"
+                class="da-menu-item"
+                [id]="itemId($index)"
+                [attr.aria-label]="item.label"
+                [class.da-menu-item-focused]="$index === $focused()"
+                (click)="run(item)"
+              >
+                <div class="da-menu-item-content">
+                  <span class="da-menu-item-label">{{ item.label }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
       </div>
     </ng-template>
   `,
@@ -106,6 +108,7 @@ export class Menu {
     }
     this.$target.set(event.currentTarget as HTMLElement)
     if (this.items().length > 0) {
+      this.$focused.set(0)
       afterNextRender(() => this.$list()?.nativeElement.focus(), {
         injector: this.injector,
       })
@@ -148,6 +151,9 @@ export class Menu {
     if (event.key === 'Escape') {
       event.stopPropagation()
       this.hide()
+    } else if (event.key === 'Tab') {
+      event.preventDefault()
+      this.hide()
     }
   }
 
@@ -176,8 +182,19 @@ export class Menu {
         }
         return
       }
-      case 'Tab':
-        this.close(false)
     }
   }
+}
+
+@Directive({
+  selector: '[daMenuTrigger]',
+  host: {
+    '[attr.aria-haspopup]': "menu().items().length > 0 ? 'menu' : 'dialog'",
+    '[attr.aria-expanded]': 'menu().visible',
+    '[attr.aria-controls]': 'menu().visible ? menu().id : null',
+    '(click)': 'menu().toggle($event)',
+  },
+})
+export class MenuTrigger {
+  menu = input.required<Menu>({ alias: 'daMenuTrigger' })
 }

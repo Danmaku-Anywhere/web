@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms'
 import { AutofocusDirective } from '../../../shared/directives/autofocus.directive'
 import { Button } from '../../../shared/ui/button'
 import { InputField } from '../../../shared/ui/input-field'
-import { Menu } from '../../../shared/ui/menu'
+import { Menu, MenuTrigger } from '../../../shared/ui/menu'
 import {
   type ComparisonOperator,
   ComparisonSelector,
@@ -34,6 +34,7 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     ComparisonSelector,
     Button,
     Menu,
+    MenuTrigger,
     InputField,
     AutofocusDirective,
     DateMask,
@@ -45,7 +46,7 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
       @if (showClose()) {
         <div class="da-input-group-addon min-w-0">
           <button daButton variant="text" severity="secondary" size="small" icon="close" class="p-0 w-6"
-                    (click)="remove.emit()"></button>
+                    [attr.aria-label]="'移除' + label() + '筛选'" (click)="remove.emit()"></button>
         </div>
       }
       <div class="da-input-group-addon min-w-0">
@@ -57,7 +58,8 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
         </div>
       }
       <div class="da-input-group-addon min-w-0">
-        <button daButton variant="text" severity="secondary" size="small" (click)="menu.toggle($event)">{{ $value() }}</button>
+        <button daButton variant="text" severity="secondary" size="small" [daMenuTrigger]="menu"
+                [attr.aria-label]="label() + '：' + $value()">{{ $value() }}</button>
       </div>
     </div>
     <da-menu #menu (hidden)="commitValue()">
@@ -73,17 +75,17 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     </da-menu>
 
     <ng-template #ratingInput>
-      <input daInput daAutofocus type="number" name="rating" class="w-[201px]" inputmode="decimal" min="0" max="10" step="0.1"
+      <input daInput daAutofocus type="number" name="rating" [attr.aria-label]="label()" class="w-[201px]" inputmode="decimal" min="0" max="10" step="0.1"
              [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
 
     <ng-template #rankInput>
-      <input daInput daAutofocus type="number" name="rank" class="w-[201px]" inputmode="numeric" min="1" step="1"
+      <input daInput daAutofocus type="number" name="rank" [attr.aria-label]="label()" class="w-[201px]" inputmode="numeric" min="1" step="1"
              [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
 
     <ng-template #dateInput>
-      <input daInput daAutofocus daDateMask name="date" placeholder="2025-01-01"
+      <input daInput daAutofocus daDateMask name="date" [attr.aria-label]="label()" placeholder="2025-01-01"
              [attr.aria-invalid]="!$isValueValid()" [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
     </ng-template>
   `,

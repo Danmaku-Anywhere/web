@@ -148,6 +148,7 @@ export class Dialog {
   header = input<string>()
   role = input<'dialog' | 'alertdialog'>('dialog')
   ariaLabel = input<string>()
+  ariaDescribedBy = input<string>()
   closable = input(true, { transform: booleanAttribute })
   closeOnEscape = input(true, { transform: booleanAttribute })
   dismissableMask = input(false, { transform: booleanAttribute })
@@ -205,6 +206,7 @@ export class Dialog {
       ariaModal: true,
       ariaLabel: this.ariaLabel() ?? null,
       ariaLabelledBy: this.ariaLabel() ? null : this.titleId,
+      ariaDescribedBy: this.ariaDescribedBy() ?? null,
       autoFocus: false,
       restoreFocus: true,
       disableClose: true,

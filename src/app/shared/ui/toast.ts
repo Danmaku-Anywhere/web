@@ -79,14 +79,16 @@ export class ToastService {
       <div class="da-toast">
         @for (toast of toastService.$toasts(); track toast.id) {
           <div
-            role="alert"
-            aria-live="assertive"
+            [attr.role]="toast.severity === 'error' ? 'alert' : 'status'"
+            [attr.aria-live]="toast.severity === 'error' ? 'assertive' : 'polite'"
             aria-atomic="true"
             [class]="'da-toast-message da-toast-message-' + toast.severity"
             animate.enter="da-toast-message-enter"
             animate.leave="da-toast-message-leave"
             (mouseenter)="toastService.pause(toast.id)"
-            (mouseleave)="toastService.resume(toast)"
+            (mouseleave)="onLeave($event, toast)"
+            (focusin)="toastService.pause(toast.id)"
+            (focusout)="onLeave($event, toast)"
           >
             <div class="da-toast-message-content">
               <svg class="da-toast-message-icon" [daIcon]="icons[toast.severity]"></svg>
@@ -140,6 +142,19 @@ export class Toast {
     inject(DestroyRef).onDestroy(() => {
       this.overlayRef?.dispose()
     })
+  }
+
+  protected onLeave(event: Event, toast: ShownToast) {
+    const element = event.currentTarget as HTMLElement
+    const next =
+      event instanceof FocusEvent
+        ? (event.relatedTarget as Node | null)
+        : element.ownerDocument.activeElement
+    const pointerInside = element.matches(':hover')
+    if (element.contains(next) || pointerInside) {
+      return
+    }
+    this.toastService.resume(toast)
   }
 
   private positionStrategy() {

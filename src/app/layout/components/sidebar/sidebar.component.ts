@@ -56,6 +56,7 @@ interface NavigationSection {
                 rounded
                 iconOnly
                 severity="secondary"
+                aria-label="关闭导航"
                 (click)="layoutService.toggleSidebar()"
               >
                 <da-mat-icon icon="arrow_back_ios" size="xl" />

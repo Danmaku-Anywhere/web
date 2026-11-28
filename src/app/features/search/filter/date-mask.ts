@@ -4,6 +4,10 @@ import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms'
 const TEMPLATE = '____-__-__'
 const DIGITS = 8
 
+function digitsOf(text: string) {
+  return text.replace(/\D/g, '')
+}
+
 function format(digits: string) {
   let next = 0
   return [...TEMPLATE]
@@ -16,21 +20,17 @@ function format(digits: string) {
     .join('')
 }
 
-function caretAfter(digits: string) {
-  if (digits.length === 0) {
-    return 0
-  }
+function caretAfter(count: number) {
   let seen = 0
   for (let i = 0; i < TEMPLATE.length; i++) {
     if (TEMPLATE[i] === '_') {
       seen++
-      if (seen === digits.length) {
-        const next = i + 1
-        return TEMPLATE[next] === '-' ? next + 1 : next
+      if (seen === count) {
+        return i + 1
       }
     }
   }
-  return TEMPLATE.length
+  return 0
 }
 
 @Directive({
@@ -45,8 +45,8 @@ function caretAfter(digits: string) {
   host: {
     inputmode: 'numeric',
     autocomplete: 'off',
-    '(keydown)': 'onKeydown($event)',
-    '(paste)': 'onPaste($event)',
+    '(input)': 'onInput($event)',
+    '(compositionend)': 'onInput($event)',
     '(focus)': 'render()',
     '(blur)': 'onBlur()',
   },
@@ -58,9 +58,7 @@ export class DateMask implements ControlValueAccessor {
   private onTouched?: () => void
 
   writeValue(value: unknown) {
-    this.digits = String(value ?? '')
-      .replace(/\D/g, '')
-      .slice(0, DIGITS)
+    this.digits = digitsOf(String(value ?? '')).slice(0, DIGITS)
     this.render()
   }
 
@@ -72,47 +70,29 @@ export class DateMask implements ControlValueAccessor {
     this.onTouched = fn
   }
 
-  protected onKeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) {
+  // Typing, IME, dictation, Delete, cut, paste and drop all arrive here as
+  // edited text: keep its digits in order and redraw the mask around them.
+  protected onInput(event: Event) {
+    if (event instanceof InputEvent && event.isComposing) {
       return
     }
-    if (event.key === 'Backspace') {
-      event.preventDefault()
-      this.update(this.allSelected() ? '' : this.digits.slice(0, -1))
-      return
-    }
-    if (event.key.length !== 1) {
-      return
-    }
-    event.preventDefault()
-    if (!/\d/.test(event.key)) {
-      return
-    }
-    const base = this.allSelected() ? '' : this.digits
-    if (base.length < DIGITS) {
-      this.update(base + event.key)
-    }
-  }
-
-  protected onPaste(event: ClipboardEvent) {
-    event.preventDefault()
-    const pasted = (event.clipboardData?.getData('text') ?? '').replace(
-      /\D/g,
-      ''
-    )
-    const base = this.allSelected() ? '' : this.digits
-    this.update((base + pasted).slice(0, DIGITS))
+    const { value, selectionStart } = this.input
+    const before = digitsOf(value.slice(0, selectionStart ?? value.length))
+    this.digits = digitsOf(value).slice(0, DIGITS)
+    this.render(Math.min(before.length, this.digits.length))
+    this.onChange?.(this.digits === '' ? '' : format(this.digits))
   }
 
   protected onBlur() {
     if (this.digits.length < DIGITS && this.digits.length > 0) {
-      this.update('')
+      this.digits = ''
+      this.onChange?.('')
     }
     this.render()
     this.onTouched?.()
   }
 
-  protected render() {
+  protected render(caretDigits = this.digits.length) {
     const focused = this.input.ownerDocument.activeElement === this.input
     if (this.digits === '' && !focused) {
       this.input.value = ''
@@ -120,21 +100,8 @@ export class DateMask implements ControlValueAccessor {
     }
     this.input.value = format(this.digits)
     if (focused) {
-      const caret = caretAfter(this.digits)
+      const caret = caretAfter(caretDigits)
       this.input.setSelectionRange(caret, caret)
     }
-  }
-
-  private update(digits: string) {
-    this.digits = digits
-    this.render()
-    this.onChange?.(digits === '' ? '' : format(digits))
-  }
-
-  private allSelected() {
-    const { selectionStart, selectionEnd, value } = this.input
-    return (
-      value.length > 0 && selectionStart === 0 && selectionEnd === value.length
-    )
   }
 }

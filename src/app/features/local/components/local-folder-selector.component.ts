@@ -11,7 +11,7 @@ import { TrackingService } from '../../../core/tracking.service'
 import { Button } from '../../../shared/ui/button'
 import { Card } from '../../../shared/ui/card'
 import { Icon } from '../../../shared/ui/icon'
-import { Menu } from '../../../shared/ui/menu'
+import { Menu, MenuTrigger } from '../../../shared/ui/menu'
 import { ToastService } from '../../../shared/ui/toast'
 import { serializeError } from '../../../shared/utils/serializeError'
 import { DuplicateHandleException } from '../duplicate-handle.exception'
@@ -23,7 +23,7 @@ import { FileTreeView } from './file-tree-view.component'
 @Component({
   selector: 'da-local-folder-selector',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, Card, Button, FileTreeView, Menu, Icon],
+  imports: [CommonModule, Card, Button, FileTreeView, Menu, MenuTrigger, Icon],
   template: `
     <da-card>
       <div
@@ -53,8 +53,7 @@ import { FileTreeView } from './file-tree-view.component'
                         class="rounded-e-none border-e-0" (click)="onPickDir()"></button>
               }
               <button daButton size="small" severity="secondary" class="rounded-s-none" aria-label="更多添加方式"
-                      aria-haspopup="true" [attr.aria-expanded]="addMenu.visible" [attr.aria-controls]="addMenu.id"
-                      (click)="addMenu.toggle($event)">
+                      [daMenuTrigger]="addMenu">
                 <svg daIcon="chevron-down"></svg>
               </button>
             </div>

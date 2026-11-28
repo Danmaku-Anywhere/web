@@ -66,6 +66,10 @@ describe('ConfirmDialog', () => {
     )
     expect(title?.textContent?.trim()).toBe('Restore folders?')
     expect(dialog()?.textContent).toContain('Anime, Movies')
+    const description = document.getElementById(
+      dialog()?.getAttribute('aria-describedby') ?? ''
+    )
+    expect(description?.textContent).toContain('Anime, Movies')
   })
 
   it('puts reject before accept and focuses reject first', async () => {
@@ -103,15 +107,25 @@ describe('ConfirmDialog', () => {
     expect(accept).not.toHaveBeenCalled()
   })
 
-  it('stays open on Escape and on a mask click, with no close button', async () => {
+  it('stays open on a mask click, with no close button', async () => {
     const { reject, settle } = await render()
 
     expect(document.querySelector('button[aria-label="Close"]')).toBeNull()
-    pressEscape()
     document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click()
     await settle()
 
     expect(reject).not.toHaveBeenCalled()
     expect(dialog()).not.toBeNull()
+  })
+
+  it('rejects on Escape', async () => {
+    const { reject, accept, settle } = await render()
+
+    pressEscape()
+    await settle()
+
+    expect(reject).toHaveBeenCalledOnce()
+    expect(accept).not.toHaveBeenCalled()
+    expect(dialog()).toBeNull()
   })
 })

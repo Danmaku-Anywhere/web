@@ -10,6 +10,7 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChildren,
 } from '@angular/core'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { Button } from '../../../shared/ui/button'
@@ -54,13 +55,14 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
         type="search"
         autocomplete="off"
         placeholder="过滤"
+        aria-label="过滤文件"
         class="da-tree-filter-input"
         [value]="$filter()"
         (input)="onFilterInput($event)"
       />
       <svg daIcon="search" class="da-tree-filter-icon"></svg>
     </div>
-    <ul role="tree" class="da-tree-rows">
+    <ul role="tree" class="da-tree-rows" aria-label="文件">
       @for (row of $rows(); track row.key) {
         <li
           role="treeitem"
@@ -74,7 +76,8 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
           [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
           [attr.tabindex]="row.key === $tabStop() ? 0 : -1"
           [style.padding-inline-start.rem]="row.level - 1"
-          (focus)="$focused.set(row.key)"
+          (focus)="$focused.set(row.key); tooltipIn($event)?.schedule()"
+          (blur)="tooltipIn($event)?.hide()"
           (keydown)="onKeydown($event, row)"
         >
           <div
@@ -277,6 +280,7 @@ export class FileTreeView {
   protected readonly $filter = signal('')
   protected readonly $focused = signal<string | null>(null)
   private readonly $version = signal(0)
+  private readonly $tooltips = viewChildren(Tooltip)
   private readonly $filterExpanded = linkedSignal(() => {
     this.$filter()
     return new Map<string, boolean>()
@@ -394,6 +398,12 @@ export class FileTreeView {
           this.focusRow(rows.find((r) => r.key === row.parentKey))
         }
         break
+      case 'Home':
+        this.focusRow(rows[0])
+        break
+      case 'End':
+        this.focusRow(rows[rows.length - 1])
+        break
       case 'Enter':
       case ' ':
         this.choose(row)
@@ -402,6 +412,11 @@ export class FileTreeView {
         return
     }
     event.preventDefault()
+  }
+
+  protected tooltipIn(event: FocusEvent) {
+    const item = event.currentTarget as HTMLElement
+    return this.$tooltips().find((tooltip) => item.contains(tooltip.host))
   }
 
   private focusRow(row: Row | undefined) {

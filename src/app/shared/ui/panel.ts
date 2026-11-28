@@ -32,7 +32,7 @@ let nextPanelId = 0
             [attr.aria-expanded]="!$collapsed()"
             (click)="onToggleButtonClick()"
           >
-            <da-mat-icon [icon]="$collapsed() ? 'add' : 'remove'" aria-hidden="true" />
+            <da-mat-icon [icon]="$collapsed() ? 'add' : 'remove'" aria-hidden="true" class="scale-165" />
           </button>
         }
       </div>

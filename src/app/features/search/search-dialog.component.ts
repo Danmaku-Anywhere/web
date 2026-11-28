@@ -48,7 +48,7 @@ import type { SearchProvider } from './search-model.type'
           <form (submit)="onSubmit($event)" class="flex flex-col">
             <div class="flex items-center gap-2">
               <div class="relative block flex-1">
-                <da-mat-icon icon="search" aria-hidden="true" class="absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon" />
+                <da-mat-icon icon="search" styleClass="text-base/none" aria-hidden="true" class="absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon scale-135" />
                 <input
                   #input
                   daInput

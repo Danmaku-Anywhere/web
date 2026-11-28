@@ -242,6 +242,7 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
     }
 
     .da-tree-node-icon {
+      scale: 1.2;
       color: var(--color-muted-foreground);
       transition: color 0.2s;
     }

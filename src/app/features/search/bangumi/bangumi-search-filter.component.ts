@@ -58,7 +58,7 @@ import { parseBangumiFilterList } from './parseBangumiFilter'
           />
         }
         <button daButton class="h-6 p-1" label="筛选" severity="secondary" variant="outlined" size="small" (click)="$addMenu().toggle($event)">
-          <da-mat-icon icon="filter_alt" size="xs" aria-hidden="true" />
+          <da-mat-icon icon="filter_alt" size="xs" aria-hidden="true" class="scale-145" />
         </button>
       </div>
     </div>

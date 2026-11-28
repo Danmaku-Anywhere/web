@@ -14,6 +14,7 @@
 - `providedIn: 'root'` for singleton services
 - UI building blocks live in `src/app/shared/ui`, built on the Angular CDK and Tailwind. There is no component library; add only what a call site needs.
 - Icons are Material Symbols: `<da-mat-icon icon="...">`, or a symbol name in `daButton`'s `icon`. `svg[daIcon]` holds the few SVG glyphs the controls draw themselves.
+- A Material Symbol's ink is only about 60 to 80 percent of its font size. To make one look bigger without moving the layout, scale it (`class="scale-140"`) instead of raising the font size. `daButton` icons are already scaled by 1.4.
 
 ## Traps
 

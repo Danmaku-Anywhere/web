@@ -212,8 +212,11 @@
     font-size: 1.125rem;
   }
 
+  /* Material Symbols leave a wide margin inside the em box, so the glyph is
+     scaled up to fill the icon slot without changing the button's layout. */
   .da-button-icon {
     font-size: 1rem;
+    scale: 1.4;
   }
 
   .da-button-spinner {

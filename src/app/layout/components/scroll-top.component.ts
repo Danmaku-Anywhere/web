@@ -22,7 +22,7 @@ const SCROLL_THRESHOLD = 400
         class="da-scroll-top"
         (click)="scrollToTop()"
       >
-        <da-mat-icon icon="keyboard_arrow_up" aria-hidden="true" />
+        <da-mat-icon icon="keyboard_arrow_up" aria-hidden="true" class="scale-185" />
       </button>
     }
   `,

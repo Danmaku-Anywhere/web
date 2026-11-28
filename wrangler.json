@@ -7,6 +7,7 @@
     "binding": "ASSETS"
   },
   "preview_urls": true,
+  "previews": {},
   "routes": [
     {
       "pattern": "danmaku.weeblify.app",

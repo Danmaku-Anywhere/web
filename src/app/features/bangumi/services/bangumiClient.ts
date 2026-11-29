@@ -1,5 +1,6 @@
 import type { paths } from '@danmaku-anywhere/bangumi-api'
 import createClient from 'openapi-fetch'
+
 import { environment } from '../../../../environments/environment'
 
 export const bangumiClient = createClient<paths>({

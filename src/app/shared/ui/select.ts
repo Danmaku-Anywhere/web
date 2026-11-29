@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core'
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms'
+
 import { Icon } from './icon'
 
 // Shift the list 1px in and 1px away from the trigger so its edge lines up
@@ -61,12 +62,19 @@ let nextId = 0
       [attr.aria-labelledby]="ariaLabelledBy()"
       [attr.aria-expanded]="$open()"
       [attr.aria-controls]="$open() ? listId : null"
-      [attr.aria-activedescendant]="$open() && $focused() >= 0 ? optionId($focused()) : null"
+      [attr.aria-activedescendant]="
+        $open() && $focused() >= 0 ? optionId($focused()) : null
+      "
       (click)="toggle()"
       (keydown)="onKeydown($event)"
       (blur)="onTouched?.()"
-    >{{ $selectedIndex() < 0 ? placeholder() : $selectedLabel() }}</span>
-    <div class="da-select-dropdown" aria-hidden="true" (click)="toggle(); trigger.focus()">
+      >{{ $selectedIndex() < 0 ? placeholder() : $selectedLabel() }}</span
+    >
+    <div
+      class="da-select-dropdown"
+      aria-hidden="true"
+      (click)="toggle(); trigger.focus()"
+    >
       <svg class="da-select-dropdown-icon" daIcon="chevron-down"></svg>
     </div>
     <ng-template
@@ -81,25 +89,30 @@ let nextId = 0
     >
       <div class="da-select-overlay">
         <div class="da-select-list-container">
-        <ul role="listbox" class="da-select-list" aria-label="Option List" [id]="listId">
-          @for (option of options(); track $index) {
-            <li
-              role="option"
-              class="da-select-option"
-              [id]="optionId($index)"
-              [class.da-select-option-selected]="$index === $selectedIndex()"
-              [class.da-select-option-focused]="$index === $focused()"
-              [attr.aria-label]="labelOf(option)"
-              [attr.aria-selected]="$index === $selectedIndex()"
-              [attr.aria-setsize]="options().length"
-              [attr.aria-posinset]="$index + 1"
-              (click)="choose($index)"
-              (mousemove)="$focused.set($index)"
-            >
-              <span>{{ labelOf(option) }}</span>
-            </li>
-          }
-        </ul>
+          <ul
+            role="listbox"
+            class="da-select-list"
+            aria-label="Option List"
+            [id]="listId"
+          >
+            @for (option of options(); track $index) {
+              <li
+                role="option"
+                class="da-select-option"
+                [id]="optionId($index)"
+                [class.da-select-option-selected]="$index === $selectedIndex()"
+                [class.da-select-option-focused]="$index === $focused()"
+                [attr.aria-label]="labelOf(option)"
+                [attr.aria-selected]="$index === $selectedIndex()"
+                [attr.aria-setsize]="options().length"
+                [attr.aria-posinset]="$index + 1"
+                (click)="choose($index)"
+                (mousemove)="$focused.set($index)"
+              >
+                <span>{{ labelOf(option) }}</span>
+              </li>
+            }
+          </ul>
         </div>
       </div>
     </ng-template>

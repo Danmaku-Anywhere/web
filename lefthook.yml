@@ -1,7 +1,7 @@
 pre-commit:
   commands:
     lint:
-      glob: "*.{js,ts,cjs,mjs,cts,mts}"
+      glob: '*.{js,ts,cjs,mjs,cts,mts}'
       run: pnpm exec oxlint --fix {staged_files}
       stage_fixed: true
     format:

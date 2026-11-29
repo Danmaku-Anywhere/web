@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { FaIconComponent } from '@fortawesome/angular-fontawesome'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
+
 import { SearchTriggerComponent } from '../../features/search/search-trigger.component'
 import { MaterialIcon } from '../../shared/components/material-icon'
 import { GITHUB_REPO_URL, PAGE_TITLE } from '../../shared/constants'
@@ -31,7 +32,9 @@ import { FeedbackFormButton } from './feedback-form-button.component'
   },
   template: `
     <da-extension-update-banner />
-    <div class="backdrop-blur-sm bg-transparent border-b-surface-800 border-b h-[56px]">
+    <div
+      class="backdrop-blur-sm bg-transparent border-b-surface-800 border-b h-[56px]"
+    >
       <div class="h-full mx-auto px-4 py-2 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <button
@@ -45,15 +48,25 @@ import { FeedbackFormButton } from './feedback-form-button.component'
             <da-mat-icon icon="menu" size="lg" />
           </button>
           <div class="flex items-center gap-2 flex-shrink-0">
-            <h1 class="text-2xl font-bold"><a routerLink="/">
-              {{ PAGE_TITLE }}
-            </a></h1>
+            <h1 class="text-2xl font-bold">
+              <a routerLink="/">
+                {{ PAGE_TITLE }}
+              </a>
+            </h1>
             <da-tag value="预览" severity="info" />
           </div>
         </div>
         <da-search-trigger />
         <div class="max-md:hidden flex items-center gap-2">
-          <a daButton rounded size="small" severity="secondary" variant="text" [href]="githubUrl" target="_blank">
+          <a
+            daButton
+            rounded
+            size="small"
+            severity="secondary"
+            variant="text"
+            [href]="githubUrl"
+            target="_blank"
+          >
             <fa-icon [icon]="github" size="lg" />
           </a>
           <da-feedback-form-button />

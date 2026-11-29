@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+
 import { MaterialIcon } from '../../shared/components/material-icon'
 import { Button } from '../../shared/ui/button'
 import { SearchService } from './search.service'
@@ -16,7 +17,11 @@ import { SearchService } from './search.service'
         (click)="open()"
         class="group inline-flex justify-start gap-2 w-full max-w-[280px] h-8 bg-surface-800 hover:bg-surface-700"
       >
-        <da-mat-icon icon="search" size="lg" class="opacity-60 transition-opacity group-hover:opacity-100" />
+        <da-mat-icon
+          icon="search"
+          size="lg"
+          class="opacity-60 transition-opacity group-hover:opacity-100"
+        />
         <span class="text-sm opacity-60 whitespace-nowrap">Ctrl + K</span>
       </button>
     </div>

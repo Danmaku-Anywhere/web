@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+
 import { UpdateService } from '../../core/update/update.service'
 import { Button } from '../../shared/ui/button'
 import { Card } from '../../shared/ui/card'
@@ -11,9 +12,7 @@ import { Card } from '../../shared/ui/card'
     @if (updateService.$showUpdateBanner()) {
       <div class="fixed bottom-10 right-4">
         <da-card>
-            <p class="text-sm mb-2">
-            发现新版本
-            </p>
+          <p class="text-sm mb-2">发现新版本</p>
           <div class="flex items-center gap-2">
             <button
               daButton

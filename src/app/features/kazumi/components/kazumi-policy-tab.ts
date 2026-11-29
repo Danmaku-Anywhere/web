@@ -7,6 +7,7 @@ import {
 } from '@angular/core'
 import type { KazumiPolicy } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { Badge } from '../../../shared/ui/badge'
 import { KazumiService } from '../services/kazumi.service'
 
@@ -19,10 +20,10 @@ import { KazumiService } from '../services/kazumi.service'
       <span>{{ policy().name }}</span>
       <da-badge
         [ngClass]="{
-        'bg-yellow-600': searchQuery.isFetching(),
-        'bg-green-600': searchQuery.isSuccess(),
-        'bg-red-600': searchQuery.isError(),
-        'bg-gray-600': !searchQuery.isEnabled()
+          'bg-yellow-600': searchQuery.isFetching(),
+          'bg-green-600': searchQuery.isSuccess(),
+          'bg-red-600': searchQuery.isError(),
+          'bg-gray-600': !searchQuery.isEnabled(),
         }"
       ></da-badge>
     </div>

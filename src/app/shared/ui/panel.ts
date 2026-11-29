@@ -5,6 +5,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core'
+
 import { MaterialIcon } from '../components/material-icon'
 import { Button } from './button'
 
@@ -33,7 +34,11 @@ let nextPanelId = 0
             [attr.aria-label]="header() || '展开或收起'"
             (click)="onToggleButtonClick()"
           >
-            <da-mat-icon [icon]="$collapsed() ? 'add' : 'remove'" aria-hidden="true" class="scale-165" />
+            <da-mat-icon
+              [icon]="$collapsed() ? 'add' : 'remove'"
+              aria-hidden="true"
+              class="scale-165"
+            />
           </button>
         }
       </div>

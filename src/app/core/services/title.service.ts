@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { Title } from '@angular/platform-browser'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs'
+
 import { KazumiService } from '../../features/kazumi/services/kazumi.service'
 import { PAGE_TITLE } from '../../shared/constants'
 
@@ -21,7 +22,9 @@ export class TitleService {
   constructor() {
     effect(() => {
       const navEvent = this.$navEndEvent()
-      if (!navEvent) return
+      if (!navEvent) {
+        return
+      }
 
       const route = navEvent.urlAfterRedirects
 

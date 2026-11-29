@@ -12,6 +12,7 @@ import {
   type KazumiPolicy,
 } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
 import { Button } from '../../../shared/ui/button'
@@ -44,13 +45,15 @@ import { KazumiService } from '../services/kazumi.service'
 
       @if (searchQuery.isError()) {
         <div>
-          <p>
-            搜索错误
-          </p>
+          <p>搜索错误</p>
           <p>
             {{ searchQuery.error() | json }}
           </p>
-          <button daButton (click)="searchQuery.refetch()" label="重试"></button>
+          <button
+            daButton
+            (click)="searchQuery.refetch()"
+            label="重试"
+          ></button>
         </div>
       }
 
@@ -67,10 +70,21 @@ import { KazumiService } from '../services/kazumi.service'
                   (click)="itemClick.emit(item)"
                 >
                   <h4 class="font-medium">{{ item.name | unescape }}</h4>
-                  <p class="text-sm text-gray-500 overflow-hidden overflow-ellipsis">{{ item.url }}</p>
+                  <p
+                    class="text-sm text-gray-500 overflow-hidden overflow-ellipsis"
+                  >
+                    {{ item.url }}
+                  </p>
                 </div>
-                <a class="absolute right-0 top-0"
-                   [href]="item.url" daButton variant="text" rounded severity="secondary" target="_blank" rel="noreferrer"
+                <a
+                  class="absolute right-0 top-0"
+                  [href]="item.url"
+                  daButton
+                  variant="text"
+                  rounded
+                  severity="secondary"
+                  target="_blank"
+                  rel="noreferrer"
                 >
                   <da-mat-icon icon="open_in_new" size="xl" />
                 </a>

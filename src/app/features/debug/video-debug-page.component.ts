@@ -7,8 +7,9 @@ import {
   signal,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { VideoService } from '../../core/video-player/video.service'
+
 import { VideoPlayer } from '../../core/video-player/video-player'
+import { VideoService } from '../../core/video-player/video.service'
 import { Button } from '../../shared/ui/button'
 import { Card } from '../../shared/ui/card'
 import { Panel } from '../../shared/ui/panel'
@@ -65,12 +66,16 @@ interface DebugVideoSource {
           (nextEpisode)="onNextEpisode()"
         >
           <ng-template #content>
-            <div class="size-full flex flex-col justify-center items-center gap-4">
+            <div
+              class="size-full flex flex-col justify-center items-center gap-4"
+            >
               @if ($isLoading()) {
                 <div class="text-center">
                   <da-spinner class="w-16 h-16" />
                   <p class="mt-4">正在加载视频...</p>
-                  <p class="text-sm text-gray-500">模拟加载延迟: {{ $loadingTimeout() }}ms</p>
+                  <p class="text-sm text-gray-500">
+                    模拟加载延迟: {{ $loadingTimeout() }}ms
+                  </p>
                 </div>
               } @else if (!selectedEpisode) {
                 <p>请选择一个视频测试</p>
@@ -151,7 +156,9 @@ interface DebugVideoSource {
               ></button>
             </div>
             <div class="mt-4 mb-4">
-              <label class="block text-sm font-medium mb-2">加载延迟 (ms)</label>
+              <label class="block text-sm font-medium mb-2"
+                >加载延迟 (ms)</label
+              >
               <div class="flex gap-2">
                 <button
                   daButton
@@ -179,15 +186,23 @@ interface DebugVideoSource {
             <div class="mt-4 p-3 rounded">
               <h4 class="font-semibold mb-2">播放器状态</h4>
               <div class="grid grid-cols-2 gap-2 text-sm">
-                <div>播放器就绪: {{ videoService.$isPlayerReady() ? '✓' : '✗' }}</div>
-                <div>视频就绪: {{ videoService.$isVideoReady() ? '✓' : '✗' }}</div>
+                <div>
+                  播放器就绪: {{ videoService.$isPlayerReady() ? '✓' : '✗' }}
+                </div>
+                <div>
+                  视频就绪: {{ videoService.$isVideoReady() ? '✓' : '✗' }}
+                </div>
                 <div>播放中: {{ videoService.$isPlaying() ? '✓' : '✗' }}</div>
                 <div>暂停: {{ videoService.$isPaused() ? '✓' : '✗' }}</div>
                 <div>音量: {{ videoService.$volume() }}</div>
                 <div>静音: {{ videoService.$muted() ? '✓' : '✗' }}</div>
                 <div>加载中: {{ $isLoading() ? '✓' : '✗' }}</div>
                 <div>覆盖层: {{ $showOverlay() ? '✓' : '✗' }}</div>
-                <div>当前集数: {{ $currentEpisodeIndex() + 1 }}/{{ $episodes().length }}</div>
+                <div>
+                  当前集数: {{ $currentEpisodeIndex() + 1 }}/{{
+                    $episodes().length
+                  }}
+                </div>
                 <div>有上一集: {{ $hasPrevious() ? '✓' : '✗' }}</div>
                 <div>有下一集: {{ $hasNext() ? '✓' : '✗' }}</div>
               </div>
@@ -207,7 +222,9 @@ interface DebugVideoSource {
                 class="mb-4"
               />
               <div class="h-full overflow-auto pb-4.5 da-scrollbar">
-                <div class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-2 gap-2">
+                <div
+                  class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-2 gap-2"
+                >
                   @for (episode of $episodes(); track episode.url) {
                     @let isSelected = episode === selectedEpisode;
                     @let isLoading = $isLoading() && !selectedEpisode;
@@ -313,7 +330,9 @@ export class VideoDebugPageComponent {
   protected $currentEpisodeIndex = computed(() => {
     const selectedEpisode = this.$selectedEpisode()
     const episodes = this.$episodes()
-    if (!selectedEpisode) return -1
+    if (!selectedEpisode) {
+      return -1
+    }
     return episodes.findIndex((ep) => ep.url === selectedEpisode.url)
   })
 

@@ -6,6 +6,7 @@ import {
   signal,
 } from '@angular/core'
 import { RouterLink } from '@angular/router'
+
 import { MaterialIcon } from '../../../../../shared/components/material-icon'
 import { RatingDistributionComponent } from '../../../../../shared/components/rating-distribution.component'
 import { ImageFallback } from '../../../../../shared/images/image-fallback.directive'
@@ -32,7 +33,9 @@ import { BangumiImageSourcePipe } from '../../../utils/bangumi-image-source.pipe
     @let subjectData = subject();
     <div class="mb-6">
       <div class="flex flex-col lg:flex-row gap-6">
-        <div class="relative flex-shrink-0 w-48 lg:w-56 aspect-[2/3] overflow-hidden rounded-lg shadow-lg">
+        <div
+          class="relative flex-shrink-0 w-48 lg:w-56 aspect-[2/3] overflow-hidden rounded-lg shadow-lg"
+        >
           <img
             [ngSrc]="subjectData.images | bangumiImageSource: 'cover'"
             fill
@@ -58,7 +61,9 @@ import { BangumiImageSourcePipe } from '../../../utils/bangumi-image-source.pipe
                   </span>
                 }
               </div>
-              @if (subjectData.nameCN && subjectData.name !== subjectData.nameCN) {
+              @if (
+                subjectData.nameCN && subjectData.name !== subjectData.nameCN
+              ) {
                 <p class="text-lg lg:text-xl text-gray-600">
                   {{ subjectData.name }}
                 </p>
@@ -81,8 +86,6 @@ import { BangumiImageSourcePipe } from '../../../utils/bangumi-image-source.pipe
               </div>
             </div>
           </div>
-
-
 
           @if (subjectData.collection) {
             <div class="flex flex-wrap gap-3 text-sm">
@@ -130,16 +133,17 @@ import { BangumiImageSourcePipe } from '../../../utils/bangumi-image-source.pipe
                     (click)="toggleTagsExpanded()"
                     class="text-sm cursor-pointer hover:underline"
                   >
-                    {{ tagsExpanded() ? '收起' : '展开 (' + subjectData.tags.length + ')' }}
+                    {{
+                      tagsExpanded()
+                        ? '收起'
+                        : '展开 (' + subjectData.tags.length + ')'
+                    }}
                   </button>
                 }
               </div>
               <div class="flex flex-wrap gap-2">
                 @for (tag of getDisplayedTags(); track tag.name) {
-                  <da-tag
-                    severity="info"
-                    class="text-xs"
-                  >
+                  <da-tag severity="info" class="text-xs">
                     <span class="mr-1">{{ tag.name }}</span>
                     <span class="text-gray-500">{{ tag.count }}</span>
                   </da-tag>
@@ -152,7 +156,11 @@ import { BangumiImageSourcePipe } from '../../../utils/bangumi-image-source.pipe
             <button
               daButton
               [routerLink]="['/kazumi/search']"
-              [queryParams]="{ q: subjectData.nameCN || subjectData.name, id: subjectData.id, type: 'bangumi' }"
+              [queryParams]="{
+                q: subjectData.nameCN || subjectData.name,
+                id: subjectData.id,
+                type: 'bangumi',
+              }"
               label="立即观看"
               severity="primary"
               size="large"

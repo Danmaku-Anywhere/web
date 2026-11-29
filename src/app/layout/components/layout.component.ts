@@ -5,6 +5,7 @@ import {
   inject,
 } from '@angular/core'
 import { RouterOutlet } from '@angular/router'
+
 import { PlatformService } from '../../core/services/platform.service'
 import { ShortcutService } from '../../core/shortcuts/shortcut.service'
 import { NoExtensionPage } from '../../features/no-extension/no-extension-page'
@@ -36,7 +37,9 @@ import { UpdateBanner } from './update-banner.component'
     SearchDialogComponent,
   ],
   template: `
-    <da-toast [position]="platformService.isMobile ? 'top-center' : 'bottom-center'" />
+    <da-toast
+      [position]="platformService.isMobile ? 'top-center' : 'bottom-center'"
+    />
     <da-update-banner></da-update-banner>
     <da-confirm-dialog />
 
@@ -46,7 +49,10 @@ import { UpdateBanner } from './update-banner.component'
         <da-sidebar></da-sidebar>
         <div class="grow flex flex-col">
           <div class="grow">
-            @if (layoutService.$requireExtension() && !layoutService.$hasExtensionAndIsNotMobile()) {
+            @if (
+              layoutService.$requireExtension() &&
+              !layoutService.$hasExtensionAndIsNotMobile()
+            ) {
               <da-no-extension />
             } @else {
               <router-outlet></router-outlet>

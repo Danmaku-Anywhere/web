@@ -6,6 +6,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core'
+
 import { PlatformService } from '../../../core/services/platform.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { Button } from '../../../shared/ui/button'
@@ -36,24 +37,58 @@ import { FileTreeView } from './file-tree-view.component'
             <h3 class="font-bold whitespace-nowrap">文件列表</h3>
             @if ($hasNodes()) {
               <div>
-                <button daButton (click)="expandAll()" rounded size="small" variant="text" severity="secondary"
-                          icon="keyboard_arrow_down"></button>
-                <button daButton (click)="collapseAll()" rounded size="small" variant="text" severity="secondary"
-                          icon="keyboard_arrow_up"></button>
+                <button
+                  daButton
+                  (click)="expandAll()"
+                  rounded
+                  size="small"
+                  variant="text"
+                  severity="secondary"
+                  icon="keyboard_arrow_down"
+                ></button>
+                <button
+                  daButton
+                  (click)="collapseAll()"
+                  rounded
+                  size="small"
+                  variant="text"
+                  severity="secondary"
+                  icon="keyboard_arrow_up"
+                ></button>
               </div>
             }
           </div>
           <div>
             <div class="inline-flex">
               @if (supportsFsApi && !isMobileEdge) {
-                <button daButton label="添加文件夹" size="small" severity="secondary" icon="folder"
-                        class="rounded-e-none border-e-0" (click)="onPickFilesystemDir()"></button>
+                <button
+                  daButton
+                  label="添加文件夹"
+                  size="small"
+                  severity="secondary"
+                  icon="folder"
+                  class="rounded-e-none border-e-0"
+                  (click)="onPickFilesystemDir()"
+                ></button>
               } @else {
-                <button daButton label="添加文件夹" size="small" severity="secondary" icon="draft"
-                        class="rounded-e-none border-e-0" (click)="onPickDir()"></button>
+                <button
+                  daButton
+                  label="添加文件夹"
+                  size="small"
+                  severity="secondary"
+                  icon="draft"
+                  class="rounded-e-none border-e-0"
+                  (click)="onPickDir()"
+                ></button>
               }
-              <button daButton size="small" severity="secondary" class="rounded-s-none" aria-label="更多添加方式"
-                      [daMenuTrigger]="addMenu">
+              <button
+                daButton
+                size="small"
+                severity="secondary"
+                class="rounded-s-none"
+                aria-label="更多添加方式"
+                [daMenuTrigger]="addMenu"
+              >
                 <svg daIcon="chevron-down"></svg>
               </button>
             </div>
@@ -72,9 +107,22 @@ import { FileTreeView } from './file-tree-view.component'
             (removeDirectory)="onRemoveNode($event)"
           />
         }
-        <input #dirInput type="file" webkitdirectory directory class="hidden" (change)="onFileInput($event)" />
-        <input #fileInput type="file" multiple accept="video/mp4,video/x-m4v,video/*,.mkv" class="hidden"
-               (change)="onFileInput($event)" />
+        <input
+          #dirInput
+          type="file"
+          webkitdirectory
+          directory
+          class="hidden"
+          (change)="onFileInput($event)"
+        />
+        <input
+          #fileInput
+          type="file"
+          multiple
+          accept="video/mp4,video/x-m4v,video/*,.mkv"
+          class="hidden"
+          (change)="onFileInput($event)"
+        />
       </div>
     </da-card>
   `,

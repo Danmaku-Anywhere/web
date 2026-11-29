@@ -1,5 +1,6 @@
 import { computed, Injectable, inject, signal } from '@angular/core'
 import { Router } from '@angular/router'
+
 import { BangumiService } from '../bangumi/services/bangumi.service'
 import type {
   BgmSubjectSearchFilterModel,

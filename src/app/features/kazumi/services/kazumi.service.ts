@@ -29,6 +29,7 @@ import {
   startWith,
   tap,
 } from 'rxjs'
+
 import { environment } from '../../../../environments/environment'
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
 import { queryKeys } from '../../../shared/query/queryKeys'
@@ -165,7 +166,9 @@ export class KazumiService {
   private readonly manifestsOptions = queryOptions({
     queryFn: async () => {
       const result = await withTimeout(getManifest(environment.apiRoot), 5000)
-      if (!result.success) throw result.error
+      if (!result.success) {
+        throw result.error
+      }
       return result.data
     },
     queryKey: queryKeys.kazumi.manifest.all(),
@@ -200,7 +203,9 @@ export class KazumiService {
         getPolicy(environment.apiRoot, `${name}.json`),
         5000
       )
-      if (!policy.success) throw policy.error
+      if (!policy.success) {
+        throw policy.error
+      }
       const policyData = policy.data
 
       if (!isXPathPolicy(policyData)) {
@@ -322,7 +327,9 @@ export class KazumiService {
     effect(() => {
       const activePolicy = this.$_activePolicy()
       // skip if there is no query
-      if (!activePolicy || !this.$_searchQuery()) return
+      if (!activePolicy || !this.$_searchQuery()) {
+        return
+      }
       this.$_visitedTabs.update((tabs) => new Set(tabs).add(activePolicy.name))
     })
   }

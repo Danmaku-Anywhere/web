@@ -60,7 +60,9 @@ let nextId = 0
             role="menu"
             class="da-menu-list"
             tabindex="0"
-            [attr.aria-activedescendant]="$focused() >= 0 ? itemId($focused()) : null"
+            [attr.aria-activedescendant]="
+              $focused() >= 0 ? itemId($focused()) : null
+            "
             (keydown)="onListKeydown($event)"
           >
             @for (item of items(); track $index) {

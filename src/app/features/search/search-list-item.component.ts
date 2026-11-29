@@ -13,9 +13,13 @@ import {
   imports: [CommonModule],
   template: `
     <li class="relative flex rounded-md overflow-hidden">
-      <div role="button" tabindex="0"
-           class="w-full cursor-pointer p-2 hover:bg-surface-800/30 focus:bg-surface-800/50 focus:outline-none"
-           (click)="handleClick()" (keydown.enter)="handleClick()">
+      <div
+        role="button"
+        tabindex="0"
+        class="w-full cursor-pointer p-2 hover:bg-surface-800/30 focus:bg-surface-800/50 focus:outline-none"
+        (click)="handleClick()"
+        (keydown.enter)="handleClick()"
+      >
         <ng-content />
       </div>
       @if (actions()) {

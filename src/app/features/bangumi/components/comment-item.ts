@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+
 import { StarRatingComponent } from '../../../shared/components/star-rating.component'
 import { Divider } from '../../../shared/ui/divider'
 import type { BgmSubjectComment } from '../types/bangumi.types'
@@ -21,7 +22,7 @@ import { UserAvatar } from './user-avatar'
           <div>
             <p class="font-medium">{{ comment().user.nickname }}</p>
             <p class="text-sm text-gray-500">
-              {{ comment().updatedAt * 1000 | date:'yyyy-MM-dd HH:mm' }}
+              {{ comment().updatedAt * 1000 | date: 'yyyy-MM-dd HH:mm' }}
             </p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import type { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile } from '@ffmpeg/util'
+
 import type {
   AudioTrack,
   SubtitleTrack,

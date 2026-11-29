@@ -260,7 +260,7 @@
 
   /* An empty pseudo element keeps an icon-only button at the height of a line of text. */
   .da-button-icon-only::after {
-    content: " ";
+    content: ' ';
     width: 0;
     visibility: hidden;
   }
@@ -403,7 +403,7 @@
   }
 
   .da-skeleton::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -430,7 +430,7 @@
   }
 
   .da-spinner::before {
-    content: "";
+    content: '';
     display: block;
     padding-top: 100%;
   }
@@ -465,7 +465,7 @@
   }
 
   .da-divider::before {
-    content: "";
+    content: '';
     display: block;
     position: absolute;
     inset-block-start: 50%;
@@ -570,17 +570,17 @@
     color: var(--color-field-placeholder);
   }
 
-  .da-input[type="number"] {
+  .da-input[type='number'] {
     appearance: textfield;
   }
 
-  .da-input[type="number"]::-webkit-inner-spin-button,
-  .da-input[type="number"]::-webkit-outer-spin-button {
+  .da-input[type='number']::-webkit-inner-spin-button,
+  .da-input[type='number']::-webkit-outer-spin-button {
     margin: 0;
     appearance: none;
   }
 
-  .da-input[aria-invalid="true"] {
+  .da-input[aria-invalid='true'] {
     border-color: var(--color-field-border-invalid);
   }
 

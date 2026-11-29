@@ -1,4 +1,5 @@
 import { computed, Injectable, inject, signal } from '@angular/core'
+
 import { PlatformService } from '../../../core/services/platform.service'
 import { TrackingService } from '../../../core/tracking.service'
 import type { SubtitleTrack } from '../../../core/video-player/video.service'
@@ -44,7 +45,9 @@ export class LocalPlayerService {
   $nodeInfo = signal<TreeNodeInfo | null>(null)
   $selectedNode = computed(() => {
     const nodeInfo = this.$nodeInfo()
-    if (!nodeInfo) return null
+    if (!nodeInfo) {
+      return null
+    }
     return nodeInfo.node
   })
   $hasSelection = computed(() => this.$nodeInfo() !== null)

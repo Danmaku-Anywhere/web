@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+
 import { MaterialIcon } from '../../shared/components/material-icon'
 import { Button } from '../../shared/ui/button'
 import { Dialog } from '../../shared/ui/dialog'
@@ -16,8 +17,8 @@ import { InputField } from '../../shared/ui/input-field'
 import { BangumiSearchFilterComponent } from './bangumi/bangumi-search-filter.component'
 import { SearchResultListBangumiComponent } from './bangumi/search-result-list-bangumi.component'
 import { SearchHistoryComponent } from './history/search-history.component'
-import { SearchService } from './search.service'
 import type { SearchProvider } from './search-model.type'
+import { SearchService } from './search.service'
 
 @Component({
   selector: 'da-search-dialog',
@@ -44,62 +45,79 @@ import type { SearchProvider } from './search-model.type'
       [closeOnEscape]="false"
       ariaLabel="搜索"
     >
-        <div class="flex flex-col p-6 pb-0 overflow-hidden">
-          <form (submit)="onSubmit($event)" class="flex flex-col">
-            <div class="flex items-center gap-2">
-              <div class="relative block flex-1">
-                <da-mat-icon icon="search" styleClass="text-base/none" aria-hidden="true" class="absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon scale-135" />
-                <input
-                  #input
-                  daInput
-                  type="text"
-                  name="term"
-                  placeholder="输入搜索关键词"
-                  class="w-full ps-10"
-                  [class.pe-10]="$term().length > 0 || $hasModel()"
-                  [ngModel]="$term()"
-                  (ngModelChange)="handleTermChange($event)"
-                  [ngModelOptions]="{ standalone: true }"
-                />
-                @if ($term().length > 0 || $hasModel()) {
-                  <button daButton icon="close" variant="text" severity="secondary" rounded size="small"
-                          (click)="clearTerm()" class="absolute right-1 top-1/2 -translate-y-1/2">
-                  </button>
-                }
-              </div>
-              <button daButton type="submit" [disabled]="!$canSubmit()">
-                <da-mat-icon icon="send" />
-              </button>
+      <div class="flex flex-col p-6 pb-0 overflow-hidden">
+        <form (submit)="onSubmit($event)" class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <div class="relative block flex-1">
+              <da-mat-icon
+                icon="search"
+                styleClass="text-base/none"
+                aria-hidden="true"
+                class="absolute top-1/2 -mt-2 start-3 z-1 leading-none text-field-icon scale-135"
+              />
+              <input
+                #input
+                daInput
+                type="text"
+                name="term"
+                placeholder="输入搜索关键词"
+                class="w-full ps-10"
+                [class.pe-10]="$term().length > 0 || $hasModel()"
+                [ngModel]="$term()"
+                (ngModelChange)="handleTermChange($event)"
+                [ngModelOptions]="{ standalone: true }"
+              />
+              @if ($term().length > 0 || $hasModel()) {
+                <button
+                  daButton
+                  icon="close"
+                  variant="text"
+                  severity="secondary"
+                  rounded
+                  size="small"
+                  (click)="clearTerm()"
+                  class="absolute right-1 top-1/2 -translate-y-1/2"
+                ></button>
+              }
             </div>
-          </form>
-          <div class="border-b border-surface-700 overflow-hidden flex-shrink-0">
-            <button daButton variant="text"
-                    [severity]="$provider() === 'bangumi' ? 'primary' : 'secondary'"
-                    (click)="setProvider('bangumi')">
-              Bangumi
-            </button>
-            <button daButton variant="text"
-                    [severity]="$provider() === 'kazumi' ? 'primary' : 'secondary'"
-                    (click)="setProvider('kazumi')">
-              Kazumi
+            <button daButton type="submit" [disabled]="!$canSubmit()">
+              <da-mat-icon icon="send" />
             </button>
           </div>
-          @if ($provider() === 'bangumi') {
-            <div class="m-2">
-              <da-bangumi-subject-filter-input />
-            </div>
-          }
-          <div class="overflow-hidden">
-            @if ($hasModel()) {
-              @if ($provider() === 'bangumi') {
-              <da-search-result-bangumi />
-            } @else {
-            }
-            }@else {
-              <da-search-history />
-            }
-          </div>
+        </form>
+        <div class="border-b border-surface-700 overflow-hidden flex-shrink-0">
+          <button
+            daButton
+            variant="text"
+            [severity]="$provider() === 'bangumi' ? 'primary' : 'secondary'"
+            (click)="setProvider('bangumi')"
+          >
+            Bangumi
+          </button>
+          <button
+            daButton
+            variant="text"
+            [severity]="$provider() === 'kazumi' ? 'primary' : 'secondary'"
+            (click)="setProvider('kazumi')"
+          >
+            Kazumi
+          </button>
         </div>
+        @if ($provider() === 'bangumi') {
+          <div class="m-2">
+            <da-bangumi-subject-filter-input />
+          </div>
+        }
+        <div class="overflow-hidden">
+          @if ($hasModel()) {
+            @if ($provider() === 'bangumi') {
+              <da-search-result-bangumi />
+            } @else {}
+          } @else {
+            <da-search-history />
+          }
+        </div>
+      </div>
     </da-dialog>
   `,
 })

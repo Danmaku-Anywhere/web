@@ -4,6 +4,7 @@ import {
   input,
   output,
 } from '@angular/core'
+
 import { Button } from '../ui/button'
 import { Dialog, DialogFooter, DialogHeader } from '../ui/dialog'
 import { Divider } from '../ui/divider'
@@ -13,11 +14,13 @@ import { Divider } from '../ui/divider'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Dialog, DialogHeader, DialogFooter, Button, Divider],
   template: `
-    <da-dialog [visible]="visible()"
-               (visibleChange)="visibleChange.emit($event)"
-               dismissableMask
-               contentClass="w-sm md:w-md lg:w-lg xl:w-xl"
-               maskClass="backdrop-blur-sm">
+    <da-dialog
+      [visible]="visible()"
+      (visibleChange)="visibleChange.emit($event)"
+      dismissableMask
+      contentClass="w-sm md:w-md lg:w-lg xl:w-xl"
+      maskClass="backdrop-blur-sm"
+    >
       <h2 daDialogHeader class="text-xl font-bold">隐私政策</h2>
 
       <div class="space-y-4">
@@ -33,9 +36,7 @@ import { Divider } from '../ui/divider'
 
         <section>
           <h3 class="text-lg font-semibold mb-2">数据使用</h3>
-          <p class="text-sm">
-            收集的数据仅用于：
-          </p>
+          <p class="text-sm">收集的数据仅用于：</p>
           <ul class="text-sm mt-2 space-y-1">
             <li>• 分析用户行为和应用性能</li>
             <li>• 改善用户界面和用户体验</li>
@@ -58,7 +59,8 @@ import { Divider } from '../ui/divider'
         <section>
           <h3 class="text-lg font-semibold mb-2">联系我们</h3>
           <p class="text-sm">
-            如果您对本隐私政策有任何疑问，请通过 GitHub 仓库或反馈表格与我们联系。
+            如果您对本隐私政策有任何疑问，请通过 GitHub
+            仓库或反馈表格与我们联系。
           </p>
         </section>
       </div>

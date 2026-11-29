@@ -5,6 +5,7 @@ import {
   inject,
   type OnInit,
 } from '@angular/core'
+
 import { Spinner } from '../../../shared/ui/spinner'
 import { OnboardingService } from '../services/onboarding.service'
 

@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { Button } from '../../../shared/ui/button'
 import { InputField } from '../../../shared/ui/input-field'
@@ -68,16 +69,23 @@ import { KazumiService } from '../services/kazumi.service'
             <div class="grid gap-3">
               @for (manifest of filteredManifests(); track manifest.name) {
                 @let isImported = isPolicyImported(manifest.name);
-                @let isImporting = kazumiService.$inProgressImports().has(manifest.name);
-                @let importError = kazumiService.$importErrors().get(manifest.name);
+                @let isImporting =
+                  kazumiService.$inProgressImports().has(manifest.name);
+                @let importError =
+                  kazumiService.$importErrors().get(manifest.name);
                 <div
-                  class="p-4 border border-surface-200 dark:border-surface-700 rounded-lg flex justify-between items-center">
+                  class="p-4 border border-surface-200 dark:border-surface-700 rounded-lg flex justify-between items-center"
+                >
                   <div class="flex gap-3 items-start">
                     <div>
                       <div class="font-medium">{{ manifest.name }}</div>
-                      <div class="text-sm text-surface-600">版本 {{ manifest.version }}</div>
+                      <div class="text-sm text-surface-600">
+                        版本 {{ manifest.version }}
+                      </div>
                       @if (importError) {
-                        <div class="text-sm text-red-500 mt-1">无法导入：{{ importError }}</div>
+                        <div class="text-sm text-red-500 mt-1">
+                          无法导入：{{ importError }}
+                        </div>
                       }
                     </div>
                   </div>
@@ -96,7 +104,9 @@ import { KazumiService } from '../services/kazumi.service'
                       <button
                         daButton
                         severity="primary"
-                        (click)="kazumiService.addPolicyMutation.mutate(manifest.name)"
+                        (click)="
+                          kazumiService.addPolicyMutation.mutate(manifest.name)
+                        "
                         [loading]="isImporting"
                         size="small"
                       >
@@ -113,7 +123,9 @@ import { KazumiService } from '../services/kazumi.service'
               <div class="text-center space-y-4 p-8">
                 <div>
                   <h3 class="text-lg font-medium mb-2">未找到匹配的规则</h3>
-                  <p class="text-surface-600 mb-4">尝试使用不同的搜索关键词。</p>
+                  <p class="text-surface-600 mb-4">
+                    尝试使用不同的搜索关键词。
+                  </p>
                   <button
                     daButton
                     severity="secondary"
@@ -137,7 +149,9 @@ export class KazumiPolicyImport {
 
   protected filteredManifests = computed(() => {
     const manifests = this.kazumiService.manifestsQuery.data()
-    if (!manifests) return []
+    if (!manifests) {
+      return []
+    }
 
     return manifests.filter((m) => {
       return m.name

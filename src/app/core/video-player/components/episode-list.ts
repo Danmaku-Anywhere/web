@@ -4,6 +4,7 @@ import type {
   EpisodeLite,
   GenericEpisodeLite,
 } from '@danmaku-anywhere/danmaku-model'
+
 import { DanmakuService } from '../../danmaku/danmaku.service'
 import { episodeSourceLabel } from '../episode-source-label'
 
@@ -23,14 +24,19 @@ import { episodeSourceLabel } from '../episode-source-label'
         </div>
       } @else if (danmakuService.episodesQuery.data()) {
         <div class="grid gap-2">
-          @for (episode of danmakuService.episodesQuery.data(); track episode.id) {
+          @for (
+            episode of danmakuService.episodesQuery.data();
+            track episode.id
+          ) {
             <div
               class="p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
               (click)="onEpisodeClick(episode)"
             >
               <div class="flex items-center justify-between">
                 <div class="flex-1">
-                  <h4 class="font-medium text-sm truncate">{{ episode.title }}</h4>
+                  <h4 class="font-medium text-sm truncate">
+                    {{ episode.title }}
+                  </h4>
                   <p class="text-xs text-gray-400">{{ source(episode) }}</p>
                 </div>
                 @if (episode.commentCount > 0) {

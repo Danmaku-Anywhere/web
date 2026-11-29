@@ -13,11 +13,12 @@ import { DebugPanelComponent } from './debug-panel.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DebugPanelComponent],
   template: `
-    <da-debug-panel title="Same-Origin Iframe" (remove)="remove.emit()" class="block h-full">
-      <iframe
-        [src]="iframeSrc"
-        class="size-full border-0"
-      ></iframe>
+    <da-debug-panel
+      title="Same-Origin Iframe"
+      (remove)="remove.emit()"
+      class="block h-full"
+    >
+      <iframe [src]="iframeSrc" class="size-full border-0"></iframe>
     </da-debug-panel>
   `,
 })

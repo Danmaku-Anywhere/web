@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it, vi } from 'vitest'
+
 import { Button, type ButtonSeverity, type ButtonVariant } from './button'
 
 @Component({
@@ -18,8 +19,12 @@ import { Button, type ButtonSeverity, type ButtonVariant } from './button'
       (click)="clicks = clicks + 1"
     ></button>
     <button id="submit" daButton type="submit">Send</button>
-    <button id="projected-icon" daButton iconOnly rounded size="small"><span>x</span></button>
-    <a id="link" daButton href="https://example.com" [loading]="loading()">Link</a>
+    <button id="projected-icon" daButton iconOnly rounded size="small">
+      <span>x</span>
+    </button>
+    <a id="link" daButton href="https://example.com" [loading]="loading()"
+      >Link</a
+    >
   `,
 })
 class Host {

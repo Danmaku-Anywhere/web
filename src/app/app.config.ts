@@ -22,6 +22,7 @@ import {
   provideTanStackQuery,
   withNoQueryHydration,
 } from '@tanstack/angular-query'
+
 import { routes } from './app.routes'
 import { ExtensionService } from './core/extension/extension.service'
 import { TitleService } from './core/services/title.service'

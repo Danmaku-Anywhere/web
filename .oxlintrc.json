@@ -7,11 +7,7 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [
-    "dist",
-    ".angular",
-    "packages/bangumi-api/**"
-  ],
+  "ignorePatterns": ["dist", ".angular", "packages/bangumi-api/**"],
   "globals": {
     "afterEach": "readonly",
     "afterAll": "readonly",
@@ -24,10 +20,7 @@
   },
   "rules": {
     "constructor-super": "error",
-    "curly": [
-      "error",
-      "all"
-    ],
+    "curly": ["error", "all"],
     "default-param-last": "error",
     "for-direction": "error",
     "getter-return": "error",
@@ -85,10 +78,7 @@
     "no-useless-catch": "error",
     "no-var": "error",
     "no-with": "error",
-    "one-var": [
-      "error",
-      "never"
-    ],
+    "one-var": ["error", "never"],
     "prefer-const": "error",
     "prefer-rest-params": "error",
     "require-yield": "error",
@@ -123,9 +113,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.test.ts"
-      ],
+      "files": ["**/*.test.ts"],
       "rules": {
         "typescript/no-explicit-any": "off",
         "no-empty": "off",
@@ -133,11 +121,7 @@
       }
     },
     {
-      "files": [
-        "worker/**",
-        "scripts/**",
-        "*.config.ts"
-      ],
+      "files": ["worker/**", "scripts/**", "*.config.ts"],
       "env": {
         "node": true,
         "serviceworker": true

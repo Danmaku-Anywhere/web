@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router'
+
 import { hasExtension } from './core/extension/extension.guard'
 import { validateKazumiPolicy } from './features/kazumi/guards/kazumi-policy-validation.guard'
 import {
@@ -106,9 +107,9 @@ export const routes: Routes = [
           {
             path: 'playground',
             loadComponent: () =>
-              import(
-                './features/debug/playground/playground-page.component'
-              ).then((m) => m.PlaygroundPageComponent),
+              import('./features/debug/playground/playground-page.component').then(
+                (m) => m.PlaygroundPageComponent
+              ),
             title: `Playground | ${PAGE_TITLE}`,
           },
         ],

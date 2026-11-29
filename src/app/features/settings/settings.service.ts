@@ -1,5 +1,6 @@
 import type { Type } from '@angular/core'
 import { computed, Injectable, inject, signal } from '@angular/core'
+
 import { KazumiService } from '../kazumi/services/kazumi.service'
 
 export interface SettingsRoute {

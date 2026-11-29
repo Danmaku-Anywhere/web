@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
 import { Card } from '../../../shared/ui/card'
 import { Spinner } from '../../../shared/ui/spinner'
@@ -37,7 +38,9 @@ import { BangumiImageSourcePipe } from '../utils/bangumi-image-source.pipe'
             <div class="flex gap-4">
               @let photo = character.character.images | bangumiImageSource;
               @if (photo) {
-                <div class="relative w-16 h-16 shrink-0 overflow-hidden rounded">
+                <div
+                  class="relative w-16 h-16 shrink-0 overflow-hidden rounded"
+                >
                   <img
                     [ngSrc]="photo"
                     fill
@@ -52,13 +55,21 @@ import { BangumiImageSourcePipe } from '../utils/bangumi-image-source.pipe'
                 <div class="w-16 h-16 shrink-0 bg-surface-800 rounded"></div>
               }
               <div class="flex-1">
-                <h4 class="font-semibold">{{ character.character.nameCN || character.character.name }}</h4>
-                @if (character.character.nameCN && character.character.name !== character.character.nameCN) {
-                  <p class="text-sm text-gray-600">{{ character.character.name }}</p>
+                <h4 class="font-semibold">
+                  {{ character.character.nameCN || character.character.name }}
+                </h4>
+                @if (
+                  character.character.nameCN &&
+                  character.character.name !== character.character.nameCN
+                ) {
+                  <p class="text-sm text-gray-600">
+                    {{ character.character.name }}
+                  </p>
                 }
                 @if (character.actors && character.actors.length > 0) {
                   <p class="text-sm text-gray-500 mt-1">
-                    声优: {{ character.actors[0].nameCN || character.actors[0].name }}
+                    声优:
+                    {{ character.actors[0].nameCN || character.actors[0].name }}
                   </p>
                 }
               </div>

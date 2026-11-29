@@ -5,6 +5,7 @@ import {
   computed,
   inject,
 } from '@angular/core'
+
 import { environment } from '../../../../environments/environment'
 import { SettingsService } from '../../../features/settings/settings.service'
 import { MaterialIcon } from '../../../shared/components/material-icon'
@@ -48,25 +49,25 @@ interface NavigationSection {
         [visible]="layoutService.$showSidebar()"
         (visibleChange)="layoutService.toggleSidebar()"
       >
-          <div class="flex flex-col h-full">
-            <div class="self-end p-2">
-              <button
-                daButton
-                variant="text"
-                rounded
-                iconOnly
-                severity="secondary"
-                aria-label="关闭导航"
-                (click)="layoutService.toggleSidebar()"
-              >
-                <da-mat-icon icon="arrow_back_ios" size="xl" />
-              </button>
-            </div>
-            <div class="flex-1 overflow-y-auto">
-              <ng-container [ngTemplateOutlet]="sidebarContent"></ng-container>
-            </div>
-            <ng-container [ngTemplateOutlet]="settingsButton"></ng-container>
+        <div class="flex flex-col h-full">
+          <div class="self-end p-2">
+            <button
+              daButton
+              variant="text"
+              rounded
+              iconOnly
+              severity="secondary"
+              aria-label="关闭导航"
+              (click)="layoutService.toggleSidebar()"
+            >
+              <da-mat-icon icon="arrow_back_ios" size="xl" />
+            </button>
           </div>
+          <div class="flex-1 overflow-y-auto">
+            <ng-container [ngTemplateOutlet]="sidebarContent"></ng-container>
+          </div>
+          <ng-container [ngTemplateOutlet]="settingsButton"></ng-container>
+        </div>
       </da-dialog>
 
       <!--      Desktop-->

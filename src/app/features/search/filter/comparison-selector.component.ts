@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core'
+
 import { Button } from '../../../shared/ui/button'
 import { Menu, type MenuItem, MenuTrigger } from '../../../shared/ui/menu'
 
@@ -25,8 +26,16 @@ const operatorMap: Record<ComparisonOperator, string> = {
   standalone: true,
   imports: [Menu, MenuTrigger, Button],
   template: `
-    <button daButton [daMenuTrigger]="menu" aria-label="比较方式" severity="secondary" variant="text" size="small"
-            class="flex h-full px-2">{{ $displayOp() }}
+    <button
+      daButton
+      [daMenuTrigger]="menu"
+      aria-label="比较方式"
+      severity="secondary"
+      variant="text"
+      size="small"
+      class="flex h-full px-2"
+    >
+      {{ $displayOp() }}
     </button>
     <da-menu #menu [items]="menuItems" />
   `,

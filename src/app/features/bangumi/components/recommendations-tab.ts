@@ -7,6 +7,7 @@ import {
 } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
 import { Card } from '../../../shared/ui/card'
 import { BangumiService } from '../services/bangumi.service'
@@ -32,11 +33,16 @@ import { HorizontalCardSkeletonGrid } from './horizontal-card-skeleton-grid'
       @let response = recommendationsQuery.data();
       @if (response?.data && response.data.length > 0) {
         <div class="grid gap-4">
-          @for (recommendation of response.data; track recommendation.subject.id) {
+          @for (
+            recommendation of response.data;
+            track recommendation.subject.id
+          ) {
             <div class="flex gap-4">
               <div class="relative w-20 h-28 shrink-0 overflow-hidden rounded">
                 <img
-                  [ngSrc]="recommendation.subject.images | bangumiImageSource: 'cover'"
+                  [ngSrc]="
+                    recommendation.subject.images | bangumiImageSource: 'cover'
+                  "
                   fill
                   ngSrcset="100w, 200w"
                   sizes="80px"
@@ -47,20 +53,35 @@ import { HorizontalCardSkeletonGrid } from './horizontal-card-skeleton-grid'
               </div>
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-2">
-                    <span class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded">
-                      推荐度: {{ (recommendation.sim * 100).toFixed(0) }}%
-                    </span>
-                  <span class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                      {{ recommendation.count }}人推荐
-                    </span>
+                  <span
+                    class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded"
+                  >
+                    推荐度: {{ (recommendation.sim * 100).toFixed(0) }}%
+                  </span>
+                  <span
+                    class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"
+                  >
+                    {{ recommendation.count }}人推荐
+                  </span>
                 </div>
                 <h4 class="font-semibold">
-                  <a [routerLink]="['/bangumi', recommendation.subject.id]" class="hover:text-blue-600">
-                    {{ recommendation.subject.nameCN || recommendation.subject.name }}
+                  <a
+                    [routerLink]="['/bangumi', recommendation.subject.id]"
+                    class="hover:text-blue-600"
+                  >
+                    {{
+                      recommendation.subject.nameCN ||
+                        recommendation.subject.name
+                    }}
                   </a>
                 </h4>
-                @if (recommendation.subject.nameCN && recommendation.subject.name !== recommendation.subject.nameCN) {
-                  <p class="text-sm text-gray-600">{{ recommendation.subject.name }}</p>
+                @if (
+                  recommendation.subject.nameCN &&
+                  recommendation.subject.name !== recommendation.subject.nameCN
+                ) {
+                  <p class="text-sm text-gray-600">
+                    {{ recommendation.subject.name }}
+                  </p>
                 }
                 @if (recommendation.subject.rating.score) {
                   <p class="text-sm text-gray-500 mt-1">

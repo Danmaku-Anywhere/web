@@ -5,6 +5,7 @@ import {
   Component,
   input,
 } from '@angular/core'
+
 import { Card } from '../../../shared/ui/card'
 import { Skeleton } from '../../../shared/ui/skeleton'
 

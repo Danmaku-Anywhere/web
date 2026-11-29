@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core'
 import { injectInfiniteQuery } from '@tanstack/angular-query'
+
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
 import { BangumiService } from '../services/bangumi.service'
 import { TopicItem } from './topic-item'

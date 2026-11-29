@@ -14,6 +14,6 @@
     { "file": "src/environments/*.ts", "exports": ["*"] },
     { "file": "src/main.server.ts", "exports": ["default"] },
     { "file": "worker/index.ts", "exports": ["default"] },
-    { "file": "packages/bangumi-api/src/*.d.ts", "exports": ["*"] }
-  ]
+    { "file": "packages/bangumi-api/src/*.d.ts", "exports": ["*"] },
+  ],
 }

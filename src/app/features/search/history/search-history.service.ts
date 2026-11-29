@@ -11,7 +11,9 @@ function stableStringify(value: unknown): string {
     value,
     function (key, val) {
       if (val && typeof val === 'object') {
-        if (seen.has(val as object)) return
+        if (seen.has(val as object)) {
+          return
+        }
         seen.add(val as object)
         if (!Array.isArray(val)) {
           return Object.keys(val as Record<string, unknown>)

@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core'
+
 import { SearchService } from '../../features/search/search.service'
 import { SettingsService } from '../../features/settings/settings.service'
 import { readStoredFlag, writeStoredFlag } from '../../shared/utils/storedFlag'

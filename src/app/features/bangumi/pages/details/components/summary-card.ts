@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core'
+
 import { MaterialIcon } from '../../../../../shared/components/material-icon'
 import { Button } from '../../../../../shared/ui/button'
 import { Card } from '../../../../../shared/ui/card'
@@ -21,7 +22,9 @@ import { Card } from '../../../../../shared/ui/card'
     @if (summary()) {
       <div class="mb-6">
         <da-card>
-          <div class="flex items-center justify-between mb-3 cursor-pointer" (click)="toggleSummaryExpanded()"
+          <div
+            class="flex items-center justify-between mb-3 cursor-pointer"
+            (click)="toggleSummaryExpanded()"
           >
             <h3 class="text-lg font-semibold">简介</h3>
             @if (needsExpansion()) {
@@ -50,8 +53,8 @@ import { Card } from '../../../../../shared/ui/card'
               <div
                 class="absolute bottom-0 left-0 right-0 h-8 cursor-pointer"
                 (click)="toggleSummaryExpanded()"
-                style="background: linear-gradient(to top, var(--color-content) 0%, var(--color-content) 0%, transparent 100%);">
-              </div>
+                style="background: linear-gradient(to top, var(--color-content) 0%, var(--color-content) 0%, transparent 100%);"
+              ></div>
             }
           </div>
         </da-card>
@@ -99,7 +102,9 @@ export class SummaryCard implements AfterViewInit {
 
   private measureElementHeight() {
     const element = this.summaryElement()?.nativeElement
-    if (!element) return
+    if (!element) {
+      return
+    }
 
     const fullHeight = element.scrollHeight
     this.fullHeight.set(fullHeight)

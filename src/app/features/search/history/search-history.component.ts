@@ -5,24 +5,27 @@ import {
   inject,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { SearchService } from '../search.service'
+
 import type { SearchHistoryEntry } from '../search-model.type'
-import { SearchHistoryService } from './search-history.service'
+import { SearchService } from '../search.service'
 import { SearchHistoryEntryComponent } from './search-history-entry.component'
+import { SearchHistoryService } from './search-history.service'
 
 @Component({
   selector: 'da-search-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, SearchHistoryEntryComponent],
   template: `
-      <p class="text-sm text-gray-400 m-2">
-        搜索记录
-      </p>
-      <ul class="overflow-auto">
+    <p class="text-sm text-gray-400 m-2">搜索记录</p>
+    <ul class="overflow-auto">
       @for (entry of historyEntries(); track entry.timestamp; let i = $index) {
-        <da-search-history-entry [entry]="entry" (select)="handleClick(entry)" (remove)="handleRemove(i)" />
+        <da-search-history-entry
+          [entry]="entry"
+          (select)="handleClick(entry)"
+          (remove)="handleRemove(i)"
+        />
       }
-      </ul>
+    </ul>
   `,
   host: {
     class: 'h-full flex flex-col',

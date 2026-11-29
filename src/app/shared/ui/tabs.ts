@@ -40,7 +40,9 @@ export class Tab {
   protected readonly $active = computed(() => {
     return this.tabs.value() === this.value()
   })
-  protected readonly $tabStop = computed(() => this.tabs.$tabStop() === this)
+  protected readonly $tabStop = computed(() => {
+    return this.$active() || this.tabs.$fallbackTabStop() === this
+  })
 }
 
 @Component({
@@ -103,9 +105,12 @@ export class Tabs {
 
   private readonly id = `da-tabs-${nextId++}`
   private readonly $tabs = contentChildren(Tab)
-  readonly $tabStop = computed(() => {
-    const tabs = this.$tabs()
-    return tabs.find((tab) => tab.value() === this.value()) ?? tabs[0]
+  // Each tab reads this from its own host bindings, which can run before
+  // later tabs in the same @for have their value bound. Deciding whether any
+  // tab matches has to wait until after render.
+  private readonly $hasActiveTab = signal(true)
+  readonly $fallbackTabStop = computed((): Tab | undefined => {
+    return this.$hasActiveTab() ? undefined : this.$tabs()[0]
   })
   private readonly $viewport =
     viewChild.required<ElementRef<HTMLElement>>('viewport')
@@ -115,6 +120,10 @@ export class Tabs {
   protected readonly $canScrollForward = signal(false)
 
   constructor() {
+    afterRenderEffect(() => {
+      const value = this.value()
+      this.$hasActiveTab.set(this.$tabs().some((tab) => tab.value() === value))
+    })
     afterRenderEffect(() => {
       this.value()
       this.$tabs()

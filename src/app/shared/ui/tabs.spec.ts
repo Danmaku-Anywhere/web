@@ -21,9 +21,10 @@ class Host {
   value = signal('Mon')
 }
 
-async function render() {
+async function render(value = 'Mon') {
   TestBed.configureTestingModule({ imports: [Host] })
   const fixture = TestBed.createComponent(Host)
+  fixture.componentInstance.value.set(value)
   document.body.appendChild(fixture.nativeElement)
   await fixture.whenStable()
   return fixture
@@ -63,6 +64,17 @@ describe('Tabs', () => {
       expect(panels()[i].getAttribute('aria-labelledby')).toBe(tab.id)
     }
     expect(panels().map((panel) => panel.hidden)).toEqual([false, true, true])
+  })
+
+  it('starts on a tab after the first', async () => {
+    await render('Wed')
+
+    expect(tabs().map((tab) => tab.getAttribute('tabindex'))).toEqual([
+      '-1',
+      '-1',
+      '0',
+    ])
+    expect(panels().map((panel) => panel.hidden)).toEqual([true, true, false])
   })
 
   it('selects a tab on click', async () => {

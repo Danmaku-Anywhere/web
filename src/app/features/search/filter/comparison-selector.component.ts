@@ -1,4 +1,10 @@
-import { Component, computed, input, output } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core'
 import { Button } from '../../../shared/ui/button'
 import { Menu, type MenuItem, MenuTrigger } from '../../../shared/ui/menu'
 
@@ -24,6 +30,7 @@ const operatorMap: Record<ComparisonOperator, string> = {
   selector: 'da-comparison-selector',
   standalone: true,
   imports: [Menu, MenuTrigger, Button],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button daButton [daMenuTrigger]="menu" aria-label="比较方式" severity="secondary" variant="text" size="small"
             class="flex h-full px-2">{{ $displayOp() }}

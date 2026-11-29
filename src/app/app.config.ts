@@ -8,7 +8,10 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core'
-import { provideClientHydration } from '@angular/platform-browser'
+import {
+  provideClientHydration,
+  withNoIncrementalHydration,
+} from '@angular/platform-browser'
 import {
   provideRouter,
   withComponentInputBinding,
@@ -30,7 +33,7 @@ import { queryClient } from './shared/query/queryClient'
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideClientHydration(),
+    provideClientHydration(withNoIncrementalHydration()),
     provideTanStackQuery(() => queryClient, withNoQueryHydration()),
     { provide: IMAGE_LOADER, useValue: bangumiImageLoader },
     provideZonelessChangeDetection(),

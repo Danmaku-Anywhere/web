@@ -15,3 +15,5 @@ allowBuilds:
   workerd: false
 minimumReleaseAgeExclude:
   - "@danmaku-anywhere/*"
+patchedDependencies:
+  clarity-js@0.8.77: patches/clarity-js@0.8.77.patch

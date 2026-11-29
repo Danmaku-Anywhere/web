@@ -43,7 +43,6 @@ function firstTabbable(root: Element | null): HTMLElement | null {
 
 @Component({
   selector: 'da-dialog-container',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CdkPortalOutlet],
   template: '<ng-template cdkPortalOutlet />',
   host: {

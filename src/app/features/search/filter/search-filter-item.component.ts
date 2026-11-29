@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common'
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -42,7 +41,6 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     FormsModule,
     NgTemplateOutlet,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="da-input-group h-6">
       @if (showClose()) {

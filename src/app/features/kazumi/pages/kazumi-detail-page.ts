@@ -290,7 +290,7 @@ export class KazumiDetailPage {
     const id = this.id()
     const type = this.type()
     return {
-      // biome-ignore lint/style/noNonNullAssertion: checked in 'enabled'
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in 'enabled'
       ...this.bangumiService.getSubjectDetailsQueryOptions(id!),
       enabled: type === 'bangumi' && !!id,
     }

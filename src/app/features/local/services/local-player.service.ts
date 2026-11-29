@@ -168,12 +168,12 @@ export class LocalPlayerService {
     const handleSettingsList = await this.localHandleDbService.getAllHandles()
     for (const setting of handleSettingsList) {
       // check permission, request for permission if not granted
-      // biome-ignore lint/suspicious/noExplicitAny: api not typed yet
+      // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
       const perm = await (setting.handle as any).queryPermission({
         mode: 'read',
       })
       if (perm !== 'granted') {
-        // biome-ignore lint/suspicious/noExplicitAny: api not typed yet
+        // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
         const status = await (setting.handle as any).requestPermission({
           mode: 'read',
         })

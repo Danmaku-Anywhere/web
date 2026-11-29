@@ -395,7 +395,7 @@ export class KazumiService {
 
     // return cached observable if there is one
     if (this.mediaStreamCache.has(url)) {
-      // biome-ignore lint/style/noNonNullAssertion: checked above
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- checked above
       const cache = this.mediaStreamCache.get(url)!
       // cache for 15 minutes
       if (Date.now() - cache.timestamp < 15 * 60 * 1000) {

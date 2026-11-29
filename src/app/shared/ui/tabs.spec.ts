@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+
 import { Tab, TabPanel, Tabs } from './tabs'
 
 @Component({

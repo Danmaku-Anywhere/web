@@ -12,6 +12,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core'
+
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { Button } from '../../../shared/ui/button'
 import { Icon } from '../../../shared/ui/icon'
@@ -93,7 +94,9 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
               [class.invisible]="!row.hasChildren"
               (click)="toggle(row, $event)"
             >
-              <svg [daIcon]="row.expanded ? 'chevron-down' : 'chevron-right'"></svg>
+              <svg
+                [daIcon]="row.expanded ? 'chevron-down' : 'chevron-right'"
+              ></svg>
             </button>
             @if (row.node.icon) {
               <da-mat-icon class="da-tree-node-icon" [icon]="row.node.icon" />
@@ -102,7 +105,11 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
               @switch (row.node.type) {
                 @case ('removableDirectory') {
                   <div class="flex justify-between items-center">
-                    <span [daTooltip]="row.node.label ?? ''" tooltipDelay="1000">{{ row.node.label }}</span>
+                    <span
+                      [daTooltip]="row.node.label ?? ''"
+                      tooltipDelay="1000"
+                      >{{ row.node.label }}</span
+                    >
                     <button
                       daButton
                       variant="text"
@@ -115,10 +122,16 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
                   </div>
                 }
                 @case ('directory') {
-                  <span [daTooltip]="row.node.label ?? ''" tooltipDelay="1000">{{ row.node.label }}</span>
+                  <span
+                    [daTooltip]="row.node.label ?? ''"
+                    tooltipDelay="1000"
+                    >{{ row.node.label }}</span
+                  >
                 }
                 @case ('file') {
-                  <span [daTooltip]="row.node.label ?? ''">{{ row.node.label }}</span>
+                  <span [daTooltip]="row.node.label ?? ''">{{
+                    row.node.label
+                  }}</span>
                 }
                 @default {
                   {{ row.node.label }}
@@ -250,7 +263,8 @@ function hasMatch(node: FileTreeNode, term: string): boolean {
       transition: color 0.2s;
     }
 
-    .da-tree-node-selectable:not(.da-tree-node-selected):hover .da-tree-node-icon {
+    .da-tree-node-selectable:not(.da-tree-node-selected):hover
+      .da-tree-node-icon {
       color: var(--color-secondary-contrast);
     }
 

@@ -5,6 +5,7 @@ import {
   signal,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+
 import { Select } from '../../../../shared/ui/select'
 import { DebugPanelComponent } from './debug-panel.component'
 
@@ -18,8 +19,15 @@ interface VideoOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DebugPanelComponent, Select, FormsModule],
   template: `
-    <da-debug-panel title="Native Video" (remove)="remove.emit()" class="block h-full">
-      <div toolbar class="flex items-center gap-2 px-3 py-2 border-b border-content-border">
+    <da-debug-panel
+      title="Native Video"
+      (remove)="remove.emit()"
+      class="block h-full"
+    >
+      <div
+        toolbar
+        class="flex items-center gap-2 px-3 py-2 border-b border-content-border"
+      >
         <da-select
           [options]="videoOptions"
           optionLabel="label"
@@ -32,7 +40,9 @@ interface VideoOption {
           class="flex-1"
         />
       </div>
-      <div class="flex-1 min-h-0 flex items-center justify-center bg-black h-full">
+      <div
+        class="flex-1 min-h-0 flex items-center justify-center bg-black h-full"
+      >
         <video
           [src]="$videoUrl()"
           controls

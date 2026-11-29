@@ -15,6 +15,7 @@ import { ActivatedRoute, Router } from '@angular/router'
 import type { MediaInfo } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
 import { defer, type Subscription, tap } from 'rxjs'
+
 import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
 import { MaterialIcon } from '../../../shared/components/material-icon'
@@ -59,9 +60,7 @@ interface Episode {
         @let bgmId = id();
         @if (bgmId) {
           <da-panel class="border-0">
-            <h3 daPanelHeader class="text-lg bold">
-              吐槽
-            </h3>
+            <h3 daPanelHeader class="text-lg bold">吐槽</h3>
             <da-comments-tab [subjectId]="bgmId" [visited]="true" />
           </da-panel>
         }
@@ -78,9 +77,11 @@ interface Episode {
               @if (selectedEpisode) {
                 <span> - </span>
               }
-              <span id="media-episode">@if (selectedEpisode) {
-                {{ selectedEpisode.name }}
-              }</span>
+              <span id="media-episode">
+                @if (selectedEpisode) {
+                  {{ selectedEpisode.name }}
+                }
+              </span>
             </h1>
             <da-tag [value]="mediaDetails.policy.name" severity="secondary" />
           </div>
@@ -108,7 +109,8 @@ interface Episode {
         >
           <ng-template #content>
             <div class="size-full flex flex-col justify-center items-center">
-              @let isLoading = episodesQuery.isPending() || $isVideoUrlLoading();
+              @let isLoading =
+                episodesQuery.isPending() || $isVideoUrlLoading();
               @if (isLoading) {
                 <da-spinner />
                 <p>
@@ -140,9 +142,7 @@ interface Episode {
                   <p>请尝试其他播放列表或其他Kazumi规则</p>
                 </div>
               } @else if (!$selectedEpisode()) {
-                <p>
-                  请选集
-                </p>
+                <p>请选集</p>
               }
             </div>
           </ng-template>
@@ -151,43 +151,59 @@ interface Episode {
           <da-panel toggler="header" toggleable collapsed class="border-0">
             @let mediaList = $mediaList();
             <div daPanelHeader class="flex items-center gap-2">
-              <h3 class="font-bold">资源列表
+              <h3 class="font-bold">
+                资源列表
                 <span>
-                    (
+                  (
                   {{ mediaList?.length ?? 0 }}
                   )
-                  </span>
+                </span>
               </h3>
             </div>
             @if (mediaList?.length) {
               @for (media of mediaList; track $index) {
-                <button daButton class="flex"
-                          [class.border-primary]="media.src === $videoUrl()"
-                          [class.border]="media.src === $videoUrl()"
-                          severity="secondary" (click)="$videoUrl.set(media.src)">
+                <button
+                  daButton
+                  class="flex"
+                  [class.border-primary]="media.src === $videoUrl()"
+                  [class.border]="media.src === $videoUrl()"
+                  severity="secondary"
+                  (click)="$videoUrl.set(media.src)"
+                >
                   <da-tag [value]="media.contentType" severity="success" />
                   <span class="whitespace-nowrap text-ellipsis overflow-hidden">
-                {{ media.src }}
-                </span>
+                    {{ media.src }}
+                  </span>
                 </button>
               }
             } @else {
-              <p>
-                无可用资源
-              </p>
+              <p>无可用资源</p>
             }
           </da-panel>
           <da-card>
             <div class="max-h-72 xl:h-max xl:w-[24rem]">
-              @if (episodesQuery.isSuccess() && episodesQuery.data().length > 1) {
-                <da-select [options]="$playlistOptions()" [(ngModel)]="$playlistOption" optionLabel="label"
-                          ariaLabel="播放列表" class="mb-4" />
+              @if (
+                episodesQuery.isSuccess() && episodesQuery.data().length > 1
+              ) {
+                <da-select
+                  [options]="$playlistOptions()"
+                  [(ngModel)]="$playlistOption"
+                  optionLabel="label"
+                  ariaLabel="播放列表"
+                  class="mb-4"
+                />
               }
               <div class="h-full overflow-auto pb-4.5 da-scrollbar">
-                <div class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-3 gap-2">
+                <div
+                  class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-3 gap-2"
+                >
                   @if (episodesQuery.isLoading()) {
                     @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
-                      <da-skeleton class="min-w-24" width="100%" height="57px" />
+                      <da-skeleton
+                        class="min-w-24"
+                        width="100%"
+                        height="57px"
+                      />
                     }
                   } @else if (episodesQuery.isSuccess()) {
                     @if (episodesQuery.data().length === 0) {
@@ -243,10 +259,14 @@ export class KazumiDetailPage {
 
   protected $policy = computed(() => {
     const policyName = this.policyName()
-    if (!policyName) return null
+    if (!policyName) {
+      return null
+    }
 
     const policies = this.kazumiService.localPoliciesQuery.data()
-    if (!policies) return null
+    if (!policies) {
+      return null
+    }
 
     return policies.find((p) => p.name === policyName) || null
   })
@@ -256,7 +276,9 @@ export class KazumiDetailPage {
     const url = this.url()
     const policy = this.$policy()
 
-    if (!title || !url || !policy) return null
+    if (!title || !url || !policy) {
+      return null
+    }
 
     return {
       title,
@@ -290,7 +312,7 @@ export class KazumiDetailPage {
     const id = this.id()
     const type = this.type()
     return {
-      // biome-ignore lint/style/noNonNullAssertion: checked in 'enabled'
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in 'enabled'
       ...this.bangumiService.getSubjectDetailsQueryOptions(id!),
       enabled: type === 'bangumi' && !!id,
     }
@@ -327,7 +349,9 @@ export class KazumiDetailPage {
   protected $currentEpisodeIndex = computed(() => {
     const selectedEpisode = this.$selectedEpisode()
     const playlist = this.$playlist()
-    if (!selectedEpisode) return -1
+    if (!selectedEpisode) {
+      return -1
+    }
     return playlist.findIndex((ep) => ep.url === selectedEpisode.url)
   })
 

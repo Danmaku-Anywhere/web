@@ -15,7 +15,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core'
             [style.min-height.px]="item.count > 0 ? 2 : 0"
             [title]="item.score + '分: ' + item.count"
           ></div>
-          <span class="text-[0.6rem] leading-[0.25rem] text-gray-500 mt-0.5">{{ item.score }}</span>
+          <span class="text-[0.6rem] leading-[0.25rem] text-gray-500 mt-0.5">{{
+            item.score
+          }}</span>
         </div>
       }
     </div>

@@ -25,6 +25,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core'
+
 import { Button } from './button'
 import { Icon } from './icon'
 
@@ -124,7 +125,9 @@ let nextId = 0
       }
       <div
         data-dialog-body
-        [class]="headless() ? 'contents' : 'da-dialog-content ' + contentClass()"
+        [class]="
+          headless() ? 'contents' : 'da-dialog-content ' + contentClass()
+        "
       >
         <ng-content />
       </div>

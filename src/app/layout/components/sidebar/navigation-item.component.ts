@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
 import { RouterLink, RouterLinkActive } from '@angular/router'
+
 import { MaterialIcon } from '../../../shared/components/material-icon'
 
 @Component({
@@ -11,7 +12,8 @@ import { MaterialIcon } from '../../../shared/components/material-icon'
     @let _icon = icon();
     @if (disabled()) {
       <div
-        class="relative flex items-center gap-3 px-3 py-2 rounded-lg pointer-events-none text-gray-500">
+        class="relative flex items-center gap-3 px-3 py-2 rounded-lg pointer-events-none text-gray-500"
+      >
         @if (_icon) {
           <da-mat-icon [icon]="_icon" size="xl" />
         }

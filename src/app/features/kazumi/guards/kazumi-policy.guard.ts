@@ -6,6 +6,7 @@ import {
   Router,
   type RouterStateSnapshot,
 } from '@angular/router'
+
 import { KazumiService } from '../services/kazumi.service'
 
 export const noSearchDetails: CanActivateFn = (

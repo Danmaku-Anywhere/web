@@ -4,6 +4,7 @@ import {
   input,
   output,
 } from '@angular/core'
+
 import { Button } from '../../../shared/ui/button'
 import { Tag } from '../../../shared/ui/tag'
 import { SearchListItem } from '../search-list-item.component'
@@ -17,10 +18,7 @@ import type { SearchHistoryEntry } from '../search-model.type'
     <da-search-list-item (select)="handleClick()">
       @let item = entry();
       <div class="flex items-center gap-3 min-h-10">
-        <da-tag
-          severity="secondary"
-          class="text-xs"
-        >
+        <da-tag severity="secondary" class="text-xs">
           {{ item.provider }}
         </da-tag>
         @if (item.term) {

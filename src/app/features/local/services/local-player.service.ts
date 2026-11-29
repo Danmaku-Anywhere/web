@@ -1,4 +1,5 @@
 import { computed, Injectable, inject, signal } from '@angular/core'
+
 import { PlatformService } from '../../../core/services/platform.service'
 import { TrackingService } from '../../../core/tracking.service'
 import type { SubtitleTrack } from '../../../core/video-player/video.service'
@@ -44,7 +45,9 @@ export class LocalPlayerService {
   $nodeInfo = signal<TreeNodeInfo | null>(null)
   $selectedNode = computed(() => {
     const nodeInfo = this.$nodeInfo()
-    if (!nodeInfo) return null
+    if (!nodeInfo) {
+      return null
+    }
     return nodeInfo.node
   })
   $hasSelection = computed(() => this.$nodeInfo() !== null)
@@ -168,12 +171,12 @@ export class LocalPlayerService {
     const handleSettingsList = await this.localHandleDbService.getAllHandles()
     for (const setting of handleSettingsList) {
       // check permission, request for permission if not granted
-      // biome-ignore lint/suspicious/noExplicitAny: api not typed yet
+      // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
       const perm = await (setting.handle as any).queryPermission({
         mode: 'read',
       })
       if (perm !== 'granted') {
-        // biome-ignore lint/suspicious/noExplicitAny: api not typed yet
+        // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
         const status = await (setting.handle as any).requestPermission({
           mode: 'read',
         })

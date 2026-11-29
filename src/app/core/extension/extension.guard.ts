@@ -6,6 +6,7 @@ import {
   Router,
   type RouterStateSnapshot,
 } from '@angular/router'
+
 import { LayoutService } from '../../layout/layout.service'
 
 export const hasExtension: CanActivateFn = (

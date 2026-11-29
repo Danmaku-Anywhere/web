@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormsModule } from '@angular/forms'
 import { afterEach, describe, expect, it } from 'vitest'
+
 import { DateMask } from './date-mask'
 
 @Component({

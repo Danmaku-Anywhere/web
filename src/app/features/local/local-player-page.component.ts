@@ -8,6 +8,7 @@ import {
   inject,
 } from '@angular/core'
 import { Meta, Title } from '@angular/platform-browser'
+
 import { VideoPlayer } from '../../core/video-player/video-player'
 import { Spinner } from '../../shared/ui/spinner'
 import { LocalFolderSelectorComponent } from './components/local-folder-selector.component'
@@ -21,7 +22,9 @@ import { LocalPlayerService } from './services/local-player.service'
   template: `
     <div class="container mx-auto px-6 py-4 flex flex-col">
       <div class="mb-10 flex items-center gap-3">
-        <h1 class="text-2xl font-semibold" id="local-title">{{ $pageTitle() }}</h1>
+        <h1 class="text-2xl font-semibold" id="local-title">
+          {{ $pageTitle() }}
+        </h1>
       </div>
 
       <div class="grid grid-cols-1 xl:grid-cols-[1fr_424px] gap-8">
@@ -45,9 +48,7 @@ import { LocalPlayerService } from './services/local-player.service'
                   <da-spinner />
                   <p>正在加载视频...</p>
                 } @else if (!$hasSelection()) {
-                  <p>
-                    请选择一个视频文件
-                  </p>
+                  <p>请选择一个视频文件</p>
                 }
               </div>
             </ng-template>
@@ -61,7 +62,6 @@ import { LocalPlayerService } from './services/local-player.service'
         <div class="flex flex-col gap-4">
           <da-local-folder-selector />
         </div>
-
       </div>
     </div>
   `,

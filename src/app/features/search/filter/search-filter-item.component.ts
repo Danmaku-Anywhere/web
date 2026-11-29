@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+
 import { AutofocusDirective } from '../../../shared/directives/autofocus.directive'
 import { Button } from '../../../shared/ui/button'
 import { InputField } from '../../../shared/ui/input-field'
@@ -45,8 +46,16 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     <div class="da-input-group h-6">
       @if (showClose()) {
         <div class="da-input-group-addon min-w-0">
-          <button daButton variant="text" severity="secondary" size="small" icon="close" class="p-0 w-6"
-                    [attr.aria-label]="'移除' + label() + '筛选'" (click)="remove.emit()"></button>
+          <button
+            daButton
+            variant="text"
+            severity="secondary"
+            size="small"
+            icon="close"
+            class="p-0 w-6"
+            [attr.aria-label]="'移除' + label() + '筛选'"
+            (click)="remove.emit()"
+          ></button>
         </div>
       }
       <div class="da-input-group-addon min-w-0">
@@ -54,12 +63,24 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
       </div>
       @if (showOperator()) {
         <div class="da-input-group-addon min-w-0">
-          <da-comparison-selector class="h-full" [op]="$comparison()" (select)="handleComparisonChange($event)" />
+          <da-comparison-selector
+            class="h-full"
+            [op]="$comparison()"
+            (select)="handleComparisonChange($event)"
+          />
         </div>
       }
       <div class="da-input-group-addon min-w-0">
-        <button daButton variant="text" severity="secondary" size="small" [daMenuTrigger]="menu"
-                [attr.aria-label]="label() + '：' + $value()">{{ $value() }}</button>
+        <button
+          daButton
+          variant="text"
+          severity="secondary"
+          size="small"
+          [daMenuTrigger]="menu"
+          [attr.aria-label]="label() + '：' + $value()"
+        >
+          {{ $value() }}
+        </button>
       </div>
     </div>
     <da-menu #menu (hidden)="commitValue()">
@@ -75,18 +96,50 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
     </da-menu>
 
     <ng-template #ratingInput>
-      <input daInput daAutofocus type="number" name="rating" [attr.aria-label]="label()" class="w-[201px]" inputmode="decimal" min="0" max="10" step="0.1"
-             [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
+      <input
+        daInput
+        daAutofocus
+        type="number"
+        name="rating"
+        [attr.aria-label]="label()"
+        class="w-[201px]"
+        inputmode="decimal"
+        min="0"
+        max="10"
+        step="0.1"
+        [(ngModel)]="$tempValue"
+        (keydown)="handleInputKeydown($event)"
+      />
     </ng-template>
 
     <ng-template #rankInput>
-      <input daInput daAutofocus type="number" name="rank" [attr.aria-label]="label()" class="w-[201px]" inputmode="numeric" min="1" step="1"
-             [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
+      <input
+        daInput
+        daAutofocus
+        type="number"
+        name="rank"
+        [attr.aria-label]="label()"
+        class="w-[201px]"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        [(ngModel)]="$tempValue"
+        (keydown)="handleInputKeydown($event)"
+      />
     </ng-template>
 
     <ng-template #dateInput>
-      <input daInput daAutofocus daDateMask name="date" [attr.aria-label]="label()" placeholder="2025-01-01"
-             [attr.aria-invalid]="!$isValueValid()" [(ngModel)]="$tempValue" (keydown)="handleInputKeydown($event)" />
+      <input
+        daInput
+        daAutofocus
+        daDateMask
+        name="date"
+        [attr.aria-label]="label()"
+        placeholder="2025-01-01"
+        [attr.aria-invalid]="!$isValueValid()"
+        [(ngModel)]="$tempValue"
+        (keydown)="handleInputKeydown($event)"
+      />
     </ng-template>
   `,
 })

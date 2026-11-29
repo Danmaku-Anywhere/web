@@ -1,13 +1,16 @@
 import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+
 import { Tooltip } from './tooltip'
 
 @Component({
   imports: [Tooltip],
   template: `
     <button id="now" daTooltip="Add a folder">Add</button>
-    <button id="later" daTooltip="A long file name.mp4" tooltipDelay="300">File</button>
+    <button id="later" daTooltip="A long file name.mp4" tooltipDelay="300">
+      File
+    </button>
   `,
 })
 class Host {}

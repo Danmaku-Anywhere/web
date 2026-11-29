@@ -9,6 +9,7 @@ import {
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { Spinner } from '../../../../shared/ui/spinner'
 import { Tab, TabPanel, Tabs } from '../../../../shared/ui/tabs'
 import { CharactersTab } from '../../components/characters-tab'
@@ -61,91 +62,78 @@ import { SummaryCard } from './components/summary-card'
 
         <da-summary-card [summary]="subject.summary" />
 
-        <da-tabs [(value)]="activeTab" (valueChange)="onTabChange($event)" scrollable>
-            <da-tab value="comments">
-              吐槽
-            </da-tab>
-            <da-tab value="episodes">
-              剧集
-            </da-tab>
-            <da-tab value="characters">
-              角色
-            </da-tab>
-            <da-tab value="staff">
-              制作人员
-            </da-tab>
-            <da-tab value="relations">
-              相关作品
-            </da-tab>
-            <da-tab value="recommendations">
-              推荐
-            </da-tab>
-            <da-tab value="reviews">
-              评论
-            </da-tab>
-            <da-tab value="topics">
-              讨论
-            </da-tab>
+        <da-tabs
+          [(value)]="activeTab"
+          (valueChange)="onTabChange($event)"
+          scrollable
+        >
+          <da-tab value="comments"> 吐槽 </da-tab>
+          <da-tab value="episodes"> 剧集 </da-tab>
+          <da-tab value="characters"> 角色 </da-tab>
+          <da-tab value="staff"> 制作人员 </da-tab>
+          <da-tab value="relations"> 相关作品 </da-tab>
+          <da-tab value="recommendations"> 推荐 </da-tab>
+          <da-tab value="reviews"> 评论 </da-tab>
+          <da-tab value="topics"> 讨论 </da-tab>
 
           @let subjectId = id();
-            <da-tab-panel value="comments">
-              <da-comments-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('comments')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="comments">
+            <da-comments-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('comments')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="episodes">
-              <da-episodes-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('episodes')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="episodes">
+            <da-episodes-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('episodes')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="characters">
-              <da-characters-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('characters')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="characters">
+            <da-characters-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('characters')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="staff">
-              <da-staff-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('staff')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="staff">
+            <da-staff-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('staff')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="relations">
-              <da-relations-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('relations')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="relations">
+            <da-relations-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('relations')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="recommendations">
-              <da-recommendations-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('recommendations')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="recommendations">
+            <da-recommendations-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('recommendations')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="reviews">
-              <da-reviews-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('reviews')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="reviews">
+            <da-reviews-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('reviews')"
+            />
+          </da-tab-panel>
 
-            <da-tab-panel value="topics">
-              <da-topics-tab
-                [subjectId]="subjectId"
-                [visited]="visitedTabs().has('topics')"
-              />
-            </da-tab-panel>
+          <da-tab-panel value="topics">
+            <da-topics-tab
+              [subjectId]="subjectId"
+              [visited]="visitedTabs().has('topics')"
+            />
+          </da-tab-panel>
         </da-tabs>
       }
-
     </div>
   `,
 })

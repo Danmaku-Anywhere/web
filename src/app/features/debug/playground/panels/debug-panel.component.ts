@@ -4,6 +4,7 @@ import {
   input,
   output,
 } from '@angular/core'
+
 import { Button } from '../../../../shared/ui/button'
 
 @Component({
@@ -12,7 +13,9 @@ import { Button } from '../../../../shared/ui/button'
   imports: [Button],
   template: `
     <div class="flex flex-col h-full border rounded border-content-border">
-      <div class="flex items-center justify-between px-2 py-1 bg-surface-50 dark:bg-surface-800 border-b border-content-border">
+      <div
+        class="flex items-center justify-between px-2 py-1 bg-surface-50 dark:bg-surface-800 border-b border-content-border"
+      >
         <span class="font-medium text-sm">{{ title() }}</span>
         <button
           daButton

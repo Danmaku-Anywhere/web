@@ -1,6 +1,7 @@
 import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
+
 import { Panel } from './panel'
 
 @Component({

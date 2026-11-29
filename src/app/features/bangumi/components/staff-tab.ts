@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
 import { Card } from '../../../shared/ui/card'
 import { Spinner } from '../../../shared/ui/spinner'
@@ -38,7 +39,9 @@ import { BangumiImageSourcePipe } from '../utils/bangumi-image-source.pipe'
             <div class="flex gap-4">
               @let photo = staffMember.staff.images | bangumiImageSource;
               @if (photo) {
-                <div class="relative w-24 h-24 shrink-0 overflow-hidden rounded">
+                <div
+                  class="relative w-24 h-24 shrink-0 overflow-hidden rounded"
+                >
                   <img
                     [ngSrc]="photo"
                     fill
@@ -53,13 +56,25 @@ import { BangumiImageSourcePipe } from '../utils/bangumi-image-source.pipe'
                 <div class="w-24 h-24 bg-surface-800 rounded"></div>
               }
               <div class="flex-1">
-                <h4 class="font-semibold">{{ staffMember.staff.nameCN || staffMember.staff.name }}</h4>
-                @if (staffMember.staff.nameCN && staffMember.staff.name !== staffMember.staff.nameCN) {
-                  <p class="text-sm text-gray-600">{{ staffMember.staff.name }}</p>
+                <h4 class="font-semibold">
+                  {{ staffMember.staff.nameCN || staffMember.staff.name }}
+                </h4>
+                @if (
+                  staffMember.staff.nameCN &&
+                  staffMember.staff.name !== staffMember.staff.nameCN
+                ) {
+                  <p class="text-sm text-gray-600">
+                    {{ staffMember.staff.name }}
+                  </p>
                 }
-                @if (staffMember.positions && staffMember.positions.length > 0) {
+                @if (
+                  staffMember.positions && staffMember.positions.length > 0
+                ) {
                   <div class="mt-2 flex gap-2 flex-wrap">
-                    @for (position of staffMember.positions; track position.type.id) {
+                    @for (
+                      position of staffMember.positions;
+                      track position.type.id
+                    ) {
                       <da-tag
                         [value]="position.type.cn"
                         severity="info"

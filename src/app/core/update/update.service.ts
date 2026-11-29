@@ -7,6 +7,7 @@ import {
 } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { SwUpdate } from '@angular/service-worker'
+
 import { ToastService } from '../../shared/ui/toast'
 import { TrackingService } from '../tracking.service'
 

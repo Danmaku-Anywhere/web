@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core'
+
 import { Tab, TabPanel, Tabs } from '../../../../../shared/ui/tabs'
 import { ShowCard, type ShowCardData } from '../../../components/show-card'
 import { ShowCardSkeleton } from '../../../components/show-card-skeleton'
@@ -31,7 +32,7 @@ export interface ShowCardGridItem {
                 {{ WEEKDAYS[$index] }}
               </h3>
               <div class="space-y-3 p-3 rounded" [class.bg-primary]="isToday">
-                @for (item of weekday; track item.id; ) {
+                @for (item of weekday; track item.id) {
                   @if (item.isSkeleton) {
                     <da-show-card-skeleton hideFooter hideAltTitle />
                   } @else if (item.data) {
@@ -55,7 +56,7 @@ export interface ShowCardGridItem {
         @for (day of $days(); track day.index) {
           <da-tab-panel [value]="day.index">
             <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              @for (item of day.items; track item.id; ) {
+              @for (item of day.items; track item.id) {
                 @if (item.isSkeleton) {
                   <da-show-card-skeleton hideFooter hideAltTitle />
                 } @else if (item.data) {
@@ -67,7 +68,6 @@ export interface ShowCardGridItem {
         }
       </da-tabs>
     </div>
-
   `,
 })
 export class ShowCalendarGrid {

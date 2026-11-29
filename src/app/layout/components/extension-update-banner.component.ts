@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+
 import { ExtensionService } from '../../core/extension/extension.service'
 import { Banner, type BannerConfig } from './banner.component'
 
@@ -9,8 +10,9 @@ import { Banner, type BannerConfig } from './banner.component'
   template: `
     @if (extensionService.$isOutdated()) {
       <da-banner [config]="bannerConfig">
-        Danmaku Anywhere 扩展有新版本可用。当前版本 {{ extensionService.$installedVersion() }},
-        最新版本 {{ extensionService.latestVersion }}。
+        Danmaku Anywhere 扩展有新版本可用。当前版本
+        {{ extensionService.$installedVersion() }}, 最新版本
+        {{ extensionService.latestVersion }}。
       </da-banner>
     }
   `,

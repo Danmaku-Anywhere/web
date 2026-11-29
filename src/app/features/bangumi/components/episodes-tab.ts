@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { Card } from '../../../shared/ui/card'
 import { Divider } from '../../../shared/ui/divider'
 import { Spinner } from '../../../shared/ui/spinner'

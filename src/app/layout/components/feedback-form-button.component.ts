@@ -4,6 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core'
+
 import { ExtensionService } from '../../core/extension/extension.service'
 import { Button } from '../../shared/ui/button'
 
@@ -12,7 +13,9 @@ import { Button } from '../../shared/ui/button'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Button],
   template: `
-    <a daButton size="small" severity="info" target="_blank" [href]="$formUrl()">问题反馈</a>
+    <a daButton size="small" severity="info" target="_blank" [href]="$formUrl()"
+      >问题反馈</a
+    >
   `,
 })
 export class FeedbackFormButton {

@@ -70,7 +70,9 @@ function attachSubtitleChildren(
   videoNodes: FileTreeNode[],
   subtitles: SubtitleFileInfo[]
 ): void {
-  if (subtitles.length === 0 || videoNodes.length === 0) return
+  if (subtitles.length === 0 || videoNodes.length === 0) {
+    return
+  }
 
   for (const videoNode of videoNodes) {
     const videoStem = getFileStem(videoNode.label ?? '').toLowerCase()
@@ -226,7 +228,9 @@ export class FileTree {
     dirMap.set('', root)
 
     const pushChild = (parent: FileTreeNode, child: FileTreeNode) => {
-      if (!parent.children) parent.children = []
+      if (!parent.children) {
+        parent.children = []
+      }
       parent.children.push(child)
     }
 
@@ -372,7 +376,9 @@ export class FileTree {
 
   private nextOf(node: FileTreeNode): FileTreeNode | null {
     const idx = this.indexOf(node)
-    if (idx === -1) return null
+    if (idx === -1) {
+      return null
+    }
     return idx < this.flatFileNodes.length - 1
       ? this.flatFileNodes[idx + 1]
       : null
@@ -380,7 +386,9 @@ export class FileTree {
 
   private prevOf(node: FileTreeNode): FileTreeNode | null {
     const idx = this.indexOf(node)
-    if (idx <= 0) return null
+    if (idx <= 0) {
+      return null
+    }
     return this.flatFileNodes[idx - 1]
   }
 }

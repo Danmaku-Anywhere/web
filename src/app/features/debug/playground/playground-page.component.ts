@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+
 import { Button } from '../../../shared/ui/button'
 import { Select } from '../../../shared/ui/select'
 import { CrossOriginIframePanelComponent } from './panels/cross-origin-iframe-panel.component'

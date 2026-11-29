@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component } from '@angular/core'
+
 import { Skeleton } from '../../../shared/ui/skeleton'
 
 @Component({

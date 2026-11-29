@@ -2,6 +2,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout'
 import { computed, effect, Injectable, inject, signal } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { type ActivatedRouteSnapshot, Router } from '@angular/router'
+
 import { ExtensionService } from '../core/extension/extension.service'
 import { PlatformService } from '../core/services/platform.service'
 
@@ -57,7 +58,9 @@ export class LayoutService {
 
   $screenSize = computed((): ScreenSize => {
     const result = this.$breakpoints()
-    if (!result) return 'xs'
+    if (!result) {
+      return 'xs'
+    }
     for (const query of Object.keys(result.breakpoints)) {
       if (result.breakpoints[query]) {
         return this.screenSizeMap.get(query) ?? 'xs'

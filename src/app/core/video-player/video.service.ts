@@ -8,6 +8,7 @@ import {
 } from '@angular/core'
 import Artplayer from 'artplayer'
 import type JASSUB from 'jassub'
+
 import { ToastService } from '../../shared/ui/toast'
 import { serializeError } from '../../shared/utils/serializeError'
 import { createJassub } from './jassub/create-jassub'

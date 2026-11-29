@@ -1,9 +1,9 @@
 @layer theme, base, utility, material-symbols;
 
-@import "tailwindcss";
-@import "material-symbols" layer(material-symbols);
-@import "./theme.css";
-@import "./app/shared/ui/ui.css";
+@import 'tailwindcss';
+@import 'material-symbols' layer(material-symbols);
+@import './theme.css';
+@import './app/shared/ui/ui.css';
 
 @custom-variant dark (&:where(.da-dark, .da-dark *));
 

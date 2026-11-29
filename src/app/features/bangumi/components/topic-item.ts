@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+
 import { Divider } from '../../../shared/ui/divider'
 import { Tag } from '../../../shared/ui/tag'
 import type { BgmTopic } from '../types/bangumi.types'
@@ -22,7 +23,7 @@ import { UserAvatar } from './user-avatar'
           <div>
             <p class="font-medium">{{ topic().creator?.nickname }}</p>
             <p class="text-sm text-gray-500">
-              {{ (topic().createdAt * 1000) | date:'yyyy-MM-dd HH:mm' }}
+              {{ topic().createdAt * 1000 | date: 'yyyy-MM-dd HH:mm' }}
             </p>
           </div>
         </div>

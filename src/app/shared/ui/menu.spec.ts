@@ -1,6 +1,7 @@
 import { Component, viewChild } from '@angular/core'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { Menu, type MenuItem, MenuTrigger } from './menu'
 
 @Component({

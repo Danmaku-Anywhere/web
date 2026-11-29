@@ -1,4 +1,5 @@
 import { Pipe, type PipeTransform } from '@angular/core'
+
 import { COVER_FALLBACK } from '../../../shared/images/image-fallback.directive'
 import { bangumiImageSource } from './bangumi-image-source'
 

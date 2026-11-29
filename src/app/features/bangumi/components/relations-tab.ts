@@ -7,6 +7,7 @@ import {
 } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
 import { Card } from '../../../shared/ui/card'
 import { Tag } from '../../../shared/ui/tag'
@@ -38,7 +39,9 @@ import { HorizontalCardSkeletonGrid } from './horizontal-card-skeleton-grid'
             <div class="flex gap-4">
               <div class="relative w-20 h-28 shrink-0 overflow-hidden rounded">
                 <img
-                  [ngSrc]="relation.subject.images | bangumiImageSource: 'cover'"
+                  [ngSrc]="
+                    relation.subject.images | bangumiImageSource: 'cover'
+                  "
                   fill
                   ngSrcset="100w, 200w"
                   sizes="80px"
@@ -56,12 +59,20 @@ import { HorizontalCardSkeletonGrid } from './horizontal-card-skeleton-grid'
                   />
                 </div>
                 <h4 class="font-semibold">
-                  <a [routerLink]="['/bangumi', relation.subject.id]" class="hover:underline">
+                  <a
+                    [routerLink]="['/bangumi', relation.subject.id]"
+                    class="hover:underline"
+                  >
                     {{ relation.subject.nameCN || relation.subject.name }}
                   </a>
                 </h4>
-                @if (relation.subject.nameCN && relation.subject.name !== relation.subject.nameCN) {
-                  <p class="text-sm text-gray-600">{{ relation.subject.name }}</p>
+                @if (
+                  relation.subject.nameCN &&
+                  relation.subject.name !== relation.subject.nameCN
+                ) {
+                  <p class="text-sm text-gray-600">
+                    {{ relation.subject.name }}
+                  </p>
                 }
                 @if (relation.subject.rating.score) {
                   <p class="text-sm text-gray-500 mt-1">

@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core'
+
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
 import { Tag } from '../../../shared/ui/tag'
 import type { LegacyBgmSubject } from '../../bangumi/types/bangumi.types'
@@ -28,7 +29,9 @@ import { SearchListItem } from '../search-list-item.component'
     @let item = subject();
     <da-search-list-item (select)="onSelect.emit()">
       <div class="flex gap-3">
-        <div class="relative w-16 h-24 shrink-0 overflow-hidden rounded-md bg-surface-700">
+        <div
+          class="relative w-16 h-24 shrink-0 overflow-hidden rounded-md bg-surface-700"
+        >
           <img
             [ngSrc]="item.images | bangumiImageSource: 'cover'"
             fill
@@ -40,21 +43,23 @@ import { SearchListItem } from '../search-list-item.component'
           />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-base font-medium overflow-hidden text-ellipsis whitespace-nowrap" [title]="$primaryName()">
+          <p
+            class="text-base font-medium overflow-hidden text-ellipsis whitespace-nowrap"
+            [title]="$primaryName()"
+          >
             {{ $primaryName() }}
           </p>
           @if (!hideAltTitle() && $secondaryName()) {
-            <p class="text-sm text-gray-500 overflow-hidden text-ellipsis whitespace-nowrap"
-               [title]="$secondaryName()">
+            <p
+              class="text-sm text-gray-500 overflow-hidden text-ellipsis whitespace-nowrap"
+              [title]="$secondaryName()"
+            >
               {{ $secondaryName() }}
             </p>
           }
           <div class="flex flex-wrap gap-2 mt-1">
             @for (tag of item.meta_tags; track tag) {
-              <da-tag
-                severity="info"
-                class="text-xs"
-              >
+              <da-tag severity="info" class="text-xs">
                 <span>{{ tag }}</span>
               </da-tag>
             }
@@ -69,15 +74,21 @@ import { SearchListItem } from '../search-list-item.component'
         @let score = item.rating.score;
         <div class="flex gap-2">
           @if (rank && rank > 0) {
-            <da-tag [value]="'#' + rank" severity="info" class="font-bold bg-cyan-950 text-xs" />
+            <da-tag
+              [value]="'#' + rank"
+              severity="info"
+              class="font-bold bg-cyan-950 text-xs"
+            />
           }
           @if (score !== undefined) {
-            <da-tag [value]="score.toFixed(1)" severity="secondary" class="font-bold text-xs" />
+            <da-tag
+              [value]="score.toFixed(1)"
+              severity="secondary"
+              class="font-bold text-xs"
+            />
           }
         </div>
-        <p class="text-sm text-gray-500">
-          {{ item.rating.total }}人评分
-        </p>
+        <p class="text-sm text-gray-500">{{ item.rating.total }}人评分</p>
       </div>
     </da-search-list-item>
   `,

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/angular-query'
+
 import { queryClient } from '../../../shared/query/queryClient'
 import { queryKeys } from '../../../shared/query/queryKeys'
 import type {
@@ -25,7 +26,7 @@ export class BangumiService {
       queryKey: queryKeys.bangumi.calendar(),
       queryFn: async (): Promise<BgmCalendar> => {
         const res = await bangumiNextClient.GET('/p1/calendar')
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         const weeks = Object.values(res.data!)
         return weeks.map((day) => {
           return day.filter(
@@ -50,7 +51,7 @@ export class BangumiService {
             },
           },
         })
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       initialPageParam: 0,
@@ -80,7 +81,7 @@ export class BangumiService {
             },
           },
         })
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -100,7 +101,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -120,7 +121,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -140,7 +141,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -160,7 +161,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -180,7 +181,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -200,7 +201,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -220,7 +221,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -246,7 +247,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       initialPageParam: 0,
@@ -286,7 +287,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       initialPageParam: 0,
@@ -318,7 +319,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       enabled: !!subjectId,
@@ -346,7 +347,7 @@ export class BangumiService {
             },
           }
         )
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       initialPageParam: 0,
@@ -388,7 +389,7 @@ export class BangumiService {
             },
           },
         })
-        // biome-ignore lint/style/noNonNullAssertion: checked in middleware
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
         return res.data!
       },
       initialPageParam: 0,

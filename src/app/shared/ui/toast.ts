@@ -13,6 +13,7 @@ import {
   ViewContainerRef,
   viewChild,
 } from '@angular/core'
+
 import { Icon, type IconName } from './icon'
 
 export type ToastSeverity = 'success' | 'info' | 'error'
@@ -80,7 +81,9 @@ export class ToastService {
         @for (toast of toastService.$toasts(); track toast.id) {
           <div
             [attr.role]="toast.severity === 'error' ? 'alert' : 'status'"
-            [attr.aria-live]="toast.severity === 'error' ? 'assertive' : 'polite'"
+            [attr.aria-live]="
+              toast.severity === 'error' ? 'assertive' : 'polite'
+            "
             aria-atomic="true"
             [class]="'da-toast-message da-toast-message-' + toast.severity"
             animate.enter="da-toast-message-enter"
@@ -91,7 +94,10 @@ export class ToastService {
             (focusout)="onLeave($event, toast)"
           >
             <div class="da-toast-message-content">
-              <svg class="da-toast-message-icon" [daIcon]="icons[toast.severity]"></svg>
+              <svg
+                class="da-toast-message-icon"
+                [daIcon]="icons[toast.severity]"
+              ></svg>
               <div class="da-toast-message-text">
                 <div class="da-toast-summary">{{ toast.summary }}</div>
                 <div class="da-toast-detail">{{ toast.detail }}</div>

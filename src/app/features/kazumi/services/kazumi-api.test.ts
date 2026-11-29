@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { getManifest, getPolicy } from './kazumi-api'
 
 const BASE = 'https://api.example.test'

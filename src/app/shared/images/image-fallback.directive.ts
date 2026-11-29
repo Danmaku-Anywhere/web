@@ -1,4 +1,5 @@
 import { Directive, ElementRef, inject, input } from '@angular/core'
+
 import { IMAGE_PLACEHOLDER_DATA } from '../placeholder-data'
 
 export const COVER_FALLBACK = 'assets/cover_fallback.webp'

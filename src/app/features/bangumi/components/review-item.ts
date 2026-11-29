@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+
 import { Divider } from '../../../shared/ui/divider'
 import { Tag } from '../../../shared/ui/tag'
 import type { BgmSubjectReview } from '../types/bangumi.types'
@@ -21,19 +22,24 @@ import { UserAvatar } from './user-avatar'
           <div>
             <p class="font-medium">{{ review().user.nickname }}</p>
             <p class="text-sm text-gray-500">
-              {{ (review().entry.createdAt * 1000) | date:'yyyy-MM-dd HH:mm' }}
+              {{ review().entry.createdAt * 1000 | date: 'yyyy-MM-dd HH:mm' }}
             </p>
           </div>
         </div>
         <div class="flex items-center gap-2">
           @if (review().entry.replies) {
-            <da-tag [value]="'回复 ' + review().entry.replies" severity="info" />
+            <da-tag
+              [value]="'回复 ' + review().entry.replies"
+              severity="info"
+            />
           }
         </div>
       </div>
       <h3 class="text-lg font-semibold">{{ review().entry.title }}</h3>
       <div class="max-w-none">
-        <p class="whitespace-pre-line line-clamp-4">{{ review().entry.summary }}</p>
+        <p class="whitespace-pre-line line-clamp-4">
+          {{ review().entry.summary }}
+        </p>
       </div>
     </div>
     <da-divider />

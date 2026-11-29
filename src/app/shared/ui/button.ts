@@ -7,6 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core'
+
 import { Badge, type BadgeSeverity } from './badge'
 
 export type ButtonSeverity =
@@ -41,9 +42,15 @@ const VARIANT_CLASSES: Record<ButtonVariant, string | null> = {
   template: `
     <ng-content />
     @if (loading()) {
-      <i class="da-button-icon da-button-spinner material-symbols-rounded" aria-hidden="true">progress_activity</i>
+      <i
+        class="da-button-icon da-button-spinner material-symbols-rounded"
+        aria-hidden="true"
+        >progress_activity</i
+      >
     } @else if (icon()) {
-      <i class="da-button-icon material-symbols-rounded" aria-hidden="true">{{ icon() }}</i>
+      <i class="da-button-icon material-symbols-rounded" aria-hidden="true">{{
+        icon()
+      }}</i>
     }
     @if (label()) {
       <span class="da-button-label">{{ label() }}</span>

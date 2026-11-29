@@ -19,6 +19,7 @@ import {
   injectVirtualizer,
   injectWindowVirtualizer,
 } from '@tanstack/angular-virtual'
+
 import { LayoutService, type ScreenSize } from '../../layout/layout.service'
 
 export type VirtualGridItem =
@@ -38,10 +39,14 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
   imports: [CommonModule],
   template: `
     @if (isLoading()) {
-      <div class="grid gap-4 w-full"
-           [style.grid-template-columns]="'repeat('+$columns()+', minmax(0, 1fr))'">
+      <div
+        class="grid gap-4 w-full"
+        [style.grid-template-columns]="
+          'repeat(' + $columns() + ', minmax(0, 1fr))'
+        "
+      >
         @if (skeleton()) {
-          @for (_ of $skeletonItems(); track $index; ) {
+          @for (_ of $skeletonItems(); track $index) {
             <ng-container *ngTemplateOutlet="skeleton()"></ng-container>
           }
         }
@@ -50,32 +55,42 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
       @if (error()) {
         <ng-container *ngTemplateOutlet="error()"></ng-container>
       } @else {
-        <div>
-          Error
-        </div>
+        <div>Error</div>
       }
     } @else if (items().length === 0) {
       @if (empty()) {
         <ng-container *ngTemplateOutlet="empty()"></ng-container>
       } @else {
-        <div>
-          Empty
-        </div>
+        <div>Empty</div>
       }
     } @else {
-      <div [style.height.px]="rowVirtualizer.getTotalSize()" class="relative" #container>
-        @for (row of rowVirtualizer.getVirtualItems(); track row.index; ) {
+      <div
+        [style.height.px]="rowVirtualizer.getTotalSize()"
+        class="relative"
+        #container
+      >
+        @for (row of rowVirtualizer.getVirtualItems(); track row.index) {
           @let rowItems = getRowItems(row.index);
-          <div #virtualItem
-               [attr.data-index]="row.index"
-               class="absolute grid gap-4 w-full"
-               [style.grid-template-columns]="'repeat('+$columns()+', minmax(0, 1fr))'"
-               [style.transform]="'translateY(' + (row.start - rowVirtualizer.options().scrollMargin) + 'px)'">
-            @for (item of rowItems; track $index; ) {
+          <div
+            #virtualItem
+            [attr.data-index]="row.index"
+            class="absolute grid gap-4 w-full"
+            [style.grid-template-columns]="
+              'repeat(' + $columns() + ', minmax(0, 1fr))'
+            "
+            [style.transform]="
+              'translateY(' +
+              (row.start - rowVirtualizer.options().scrollMargin) +
+              'px)'
+            "
+          >
+            @for (item of rowItems; track $index) {
               @if (item.isSkeleton) {
                 <ng-container *ngTemplateOutlet="skeleton()"></ng-container>
               } @else {
-                <ng-container *ngTemplateOutlet="body(); context: { $implicit: item.data }"></ng-container>
+                <ng-container
+                  *ngTemplateOutlet="body(); context: { $implicit: item.data }"
+                ></ng-container>
               }
             }
           </div>

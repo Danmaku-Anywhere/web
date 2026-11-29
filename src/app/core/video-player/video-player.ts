@@ -20,14 +20,15 @@ import {
   viewChild,
 } from '@angular/core'
 import type Artplayer from 'artplayer'
+
 import { ShortcutService } from '../shortcuts/shortcut.service'
 import { SubtitleButton } from './components/subtitle-button'
+import { NEXT_EPISODE_ICON, PREV_EPISODE_ICON } from './video-icon.const'
 import {
   type SubtitleTrack,
   type VideoPlayerConfig,
   VideoService,
 } from './video.service'
-import { NEXT_EPISODE_ICON, PREV_EPISODE_ICON } from './video-icon.const'
 
 @Component({
   selector: 'da-video-player',
@@ -38,39 +39,43 @@ import { NEXT_EPISODE_ICON, PREV_EPISODE_ICON } from './video-icon.const'
   },
   // hide artplayer's default loader and add title animations
   styles: `
-      :host(.hide-art-loading) {
-          ::ng-deep .art-loading {
-              display: none;
-          }
+    :host(.hide-art-loading) {
+      ::ng-deep .art-loading {
+        display: none;
       }
+    }
 
-      :host {
-          ::ng-deep .art-poster {
-              opacity: 40%;
-          }
+    :host {
+      ::ng-deep .art-poster {
+        opacity: 40%;
       }
+    }
 
-      .title-container {
-          transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-          opacity: 0;
-          transform: translateY(-10px);
-      }
+    .title-container {
+      transition:
+        opacity 0.3s ease-in-out,
+        transform 0.3s ease-in-out;
+      opacity: 0;
+      transform: translateY(-10px);
+    }
 
-      .title-container.show {
-          opacity: 1;
-          transform: translateY(0);
-      }
+    .title-container.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-      .title-container.hide {
-          opacity: 0;
-          transform: translateY(-10px);
-      }
+    .title-container.hide {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
   `,
   template: `
-    <div class="bg-black w-full aspect-video relative"
-         (mouseenter)="onMouseEnter()"
-         (mouseleave)="onMouseLeave()"
-         (mousemove)="onMouseMove()">
+    <div
+      class="bg-black w-full aspect-video relative"
+      (mouseenter)="onMouseEnter()"
+      (mouseleave)="onMouseLeave()"
+      (mousemove)="onMouseMove()"
+    >
       <div #artPlayer class="w-full h-full absolute"></div>
     </div>
     <div #overlayLayer class="size-full">
@@ -78,10 +83,19 @@ import { NEXT_EPISODE_ICON, PREV_EPISODE_ICON } from './video-icon.const'
         <ng-container *ngTemplateOutlet="template"></ng-container>
       }
     </div>
-    <div #titleLayer class="absolute top-0 left-0 w-full p-4 pointer-events-none">
+    <div
+      #titleLayer
+      class="absolute top-0 left-0 w-full p-4 pointer-events-none"
+    >
       @if (title()) {
-        <div class="title-container" [class.show]="$showTitle()" [class.hide]="!$showTitle()">
-          <div class="bg-black/70 text-white px-4 py-2 rounded-lg inline-block backdrop-blur-sm">
+        <div
+          class="title-container"
+          [class.show]="$showTitle()"
+          [class.hide]="!$showTitle()"
+        >
+          <div
+            class="bg-black/70 text-white px-4 py-2 rounded-lg inline-block backdrop-blur-sm"
+          >
             <h2 class="text-lg font-semibold">{{ title() }}</h2>
           </div>
         </div>

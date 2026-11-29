@@ -3,6 +3,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome'
 import { faChrome, faFirefoxBrowser } from '@fortawesome/free-brands-svg-icons'
 import { UAParser } from 'ua-parser-js'
 import { isChromeFamily } from 'ua-parser-js/helpers'
+
 import { ExtensionService } from '../../core/extension/extension.service'
 import { TrackingService } from '../../core/tracking.service'
 import {
@@ -20,21 +21,38 @@ import { Button } from '../../shared/ui/button'
   template: `
     <div class="flex flex-col justify-center items-center h-full">
       @if (!extensionService.$isExtensionInstalled()) {
-        <h1 class="text-2xl font-bold mb-4">此功能需要Danmaku Anywhere扩展v1.2.0或以上版本</h1>
+        <h1 class="text-2xl font-bold mb-4">
+          此功能需要Danmaku Anywhere扩展v1.2.0或以上版本
+        </h1>
         @if (isChromium) {
-          <a daButton target="_blank" [href]="chromeStoreUrl" (click)="onDownloadClick('chrome')">
+          <a
+            daButton
+            target="_blank"
+            [href]="chromeStoreUrl"
+            (click)="onDownloadClick('chrome')"
+          >
             安装Chrome扩展
             <fa-icon [icon]="chrome" />
           </a>
         } @else if (isFirefox) {
-          <a daButton target="_blank" [href]="firefoxStoreUrl" (click)="onDownloadClick('firefox')">
+          <a
+            daButton
+            target="_blank"
+            [href]="firefoxStoreUrl"
+            (click)="onDownloadClick('firefox')"
+          >
             安装Firefox扩展
             <fa-icon [icon]="firefox" />
           </a>
         } @else {
           暂不支持Chromium和Fire以外的浏览器
         }
-        <a daExternalLink class="text-gray-500 mt-8" target="_blank" [href]="githubUrl">
+        <a
+          daExternalLink
+          class="text-gray-500 mt-8"
+          target="_blank"
+          [href]="githubUrl"
+        >
           其他安装方式
         </a>
       } @else {

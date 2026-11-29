@@ -6,7 +6,11 @@ type SizeVariant = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   selector: 'da-mat-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <i [class]="iconClass" [style.font-variation-settings]="fontVariationSettings">{{ icon() }}</i>
+    <i
+      [class]="iconClass"
+      [style.font-variation-settings]="fontVariationSettings"
+      >{{ icon() }}</i
+    >
   `,
   host: {
     class: 'inline-flex',

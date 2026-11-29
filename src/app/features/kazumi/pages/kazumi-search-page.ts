@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import type { KazumiPolicy } from '@danmaku-anywhere/extension-protocol'
 import { injectInfiniteQuery } from '@tanstack/angular-query'
+
 import { TrackingService } from '../../../core/tracking.service'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { AutofocusDirective } from '../../../shared/directives/autofocus.directive'
@@ -49,15 +50,15 @@ import { KazumiService } from '../services/kazumi.service'
     KazumiPolicyImportDialog,
   ],
   styles: `
-      #search-results {
-          transition-property: opacity, height;
-          transition-duration: 500ms;
+    #search-results {
+      transition-property: opacity, height;
+      transition-duration: 500ms;
 
-          @starting-style {
-              height: 0;
-              opacity: 0;
-          }
+      @starting-style {
+        height: 0;
+        opacity: 0;
       }
+    }
   `,
   template: `
     <div
@@ -68,7 +69,7 @@ import { KazumiService } from '../services/kazumi.service'
         <da-spinner />
       } @else if (kazumiService.$hasPolicies()) {
         <da-card>
-          <form (submit)="$event.preventDefault();triggerSearch()">
+          <form (submit)="$event.preventDefault(); triggerSearch()">
             <div class="md:w-xl flex gap-4 p-2 items-center">
               <div class="flex-1">
                 <input
@@ -92,49 +93,54 @@ import { KazumiService } from '../services/kazumi.service'
             </div>
           </form>
           <p class="text-gray-500 text-sm">
-          <span>
-            基于
-          </span>
-            <a href="https://github.com/Predidit/Kazumi" class="underline" target="_blank" rel="noreferrer">
+            <span> 基于 </span>
+            <a
+              href="https://github.com/Predidit/Kazumi"
+              class="underline"
+              target="_blank"
+              rel="noreferrer"
+            >
               Kazumi
             </a>
-            <span>
-            规则的番剧搜索。使用前请阅读
-          </span>
-            <span class="underline hover:cursor-pointer" (click)="$showPolicy.set(true)">
-            使用需知
-          </span>
+            <span> 规则的番剧搜索。使用前请阅读 </span>
+            <span
+              class="underline hover:cursor-pointer"
+              (click)="$showPolicy.set(true)"
+            >
+              使用需知
+            </span>
             。
           </p>
         </da-card>
 
-        @if ($hasQuery() && kazumiService.localPoliciesQuery.isSuccess() && kazumiService.$activePolicy(); as
-          activePolicy) {
+        @if (
+          $hasQuery() &&
+            kazumiService.localPoliciesQuery.isSuccess() &&
+            kazumiService.$activePolicy();
+          as activePolicy
+        ) {
           @let allPolicies = kazumiService.localPoliciesQuery.data();
           @if (allPolicies.length > 0) {
             <div id="search-results" class="self-stretch h-max transition-all">
               <da-tabs [value]="activePolicy!.name" scrollable>
-                  @for (policy of allPolicies; track policy.name) {
-                    <da-tab
-                      [value]="policy.name"
-                      (click)="onTabClick(policy)"
-                    >
-                      <da-kazumi-policy-tab
-                        [policy]="policy"
-                        [keyword]="kazumiService.$searchQuery()"
-                      />
-                    </da-tab>
-                  }
+                @for (policy of allPolicies; track policy.name) {
+                  <da-tab [value]="policy.name" (click)="onTabClick(policy)">
+                    <da-kazumi-policy-tab
+                      [policy]="policy"
+                      [keyword]="kazumiService.$searchQuery()"
+                    />
+                  </da-tab>
+                }
 
-                  @for (policy of allPolicies; track policy.name) {
-                    <da-tab-panel [value]="policy.name">
-                      <da-kazumi-search-results
-                        [policy]="policy"
-                        [keyword]="kazumiService.$searchQuery()"
-                        (itemClick)="onItemClick($event, policy)"
-                      />
-                    </da-tab-panel>
-                  }
+                @for (policy of allPolicies; track policy.name) {
+                  <da-tab-panel [value]="policy.name">
+                    <da-kazumi-search-results
+                      [policy]="policy"
+                      [keyword]="kazumiService.$searchQuery()"
+                      (itemClick)="onItemClick($event, policy)"
+                    />
+                  </da-tab-panel>
+                }
               </da-tabs>
             </div>
           }
@@ -144,7 +150,10 @@ import { KazumiService } from '../services/kazumi.service'
         <button
           daButton
           (click)="kazumiService.addRecommendedPolicyMutation.mutate()"
-          [loading]="kazumiService.addRecommendedPolicyMutation.isPending() || kazumiService.manifestsQuery.isPending()"
+          [loading]="
+            kazumiService.addRecommendedPolicyMutation.isPending() ||
+            kazumiService.manifestsQuery.isPending()
+          "
         >
           一键使用推荐规则
         </button>
@@ -158,8 +167,7 @@ import { KazumiService } from '../services/kazumi.service'
         </button>
       }
     </div>
-    <da-kazumi-policy-readme [(visible)]="$showPolicy" [accepted]="true"
-    />
+    <da-kazumi-policy-readme [(visible)]="$showPolicy" [accepted]="true" />
   `,
 })
 export class KazumiSearchPage {
@@ -198,7 +206,9 @@ export class KazumiSearchPage {
   protected $hasQuery = computed(() => this.kazumiService.$searchQuery() !== '')
 
   protected $canSearch = computed(() => {
-    if (!this.kazumiService.$hasPolicies()) return false
+    if (!this.kazumiService.$hasPolicies()) {
+      return false
+    }
     if (this.$localKeyword()) {
       return (
         this.$localKeyword().trim() !== '' &&

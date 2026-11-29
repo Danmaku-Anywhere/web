@@ -10,6 +10,7 @@ import {
 import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { injectInfiniteQuery } from '@tanstack/angular-query'
+
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
 import { Skeleton } from '../../../shared/ui/skeleton'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
@@ -31,39 +32,42 @@ import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.c
       搜索结果 ({{ $searchResults().length }} / {{ $totalLength() }})
     </p>
     <div class="overflow-auto" #scrollElement>
-    <da-virtualized-grid
-      [items]="$searchResults()"
-      [isLoading]="bangumiSearchQuery.isPending()"
-      [isError]="bangumiSearchQuery.isError()"
-      isInfiniteScroll
-      [isFetchingNext]="bangumiSearchQuery.isFetchingNextPage()"
-      [pageSize]="10"
-      [estimateHeight]="96"
-      [gap]="0"
-      [columnConfig]="1"
-      (onLoadMore)="handleLoadMore()"
-      [windowVirtualizer]="false"
-      [scrollElement]="$scrollElement()"
-    >
-      <ng-template #skeleton>
-        <da-skeleton class="my-2" width="100%" height="76px" />
-      </ng-template>
+      <da-virtualized-grid
+        [items]="$searchResults()"
+        [isLoading]="bangumiSearchQuery.isPending()"
+        [isError]="bangumiSearchQuery.isError()"
+        isInfiniteScroll
+        [isFetchingNext]="bangumiSearchQuery.isFetchingNextPage()"
+        [pageSize]="10"
+        [estimateHeight]="96"
+        [gap]="0"
+        [columnConfig]="1"
+        (onLoadMore)="handleLoadMore()"
+        [windowVirtualizer]="false"
+        [scrollElement]="$scrollElement()"
+      >
+        <ng-template #skeleton>
+          <da-skeleton class="my-2" width="100%" height="76px" />
+        </ng-template>
 
-      <ng-template #body let-subject="$implicit">
-        <da-bangumi-search-result-list-item [subject]="subject" (onSelect)="navigateToDetails(subject.id)" />
-      </ng-template>
+        <ng-template #body let-subject="$implicit">
+          <da-bangumi-search-result-list-item
+            [subject]="subject"
+            (onSelect)="navigateToDetails(subject.id)"
+          />
+        </ng-template>
 
-      <ng-template #error>
-        <p class="text-center py-8">搜索错误</p>
-        <p>
-          {{ bangumiSearchQuery.error() | json }}
-        </p>
-      </ng-template>
+        <ng-template #error>
+          <p class="text-center py-8">搜索错误</p>
+          <p>
+            {{ bangumiSearchQuery.error() | json }}
+          </p>
+        </ng-template>
 
-      <ng-template #empty>
-        <p class="text-center py-8">无结果</p>
-      </ng-template>
-    </da-virtualized-grid>
+        <ng-template #empty>
+          <p class="text-center py-8">无结果</p>
+        </ng-template>
+      </da-virtualized-grid>
     </div>
   `,
   host: {

@@ -15,10 +15,11 @@ import {
 } from '@tanstack/angular-query'
 import { defer, finalize, from, type Observable, throwError } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
 import { queryKeys } from '../../../shared/query/queryKeys'
-import { KazumiService } from './kazumi.service'
 import { KazumiSearchPreferences } from './kazumi-search-preferences'
+import { KazumiService } from './kazumi.service'
 
 /**
  * Importing a rule fetches its file and stores it for search. A rule the

@@ -6,6 +6,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core'
+
 import { MaterialIcon } from '../../shared/components/material-icon'
 import { Dialog, DialogHeader } from '../../shared/ui/dialog'
 import { KazumiPolicyImport } from '../kazumi/components/kazumi-policy-import'
@@ -34,18 +35,18 @@ import { type SettingsRoute, SettingsService } from './settings.service'
       class="overflow-hidden"
       maskClass="bg-transparent"
     >
-        <div daDialogHeader class="flex items-center gap-3">
-          <da-mat-icon icon="settings" />
-          <span class="text-lg font-semibold">{{ getPageTitle() }}</span>
-          @if (settingsService.$canGoBack()) {
-            <button
-              class="ml-auto p-2 rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800"
-              (click)="settingsService.goBack()"
-            >
-              <da-mat-icon icon="arrow_back" size="xl"/>
-            </button>
-          }
-        </div>
+      <div daDialogHeader class="flex items-center gap-3">
+        <da-mat-icon icon="settings" />
+        <span class="text-lg font-semibold">{{ getPageTitle() }}</span>
+        @if (settingsService.$canGoBack()) {
+          <button
+            class="ml-auto p-2 rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800"
+            (click)="settingsService.goBack()"
+          >
+            <da-mat-icon icon="arrow_back" size="xl" />
+          </button>
+        }
+      </div>
 
       <div class="flex h-full">
         <div class="w-64 border-r dark:border-surface-700">
@@ -54,9 +55,11 @@ import { type SettingsRoute, SettingsService } from './settings.service'
               <div>
                 <button
                   class="w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg transition-colors"
-                  [class]="isRouteActive(item) 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'hover:bg-surface-100 dark:hover:bg-surface-800'"
+                  [class]="
+                    isRouteActive(item)
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-surface-100 dark:hover:bg-surface-800'
+                  "
                   (click)="onRouteClick(item)"
                 >
                   <da-mat-icon [icon]="item.icon" />
@@ -65,22 +68,28 @@ import { type SettingsRoute, SettingsService } from './settings.service'
                     <div class="w-2 h-2 bg-red-500 rounded-full"></div>
                   }
                   @if (item.children && item.children.length > 0) {
-                    <da-mat-icon 
-                      icon="expand_more" 
+                    <da-mat-icon
+                      icon="expand_more"
                       class="transition-transform"
                       [class.rotate-180]="isRouteExpanded(item)"
                     />
                   }
                 </button>
-                
-                @if (item.children && item.children.length > 0 && isRouteExpanded(item)) {
+
+                @if (
+                  item.children &&
+                  item.children.length > 0 &&
+                  isRouteExpanded(item)
+                ) {
                   <div class="ml-4 space-y-1">
                     @for (child of item.children; track child.id) {
                       <button
                         class="w-full flex items-center gap-3 px-4 py-2 text-left rounded-lg transition-colors text-sm"
-                        [class]="isChildRouteActive(item, child) 
-                          ? 'bg-primary/10 text-primary border-l-2 border-primary' 
-                          : 'hover:bg-surface-100 dark:hover:bg-surface-800'"
+                        [class]="
+                          isChildRouteActive(item, child)
+                            ? 'bg-primary/10 text-primary border-l-2 border-primary'
+                            : 'hover:bg-surface-100 dark:hover:bg-surface-800'
+                        "
                         (click)="onChildRouteClick(item, child)"
                       >
                         <da-mat-icon [icon]="child.icon" size="sm" />
@@ -224,7 +233,9 @@ export class Settings implements OnInit {
     const currentRoute = this.settingsService.$currentRoute()
     const parentRoute = this.settingsService.$parentRoute()
 
-    if (!currentRoute) return '设置'
+    if (!currentRoute) {
+      return '设置'
+    }
 
     if (parentRoute) {
       return `${parentRoute.label} - ${currentRoute.label}`

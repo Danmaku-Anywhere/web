@@ -4,6 +4,7 @@ import {
   input,
   output,
 } from '@angular/core'
+
 import { MaterialIcon } from '../../shared/components/material-icon'
 
 export interface BannerConfig {

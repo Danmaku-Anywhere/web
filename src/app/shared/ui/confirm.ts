@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core'
+
 import { Button, type ButtonSeverity } from './button'
 import { Dialog, DialogFooter } from './dialog'
 
@@ -54,7 +55,9 @@ export class ConfirmService {
       [ariaDescribedBy]="messageId"
       (visibleChange)="settle('reject')"
     >
-      <span class="da-confirm-dialog-message" [id]="messageId">{{ options?.message }}</span>
+      <span class="da-confirm-dialog-message" [id]="messageId">{{
+        options?.message
+      }}</span>
       <ng-container daDialogFooter>
         <button
           daButton

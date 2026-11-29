@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { injectQuery } from '@tanstack/angular-query'
+
 import { BangumiService } from '../../services/bangumi.service'
 import type { BgmCalendar } from '../../types/bangumi.types'
 import { transformToShowCardData } from '../../utils/transform-to-show-card-data'
@@ -20,9 +21,7 @@ import {
       </div>
 
       @if (calendarQuery.isPending()) {
-        <da-show-calendar-grid
-          [weekdays]="skeletonWeekdays()"
-        />
+        <da-show-calendar-grid [weekdays]="skeletonWeekdays()" />
       } @else if (calendarQuery.isError()) {
         <div class="text-center py-12">
           <p class="text-red-500">加载失败，请稍后重试</p>
@@ -31,9 +30,7 @@ import {
         @let weeks = calendarQuery.data();
 
         @if (weeks) {
-          <da-show-calendar-grid
-            [weekdays]="transformToWeekdays(weeks)"
-          />
+          <da-show-calendar-grid [weekdays]="transformToWeekdays(weeks)" />
         } @else {
           <div class="text-center py-12">
             <p class="text-gray-500">暂无数据</p>

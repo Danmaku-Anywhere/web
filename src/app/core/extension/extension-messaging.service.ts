@@ -23,6 +23,7 @@ import {
   tap,
   throwError,
 } from 'rxjs'
+
 import { ExtensionService } from './extension.service'
 
 @Injectable({

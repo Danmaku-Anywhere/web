@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+
 import { SHORTCUT_GROUPS } from '../../../core/shortcuts/shortcut.definitions'
 import { ShortcutService } from '../../../core/shortcuts/shortcut.service'
 import { KazumiSearchPreferences } from '../../kazumi/services/kazumi-search-preferences'
@@ -11,7 +12,8 @@ import { KazumiSearchPreferences } from '../../kazumi/services/kazumi-search-pre
       <div>
         <h2 class="text-xl font-semibold mb-2">通用设置</h2>
         <p class="text-surface-600 text-sm">
-          Ctrl + K 在任意位置都能打开搜索；其余快捷键在输入框、按钮和弹窗中不会触发，播放器快捷键只在播放页生效。
+          Ctrl + K
+          在任意位置都能打开搜索；其余快捷键在输入框、按钮和弹窗中不会触发，播放器快捷键只在播放页生效。
         </p>
       </div>
 
@@ -31,12 +33,17 @@ import { KazumiSearchPreferences } from '../../kazumi/services/kazumi-search-pre
             type="checkbox"
             class="w-4 h-4 accent-pink-500"
             [checked]="searchPreferences.$searchAllRules()"
-            (change)="searchPreferences.setSearchAllRules(!searchPreferences.$searchAllRules())"
+            (change)="
+              searchPreferences.setSearchAllRules(
+                !searchPreferences.$searchAllRules()
+              )
+            "
           />
           <span>同时搜索所有规则</span>
         </label>
         <p class="text-surface-600 text-sm">
-          开启后，提交搜索时会同时搜索所有已导入的规则。每条规则都会在后台打开一个浏览器窗口并访问对应站点，同时最多搜索 3 条。关闭时只搜索你点开的规则标签。
+          开启后，提交搜索时会同时搜索所有已导入的规则。每条规则都会在后台打开一个浏览器窗口并访问对应站点，同时最多搜索
+          3 条。关闭时只搜索你点开的规则标签。
         </p>
       </div>
 

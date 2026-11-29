@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core'
+
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { Button } from '../../../shared/ui/button'
 import { Menu, MenuTrigger } from '../../../shared/ui/menu'
@@ -63,8 +64,21 @@ import { parseBangumiFilterList } from './parseBangumiFilter'
             (remove)="removeAirDate($index)"
           />
         }
-        <button daButton class="h-6 p-1" label="筛选" severity="secondary" variant="outlined" size="small" [daMenuTrigger]="addMenu">
-          <da-mat-icon icon="filter_alt" size="xs" aria-hidden="true" class="scale-145" />
+        <button
+          daButton
+          class="h-6 p-1"
+          label="筛选"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          [daMenuTrigger]="addMenu"
+        >
+          <da-mat-icon
+            icon="filter_alt"
+            size="xs"
+            aria-hidden="true"
+            class="scale-145"
+          />
         </button>
       </div>
     </div>

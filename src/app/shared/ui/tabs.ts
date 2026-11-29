@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core'
+
 import { Icon } from './icon'
 
 let nextId = 0
@@ -70,12 +71,21 @@ export class TabPanel {
   template: `
     <div class="da-tablist">
       @if (scrollable() && $canScrollBack()) {
-        <button type="button" class="da-tablist-nav da-tablist-prev" aria-label="Previous" (click)="page(-1)">
+        <button
+          type="button"
+          class="da-tablist-nav da-tablist-prev"
+          aria-label="Previous"
+          (click)="page(-1)"
+        >
           <svg daIcon="chevron-left"></svg>
         </button>
       }
       <div #viewport class="da-tablist-viewport" (scroll)="measure()">
-        <div role="tablist" class="da-tablist-tabs" (keydown)="onKeydown($event)">
+        <div
+          role="tablist"
+          class="da-tablist-tabs"
+          (keydown)="onKeydown($event)"
+        >
           <ng-content select="da-tab" />
           <span
             role="presentation"
@@ -86,7 +96,12 @@ export class TabPanel {
         </div>
       </div>
       @if (scrollable() && $canScrollForward()) {
-        <button type="button" class="da-tablist-nav da-tablist-next" aria-label="Next" (click)="page(1)">
+        <button
+          type="button"
+          class="da-tablist-nav da-tablist-next"
+          aria-label="Next"
+          (click)="page(1)"
+        >
           <svg daIcon="chevron-right"></svg>
         </button>
       }

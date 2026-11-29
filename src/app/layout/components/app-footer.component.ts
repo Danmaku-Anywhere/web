@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+
 import { PrivacyPolicyDialog } from '../../shared/components/privacy-policy-dialog'
 
 @Component({
@@ -8,21 +9,22 @@ import { PrivacyPolicyDialog } from '../../shared/components/privacy-policy-dial
   template: `
     <footer class="py-4 px-6">
       <div
-        class="max-w-6xl mx-auto flex justify-center gap-4 text-sm text-gray-600">
+        class="max-w-6xl mx-auto flex justify-center gap-4 text-sm text-gray-600"
+      >
         <button
           class="hover:text-primary transition-colors cursor-pointer"
-          (click)="$showPrivacyDialog.set(true)">
+          (click)="$showPrivacyDialog.set(true)"
+        >
           隐私政策
         </button>
-        <div>
-          © {{ currentYear }} Danmaku Anywhere
-        </div>
+        <div>© {{ currentYear }} Danmaku Anywhere</div>
       </div>
     </footer>
 
     <da-privacy-policy-dialog
       [visible]="$showPrivacyDialog()"
-      (visibleChange)="$showPrivacyDialog.set($event)" />
+      (visibleChange)="$showPrivacyDialog.set($event)"
+    />
   `,
 })
 export class AppFooter {

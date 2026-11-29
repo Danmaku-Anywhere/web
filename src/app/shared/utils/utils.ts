@@ -33,11 +33,17 @@ export const sortArrayByOrder = <T>(
     const indexB = orderMap.get(keyB)
 
     // if both items are in the order list, sort by their index
-    if (indexA !== undefined && indexB !== undefined) return indexA - indexB
+    if (indexA !== undefined && indexB !== undefined) {
+      return indexA - indexB
+    }
     // if only A is in the list, it comes first
-    if (indexA !== undefined) return -1
+    if (indexA !== undefined) {
+      return -1
+    }
     // if only B is in the list, it comes first
-    if (indexB !== undefined) return 1
+    if (indexB !== undefined) {
+      return 1
+    }
     // fallback
     return keyA.localeCompare(keyB)
   })

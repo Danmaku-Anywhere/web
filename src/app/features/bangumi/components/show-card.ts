@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
+
 import { TrackingService } from '../../../core/tracking.service'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
@@ -45,7 +46,10 @@ export interface ShowCardData {
   template: `
     <da-card class="overflow-hidden">
       @let showData = show();
-      <div daCardHeader class="relative aspect-[17/24] contain-strict overflow-hidden">
+      <div
+        daCardHeader
+        class="relative aspect-[17/24] contain-strict overflow-hidden"
+      >
         <img
           [ngSrc]="showData.cover"
           fill
@@ -54,7 +58,8 @@ export interface ShowCardData {
           [alt]="showData.altTitle"
           daFallback="cover"
           class="object-cover cursor-pointer hover:opacity-80 transition-opacity"
-          (click)="navigateToDetails(showData.id, 'image')" />
+          (click)="navigateToDetails(showData.id, 'image')"
+        />
         @if (showData.rating?.score !== undefined) {
           <div class="absolute top-2 right-2">
             <da-tag
@@ -79,11 +84,18 @@ export interface ShowCardData {
         <h3
           class="text-lg font-semibold overflow-hidden text-nowrap text-ellipsis cursor-pointer hover:underline"
           (click)="navigateToDetails(showData.id, 'title')"
-          [title]="showData.title">
+          [title]="showData.title"
+        >
           {{ showData.title }}
         </h3>
-        @if (!hideAltTitle() && showData.title && showData.altTitle !== showData.title) {
-          <p class="text-sm text-gray-600 overflow-hidden text-nowrap text-ellipsis">
+        @if (
+          !hideAltTitle() &&
+          showData.title &&
+          showData.altTitle !== showData.title
+        ) {
+          <p
+            class="text-sm text-gray-600 overflow-hidden text-nowrap text-ellipsis"
+          >
             {{ showData.altTitle }}
           </p>
         }
@@ -101,7 +113,11 @@ export interface ShowCardData {
           <button
             daButton
             [routerLink]="['/kazumi/search']"
-            [queryParams]="{ q: showData.title || showData.altTitle, id: showData.id, type: 'bangumi' }"
+            [queryParams]="{
+              q: showData.title || showData.altTitle,
+              id: showData.id,
+              type: 'bangumi',
+            }"
             label="观看"
             severity="primary"
             size="small"
@@ -114,10 +130,10 @@ export interface ShowCardData {
     </da-card>
   `,
   styles: `
-      :host {
-          display: block;
-          height: 100%;
-      }
+    :host {
+      display: block;
+      height: 100%;
+    }
   `,
 })
 export class ShowCard {

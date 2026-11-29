@@ -3,9 +3,7 @@ export interface FileSource {
 }
 
 export class HandleFileSource implements FileSource {
-  constructor(private readonly handle: FileSystemFileHandle) {
-    this.handle = handle
-  }
+  constructor(private readonly handle: FileSystemFileHandle) {}
 
   async getFile(): Promise<File> {
     return this.handle.getFile()
@@ -13,9 +11,7 @@ export class HandleFileSource implements FileSource {
 }
 
 export class InlineFileSource implements FileSource {
-  constructor(private readonly file: File) {
-    this.file = file
-  }
+  constructor(private readonly file: File) {}
 
   async getFile(): Promise<File> {
     return this.file

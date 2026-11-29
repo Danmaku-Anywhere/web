@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { SearchService } from '../../features/search/search.service'
 import { SettingsService } from '../../features/settings/settings.service'
 import { VideoService } from '../video-player/video.service'

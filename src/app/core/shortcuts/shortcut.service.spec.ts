@@ -201,6 +201,11 @@ describe('ShortcutService', () => {
       'searchbox',
       'spinbutton',
       'slider',
+      'tree',
+      'treeitem',
+      'tab',
+      'menuitem',
+      'radio',
     ]) {
       const widget = document.createElement('span')
       widget.setAttribute('role', role)
@@ -317,12 +322,38 @@ describe('ShortcutService', () => {
     expect(event.defaultPrevented).toBe(false)
   })
 
-  it('ignores auto-repeat while a key is held down', () => {
+  it('keeps seeking and changing volume while an arrow is held', () => {
     const player = fakePlayer()
     mountPlayer(player)
 
-    expect(service.handleKeydown(keydown(' ', { repeat: true }))).toBe(false)
+    for (const key of [
+      'ArrowRight',
+      'ArrowLeft',
+      'ArrowUp',
+      'ArrowDown',
+      'j',
+      'l',
+    ]) {
+      expect(service.handleKeydown(keydown(key, { repeat: true }))).toBe(true)
+    }
+    expect(player.forward).toBe(5)
+    expect(player.backward).toBe(5)
+    expect(player.volume).toBeCloseTo(0.5)
+  })
+
+  it('ignores a held key for toggles and episode changes', () => {
+    const player = fakePlayer()
+    mountPlayer(player)
+    const previous = vi.fn()
+    service.registerEpisodeNavigation({ previous, next: vi.fn() })
+
+    for (const key of ['f', 'k', 'm', 'PageUp', '[', '/', '?']) {
+      expect(service.handleKeydown(keydown(key, { repeat: true }))).toBe(false)
+    }
     expect(player.toggle).not.toHaveBeenCalled()
+    expect(player.muted).toBe(false)
+    expect(player.fullscreen).toBe(false)
+    expect(previous).not.toHaveBeenCalled()
   })
 
   it('does nothing while disabled', () => {

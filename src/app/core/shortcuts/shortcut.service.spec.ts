@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SearchService } from '../../features/search/search.service'
 import { SettingsService } from '../../features/settings/settings.service'
-import { VideoService } from '../video-player/video.service'
+import {
+  type PlayerControls,
+  PlayerControlsRegistry,
+} from './player-controls.registry'
 import { ShortcutService } from './shortcut.service'
 
 /**
@@ -14,27 +17,29 @@ import { ShortcutService } from './shortcut.service'
  * dialogs. Ctrl/Cmd+K opens search from anywhere.
  */
 
-function fakePlayer() {
-  return {
-    fullscreen: false,
-    fullscreenWeb: false,
-    muted: false,
-    volume: 0.5,
-    backward: 0,
-    forward: 0,
-    toggle: vi.fn(),
-  }
+interface FakePlayer extends PlayerControls {
+  fullscreenWeb: boolean
 }
 
-type FakePlayer = ReturnType<typeof fakePlayer>
-
-// The player is exposed as a readonly signal, so the test drives the signal
-// it reads from instead of stubbing the getter.
-function mountPlayer(player: FakePlayer | null) {
-  const videoService = TestBed.inject(VideoService) as unknown as {
-    $player: { set(value: FakePlayer | null): void }
+function fakePlayer(): FakePlayer {
+  const player: FakePlayer = {
+    fullscreenWeb: false,
+    togglePlay: vi.fn(),
+    seekBy: vi.fn(),
+    changeVolume: vi.fn(),
+    toggleMute: vi.fn(),
+    toggleFullscreen: vi.fn(),
+    exitWebFullscreen: vi.fn(() => {
+      const wasActive = player.fullscreenWeb
+      player.fullscreenWeb = false
+      return wasActive
+    }),
   }
-  videoService.$player.set(player)
+  return player
+}
+
+function mountPlayer(player: FakePlayer) {
+  return TestBed.inject(PlayerControlsRegistry).register(player)
 }
 
 function keydown(key: string, init: KeyboardEventInit = {}) {
@@ -121,26 +126,45 @@ describe('ShortcutService', () => {
     mountPlayer(player)
 
     expect(service.handleKeydown(keydown(' '))).toBe(true)
-    expect(player.toggle).toHaveBeenCalled()
+    expect(player.togglePlay).toHaveBeenCalled()
 
     expect(service.handleKeydown(keydown('ArrowRight'))).toBe(true)
-    expect(player.forward).toBe(5)
+    expect(player.seekBy).toHaveBeenLastCalledWith(5)
 
     expect(service.handleKeydown(keydown('ArrowLeft'))).toBe(true)
-    expect(player.backward).toBe(5)
+    expect(player.seekBy).toHaveBeenLastCalledWith(-5)
   })
 
-  it('clamps volume to the player range', () => {
+  it('changes volume in steps', () => {
     const player = fakePlayer()
-    player.volume = 0.95
     mountPlayer(player)
 
     service.handleKeydown(keydown('ArrowUp'))
-    expect(player.volume).toBe(1)
+    expect(player.changeVolume).toHaveBeenLastCalledWith(0.1)
 
-    player.volume = 0.05
     service.handleKeydown(keydown('ArrowDown'))
-    expect(player.volume).toBe(0)
+    expect(player.changeVolume).toHaveBeenLastCalledWith(-0.1)
+  })
+
+  it('stops driving a player once it unregisters', () => {
+    const player = fakePlayer()
+    const unregister = mountPlayer(player)
+    unregister()
+
+    expect(service.handleKeydown(keydown(' '))).toBe(false)
+    expect(player.togglePlay).not.toHaveBeenCalled()
+  })
+
+  it('keeps a newer player when an older one unregisters late', () => {
+    const first = fakePlayer()
+    const second = fakePlayer()
+    const unregisterFirst = mountPlayer(first)
+    mountPlayer(second)
+    unregisterFirst()
+
+    expect(service.handleKeydown(keydown(' '))).toBe(true)
+    expect(second.togglePlay).toHaveBeenCalled()
+    expect(first.togglePlay).not.toHaveBeenCalled()
   })
 
   it('navigates episodes only while the player registered handlers', () => {
@@ -175,7 +199,7 @@ describe('ShortcutService', () => {
     const input = document.createElement('input')
 
     expect(service.handleKeydown(keydownFrom(input, ' '))).toBe(false)
-    expect(player.toggle).not.toHaveBeenCalled()
+    expect(player.togglePlay).not.toHaveBeenCalled()
   })
 
   it('ignores textareas and selects', () => {
@@ -188,7 +212,7 @@ describe('ShortcutService', () => {
     ]) {
       expect(service.handleKeydown(keydownFrom(field, 'm'))).toBe(false)
     }
-    expect(player.muted).toBe(false)
+    expect(player.toggleMute).not.toHaveBeenCalled()
   })
 
   it('leaves keys to widgets you type into, like a select', () => {
@@ -214,7 +238,7 @@ describe('ShortcutService', () => {
       expect(service.handleKeydown(keydownFrom(widget, 'm'))).toBe(false)
       expect(service.handleKeydown(keydownFrom(inner, 'm'))).toBe(false)
     }
-    expect(player.muted).toBe(false)
+    expect(player.toggleMute).not.toHaveBeenCalled()
   })
 
   it('ignores typing in a field inside a shadow root', () => {
@@ -237,7 +261,7 @@ describe('ShortcutService', () => {
     host.remove()
 
     expect(handled).toBe(false)
-    expect(player.muted).toBe(false)
+    expect(player.toggleMute).not.toHaveBeenCalled()
   })
 
   it('leaves space and enter to a focused button', () => {
@@ -246,7 +270,7 @@ describe('ShortcutService', () => {
     const button = document.createElement('button')
 
     expect(service.handleKeydown(keydownFrom(button, ' '))).toBe(false)
-    expect(player.toggle).not.toHaveBeenCalled()
+    expect(player.togglePlay).not.toHaveBeenCalled()
   })
 
   it('stays out of an open dialog', () => {
@@ -258,7 +282,7 @@ describe('ShortcutService', () => {
     dialog.appendChild(inner)
 
     expect(service.handleKeydown(keydownFrom(inner, 'f'))).toBe(false)
-    expect(player.fullscreen).toBe(false)
+    expect(player.toggleFullscreen).not.toHaveBeenCalled()
   })
 
   it('ignores keys another handler already consumed', () => {
@@ -268,7 +292,7 @@ describe('ShortcutService', () => {
     event.preventDefault()
 
     expect(service.handleKeydown(event)).toBe(false)
-    expect(player.toggle).not.toHaveBeenCalled()
+    expect(player.togglePlay).not.toHaveBeenCalled()
   })
 
   it('leaves browser combinations alone', () => {
@@ -277,7 +301,7 @@ describe('ShortcutService', () => {
 
     expect(service.handleKeydown(keydown('f', { ctrlKey: true }))).toBe(false)
     expect(service.handleKeydown(keydown('m', { altKey: true }))).toBe(false)
-    expect(player.toggle).not.toHaveBeenCalled()
+    expect(player.togglePlay).not.toHaveBeenCalled()
   })
 
   it('leaves shift with a letter to the extension and other handlers', () => {
@@ -287,9 +311,9 @@ describe('ShortcutService', () => {
     expect(service.handleKeydown(keydown('M', { shiftKey: true }))).toBe(false)
     expect(service.handleKeydown(keydown('K', { shiftKey: true }))).toBe(false)
     expect(service.handleKeydown(keydown('F', { shiftKey: true }))).toBe(false)
-    expect(player.muted).toBe(false)
-    expect(player.toggle).not.toHaveBeenCalled()
-    expect(player.fullscreen).toBe(false)
+    expect(player.toggleMute).not.toHaveBeenCalled()
+    expect(player.togglePlay).not.toHaveBeenCalled()
+    expect(player.toggleFullscreen).not.toHaveBeenCalled()
   })
 
   it('still opens settings on ?, which is typed with shift', () => {
@@ -336,9 +360,8 @@ describe('ShortcutService', () => {
     ]) {
       expect(service.handleKeydown(keydown(key, { repeat: true }))).toBe(true)
     }
-    expect(player.forward).toBe(5)
-    expect(player.backward).toBe(5)
-    expect(player.volume).toBeCloseTo(0.5)
+    expect(player.seekBy).toHaveBeenCalledTimes(4)
+    expect(player.changeVolume).toHaveBeenCalledTimes(2)
   })
 
   it('ignores a held key for toggles and episode changes', () => {
@@ -350,9 +373,9 @@ describe('ShortcutService', () => {
     for (const key of ['f', 'k', 'm', 'PageUp', '[', '/', '?']) {
       expect(service.handleKeydown(keydown(key, { repeat: true }))).toBe(false)
     }
-    expect(player.toggle).not.toHaveBeenCalled()
-    expect(player.muted).toBe(false)
-    expect(player.fullscreen).toBe(false)
+    expect(player.togglePlay).not.toHaveBeenCalled()
+    expect(player.toggleMute).not.toHaveBeenCalled()
+    expect(player.toggleFullscreen).not.toHaveBeenCalled()
     expect(previous).not.toHaveBeenCalled()
   })
 

@@ -12,7 +12,6 @@ import { Meta, Title } from '@angular/platform-browser'
 import { VideoPlayer } from '../../core/video-player/video-player'
 import { Spinner } from '../../shared/ui/spinner'
 import { LocalFolderSelectorComponent } from './components/local-folder-selector.component'
-import { FfmpegService } from './services/ffmpeg.service'
 import { LocalPlayerService } from './services/local-player.service'
 
 @Component({
@@ -70,7 +69,6 @@ export class LocalPlayerPageComponent {
   private titleService = inject(Title)
   private meta = inject(Meta)
   private localPlayerService = inject(LocalPlayerService)
-  private ffmpegService = inject(FfmpegService)
 
   protected $videoUrl = this.localPlayerService.$videoUrl
   protected $subtitleTracks = this.localPlayerService.$subtitleTracks
@@ -104,7 +102,6 @@ export class LocalPlayerPageComponent {
     })
 
     afterNextRender(() => {
-      this.ffmpegService.preload()
       void this.localPlayerService.checkPersistence()
     })
 

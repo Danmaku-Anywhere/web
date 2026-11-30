@@ -9,6 +9,7 @@ import {
 import { injectQuery } from '@tanstack/angular-query'
 
 import { ImageFallback } from '../../../shared/images/image-fallback.directive'
+import { queryKeys } from '../../../shared/query/queryKeys'
 import { Card } from '../../../shared/ui/card'
 import { Spinner } from '../../../shared/ui/spinner'
 import { BangumiService } from '../services/bangumi.service'
@@ -96,7 +97,10 @@ export class CharactersTab {
 
   private queryOptions = computed(() => {
     if (!this.visited()) {
-      return { enabled: false, queryKey: ['characters', this.subjectId()] }
+      return {
+        enabled: false,
+        queryKey: queryKeys.bangumi.subject.characters(this.subjectId()),
+      }
     }
     return this.bangumiService.getSubjectCharactersQueryOptions(
       this.subjectId()

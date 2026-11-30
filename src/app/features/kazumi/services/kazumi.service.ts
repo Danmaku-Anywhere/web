@@ -51,6 +51,8 @@ const POLICY_ORDER_KEY = 'policyOrder'
 // to.
 const SEARCH_CONCURRENCY = 3
 
+const MANIFEST_STALE_TIME_MS = 60 * 60 * 1000
+
 class KazumiDb extends Dexie {
   policies!: Table<KazumiPolicy, string>
   settings!: Table<Setting<unknown>, string>
@@ -170,6 +172,7 @@ export class KazumiService {
       return result.data
     },
     queryKey: queryKeys.kazumi.manifest.all(),
+    staleTime: MANIFEST_STALE_TIME_MS,
   })
 
   readonly localPoliciesQuery = injectQuery(() => this.localPoliciesOptions)
@@ -227,6 +230,9 @@ export class KazumiService {
       void this.queryClient.invalidateQueries({
         queryKey: queryKeys.kazumi.settings.order(),
       })
+      void this.queryClient.invalidateQueries({
+        queryKey: queryKeys.kazumi.local.rule(name),
+      })
       return name
     },
     onMutate: (name) => {
@@ -267,6 +273,9 @@ export class KazumiService {
           }
         }
       )
+      void this.queryClient.invalidateQueries({
+        queryKey: queryKeys.kazumi.local.rule(name),
+      })
       return name
     },
   }))
@@ -353,7 +362,7 @@ export class KazumiService {
           }
         )
       },
-      queryKey: queryKeys.kazumi.search(policy.name, trimmedKeyword),
+      queryKey: queryKeys.kazumi.local.search(policy.name, trimmedKeyword),
       enabled:
         !!trimmedKeyword &&
         isXPathPolicy(policy) &&
@@ -373,7 +382,7 @@ export class KazumiService {
         )
         return playlists
       },
-      queryKey: queryKeys.kazumi.getChapters(policy.name, url),
+      queryKey: queryKeys.kazumi.local.chapters(policy.name, url),
       staleTime: Number.POSITIVE_INFINITY,
     })
   }

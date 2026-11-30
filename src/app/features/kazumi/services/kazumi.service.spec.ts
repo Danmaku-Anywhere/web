@@ -191,6 +191,58 @@ describe('KazumiService adding several rules at once', () => {
   })
 })
 
+describe('KazumiService rule changes and cached results', () => {
+  let service: KazumiService
+  let queryClient: QueryClient
+  const fetchMock = vi.fn<typeof fetch>()
+
+  beforeEach(async () => {
+    const stored = await new Dexie('KazumiDatabase').open()
+    await stored.table('policies').clear()
+    stored.close()
+    fetchMock.mockReset()
+    fetchMock.mockImplementation(async (input) => {
+      const file = new URL(String(input)).searchParams.get('file') ?? ''
+      return jsonResponse(makeXPathRule(file.replace('.json', '')))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, enabled: false } },
+    })
+    TestBed.configureTestingModule({
+      providers: [provideTanStackQuery(() => queryClient)],
+    })
+    service = TestBed.inject(KazumiService)
+    queryClient.setQueryData(queryKeys.kazumi.local.search('a', 'x'), [])
+    queryClient.setQueryData(queryKeys.kazumi.local.chapters('a', 'u'), [])
+    queryClient.setQueryData(queryKeys.kazumi.local.search('b', 'x'), [])
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function isStale(key: readonly unknown[]) {
+    return queryClient.getQueryState(key)?.isInvalidated
+  }
+
+  it("marks the rule's searches and chapters stale when it is added or updated", async () => {
+    await service.addPolicyMutation.mutateAsync('a')
+
+    expect(isStale(queryKeys.kazumi.local.search('a', 'x'))).toBe(true)
+    expect(isStale(queryKeys.kazumi.local.chapters('a', 'u'))).toBe(true)
+    expect(isStale(queryKeys.kazumi.local.search('b', 'x'))).toBe(false)
+  })
+
+  it("marks the rule's searches and chapters stale when it is deleted", async () => {
+    await service.deletePolicyMutation.mutateAsync('a')
+
+    expect(isStale(queryKeys.kazumi.local.search('a', 'x'))).toBe(true)
+    expect(isStale(queryKeys.kazumi.local.chapters('a', 'u'))).toBe(true)
+    expect(isStale(queryKeys.kazumi.local.search('b', 'x'))).toBe(false)
+  })
+})
+
 interface SearchPayload {
   keyword: string
   policy: KazumiPolicy
@@ -471,7 +523,9 @@ describe('KazumiService rule search', () => {
     ])
     for (const rule of xpathRules) {
       expect(
-        queryClient.getQueryData(queryKeys.kazumi.search(rule.name, 'frieren'))
+        queryClient.getQueryData(
+          queryKeys.kazumi.local.search(rule.name, 'frieren')
+        )
       ).toEqual([])
     }
   })
@@ -557,7 +611,7 @@ describe('KazumiService rule search', () => {
     const options = service.getSearchQueryOptions('  frieren  ', xpathRules[0])
 
     expect(options.queryKey).toEqual(
-      queryKeys.kazumi.search('rule1', 'frieren')
+      queryKeys.kazumi.local.search('rule1', 'frieren')
     )
   })
 

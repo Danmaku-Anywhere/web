@@ -37,7 +37,7 @@ import { KazumiService } from '../services/kazumi.service'
           rounded
           aria-label="刷新规则列表"
           (click)="refreshManifests()"
-          [loading]="kazumiService.manifestsQuery.isPending()"
+          [loading]="kazumiService.manifestsQuery.isFetching()"
         >
           <da-mat-icon icon="refresh" size="xl" />
         </button>

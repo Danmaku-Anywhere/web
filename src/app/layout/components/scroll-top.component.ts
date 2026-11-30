@@ -20,6 +20,7 @@ const SCROLL_THRESHOLD = 400
         daButton
         rounded
         iconOnly
+        aria-label="回到顶部"
         class="da-scroll-top"
         (click)="scrollToTop()"
       >

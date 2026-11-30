@@ -107,7 +107,7 @@ export class ToastService {
                   <button
                     type="button"
                     class="da-toast-close-button"
-                    aria-label="Close"
+                    aria-label="关闭"
                     (click)="toastService.remove(toast.id)"
                   >
                     <svg class="da-toast-close-icon" daIcon="times"></svg>

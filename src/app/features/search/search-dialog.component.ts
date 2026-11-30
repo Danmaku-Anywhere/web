@@ -61,6 +61,7 @@ import { SearchService } from './search.service'
                 type="text"
                 name="term"
                 placeholder="输入搜索关键词"
+                aria-label="搜索关键词"
                 class="w-full ps-10"
                 [class.pe-10]="$term().length > 0 || $hasModel()"
                 [ngModel]="$term()"
@@ -75,12 +76,18 @@ import { SearchService } from './search.service'
                   severity="secondary"
                   rounded
                   size="small"
+                  aria-label="清除搜索词"
                   (click)="clearTerm()"
                   class="absolute right-1 top-1/2 -translate-y-1/2"
                 ></button>
               }
             </div>
-            <button daButton type="submit" [disabled]="!$canSubmit()">
+            <button
+              daButton
+              type="submit"
+              aria-label="搜索"
+              [disabled]="!$canSubmit()"
+            >
               <da-mat-icon icon="send" />
             </button>
           </div>

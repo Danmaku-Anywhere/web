@@ -75,9 +75,9 @@ interface NavigationSection {
         class="max-md:hidden min-w-[200px] h-[calc(100vh-56px)] sticky top-[56px] border-r-surface-800 border-r"
       >
         <div class="flex flex-col h-full">
-          <div class="flex-1 overflow-y-auto">
+          <nav class="flex-1 overflow-y-auto" aria-label="主导航">
             <ng-container [ngTemplateOutlet]="sidebarContent"></ng-container>
-          </div>
+          </nav>
           <ng-container [ngTemplateOutlet]="settingsButton"></ng-container>
         </div>
       </div>

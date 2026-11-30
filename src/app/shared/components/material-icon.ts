@@ -7,6 +7,7 @@ type SizeVariant = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <i
+      aria-hidden="true"
       [class]="iconClass"
       [style.font-variation-settings]="fontVariationSettings"
       >{{ icon() }}</i

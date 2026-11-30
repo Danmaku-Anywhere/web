@@ -45,6 +45,7 @@ import { FileTreeView } from './file-tree-view.component'
                   variant="text"
                   severity="secondary"
                   icon="keyboard_arrow_down"
+                  aria-label="全部展开"
                 ></button>
                 <button
                   daButton
@@ -54,6 +55,7 @@ import { FileTreeView } from './file-tree-view.component'
                   variant="text"
                   severity="secondary"
                   icon="keyboard_arrow_up"
+                  aria-label="全部折叠"
                 ></button>
               </div>
             }

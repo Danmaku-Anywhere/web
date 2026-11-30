@@ -25,6 +25,7 @@ import { KazumiService } from '../services/kazumi.service'
             type="text"
             daInput
             placeholder="搜索规则..."
+            aria-label="搜索规则"
             [(ngModel)]="filter"
             class="w-full"
           />
@@ -34,6 +35,7 @@ import { KazumiService } from '../services/kazumi.service'
           severity="secondary"
           variant="text"
           rounded
+          aria-label="刷新规则列表"
           (click)="refreshManifests()"
           [loading]="kazumiService.manifestsQuery.isPending()"
         >

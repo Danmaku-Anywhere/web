@@ -80,11 +80,13 @@ import { KazumiService } from '../services/kazumi.service'
                   [ngModelOptions]="{ standalone: true }"
                   daInput
                   [placeholder]="$searchPlaceholder()"
+                  aria-label="搜索关键词"
                 />
               </div>
               <button
                 daButton
                 type="submit"
+                aria-label="搜索"
                 [severity]="!$canSearch() ? 'secondary' : 'primary'"
                 [disabled]="!$canSearch()"
               >

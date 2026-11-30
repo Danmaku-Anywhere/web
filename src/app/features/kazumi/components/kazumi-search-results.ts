@@ -59,8 +59,11 @@ import { KazumiService } from '../services/kazumi.service'
               <div class="relative">
                 <div
                   role="button"
+                  tabindex="0"
                   class="rounded p-4 cursor-pointer dark:bg-surface-900 dark:hover:bg-surface-800 transition-[background]"
                   (click)="itemClick.emit(item)"
+                  (keydown.enter)="itemClick.emit(item)"
+                  (keydown.space)="onSpace($event, item)"
                 >
                   <h4 class="font-medium">{{ item.name | unescape }}</h4>
                   <p
@@ -78,6 +81,7 @@ import { KazumiService } from '../services/kazumi.service'
                   severity="secondary"
                   target="_blank"
                   rel="noreferrer"
+                  aria-label="在新标签页打开"
                 >
                   <da-mat-icon icon="open_in_new" size="xl" />
                 </a>
@@ -98,6 +102,11 @@ export class SearchResultsComponent {
   itemClick = output<{ name: string; url: string }>()
 
   private kazumiService = inject(KazumiService)
+
+  protected onSpace(event: Event, item: { name: string; url: string }) {
+    event.preventDefault()
+    this.itemClick.emit(item)
+  }
 
   protected $isRunnable = computed(() => isXPathPolicy(this.policy()))
 

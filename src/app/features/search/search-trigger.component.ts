@@ -14,6 +14,8 @@ import { SearchService } from './search.service'
         daButton
         severity="secondary"
         variant="text"
+        aria-label="搜索"
+        aria-keyshortcuts="Control+K"
         (click)="open()"
         class="group inline-flex justify-start gap-2 w-full max-w-[280px] h-8 bg-surface-800 hover:bg-surface-700"
       >

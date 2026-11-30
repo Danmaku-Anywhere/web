@@ -74,7 +74,7 @@ export class TabPanel {
         <button
           type="button"
           class="da-tablist-nav da-tablist-prev"
-          aria-label="Previous"
+          aria-label="上一页"
           (click)="page(-1)"
         >
           <svg daIcon="chevron-left"></svg>
@@ -99,7 +99,7 @@ export class TabPanel {
         <button
           type="button"
           class="da-tablist-nav da-tablist-next"
-          aria-label="Next"
+          aria-label="下一页"
           (click)="page(1)"
         >
           <svg daIcon="chevron-right"></svg>

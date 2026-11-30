@@ -21,6 +21,7 @@ describe('Spinner', () => {
 
     expect(spinner.getAttribute('role')).toBe('progressbar')
     expect(spinner.getAttribute('aria-busy')).toBe('true')
+    expect(spinner.getAttribute('aria-label')).toBe('加载中')
     expect(spinner.classList).toContain('w-4')
     expect(spinner.querySelector('svg circle.da-spinner-circle')).not.toBeNull()
   })

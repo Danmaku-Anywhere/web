@@ -35,6 +35,8 @@ import { Card } from '../../../../../shared/ui/card'
                 iconOnly
                 severity="secondary"
                 size="small"
+                [attr.aria-label]="summaryExpanded() ? '收起简介' : '展开简介'"
+                [attr.aria-expanded]="summaryExpanded()"
               >
                 <da-mat-icon
                   [icon]="summaryExpanded() ? 'expand_less' : 'expand_more'"

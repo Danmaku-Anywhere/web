@@ -1,8 +1,19 @@
-import { Injectable } from '@angular/core'
+import { Injectable, InjectionToken, inject } from '@angular/core'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
+
+export const FFMPEG_FACTORY = new InjectionToken<() => FFmpeg>(
+  'FFMPEG_FACTORY',
+  {
+    providedIn: 'root',
+    factory: () => {
+      return () => new FFmpeg()
+    },
+  }
+)
 
 @Injectable({ providedIn: 'root' })
 export class FfmpegService {
+  private readonly createFFmpeg = inject(FFMPEG_FACTORY)
   private ffmpeg: FFmpeg | null = null
   private loading: Promise<FFmpeg> | null = null
 
@@ -28,7 +39,7 @@ export class FfmpegService {
   }
 
   private async initFFmpeg(): Promise<FFmpeg> {
-    const ffmpeg = new FFmpeg()
+    const ffmpeg = this.createFFmpeg()
     try {
       await ffmpeg.load({
         coreURL: '/ffmpeg/ffmpeg-core.js',

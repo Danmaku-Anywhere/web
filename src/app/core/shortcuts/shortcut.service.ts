@@ -10,6 +10,13 @@ const ENABLED_STORAGE_KEY = 'da-shortcuts-enabled'
 const SEEK_STEP = 5
 const VOLUME_STEP = 0.1
 
+const REPEATABLE_ACTIONS = new Set<ShortcutAction>([
+  'seekBackward',
+  'seekForward',
+  'volumeUp',
+  'volumeDown',
+])
+
 interface EpisodeHandlers {
   previous: () => void
   next: () => void
@@ -30,6 +37,11 @@ const KEY_OWNING_ROLES = [
   'searchbox',
   'spinbutton',
   'slider',
+  'tree',
+  'treeitem',
+  'tab',
+  'menuitem',
+  'radio',
 ]
   .map((role) => `[role="${role}"]`)
   .join(', ')
@@ -65,7 +77,7 @@ export class ShortcutService {
   }
 
   handleKeydown(event: KeyboardEvent): boolean {
-    if (!this.$_enabled() || event.defaultPrevented || event.repeat) {
+    if (!this.$_enabled() || event.defaultPrevented) {
       return false
     }
 
@@ -94,7 +106,13 @@ export class ShortcutService {
     }
 
     const action = resolveAction(key)
-    if (!action || !this.perform(action)) {
+    if (!action) {
+      return false
+    }
+    if (event.repeat && !REPEATABLE_ACTIONS.has(action)) {
+      return false
+    }
+    if (!this.perform(action)) {
       return false
     }
     event.preventDefault()

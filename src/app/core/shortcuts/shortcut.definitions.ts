@@ -31,6 +31,9 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { action: 'togglePlay', keys: ['空格'], label: '播放 / 暂停' },
       { action: 'seekBackward', keys: ['←'], label: '后退 5 秒' },
       { action: 'seekForward', keys: ['→'], label: '前进 5 秒' },
+      { action: 'seekBackward', keys: ['J'], label: '后退 5 秒' },
+      { action: 'seekForward', keys: ['L'], label: '前进 5 秒' },
+      { action: 'togglePlay', keys: ['K'], label: '播放 / 暂停' },
       { action: 'volumeUp', keys: ['↑'], label: '音量 +10%' },
       { action: 'volumeDown', keys: ['↓'], label: '音量 -10%' },
       { action: 'toggleMute', keys: ['M'], label: '静音 / 取消静音' },
@@ -42,6 +45,8 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { action: 'previousEpisode', keys: ['['], label: '上一集' },
       { action: 'nextEpisode', keys: [']'], label: '下一集' },
+      { action: 'previousEpisode', keys: ['PageUp'], label: '上一集' },
+      { action: 'nextEpisode', keys: ['PageDown'], label: '下一集' },
     ],
   },
   {

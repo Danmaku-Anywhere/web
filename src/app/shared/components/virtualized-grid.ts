@@ -102,7 +102,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
           class="flex flex-col items-center gap-2 py-6"
           data-testid="load-more-error"
         >
-          <p class="text-red-500" role="status">加载更多失败</p>
+          <p class="text-red-500" aria-hidden="true">加载更多失败</p>
           <button
             daButton
             type="button"
@@ -114,6 +114,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
         </div>
       }
     }
+    <p class="sr-only" role="status">{{ $loadMoreErrorMessage() }}</p>
   `,
 })
 export class VirtualizedGrid {
@@ -139,6 +140,13 @@ export class VirtualizedGrid {
 
   onLoadMore = output<void | Promise<void>>()
   retry = output<void>()
+
+  protected $loadMoreErrorMessage = computed(() => {
+    if (this.isError() && this.items().length > 0) {
+      return '加载更多失败'
+    }
+    return ''
+  })
 
   protected $container = viewChild<ElementRef<HTMLDivElement>>('container')
   protected $virtualItems =

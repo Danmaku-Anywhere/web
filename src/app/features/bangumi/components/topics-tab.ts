@@ -29,7 +29,7 @@ import { TopicItemSkeleton } from './topic-item-skeleton'
       [estimateHeight]="120"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
-      [isFetching]="topicsQuery.isFetching()"
+      [isFetching]="topicsQuery.fetchStatus() !== 'idle'"
       (retry)="handleRetry()"
     >
       <ng-template #skeleton>

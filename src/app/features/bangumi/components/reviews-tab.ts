@@ -29,7 +29,7 @@ import { ReviewItemSkeleton } from './review-item-skeleton'
       [estimateHeight]="150"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
-      [isFetching]="reviewsQuery.isFetching()"
+      [isFetching]="reviewsQuery.fetchStatus() !== 'idle'"
       (retry)="handleRetry()"
     >
       <ng-template #skeleton>

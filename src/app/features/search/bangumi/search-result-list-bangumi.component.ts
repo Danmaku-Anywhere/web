@@ -43,7 +43,7 @@ import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.c
         [gap]="0"
         [columnConfig]="1"
         (onLoadMore)="handleLoadMore()"
-        [isFetching]="bangumiSearchQuery.isFetching()"
+        [isFetching]="bangumiSearchQuery.fetchStatus() !== 'idle'"
         (retry)="handleRetry()"
         [windowVirtualizer]="false"
         [scrollElement]="$scrollElement()"

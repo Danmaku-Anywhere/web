@@ -1,12 +1,12 @@
 interface RetryableInfiniteQuery {
-  isFetching(): boolean
+  fetchStatus(): string
   isFetchNextPageError(): boolean
   fetchNextPage(): Promise<unknown>
   refetch(): Promise<unknown>
 }
 
 export function retryInfiniteQuery(query: RetryableInfiniteQuery): void {
-  if (query.isFetching()) {
+  if (query.fetchStatus() !== 'idle') {
     return
   }
   if (query.isFetchNextPageError()) {

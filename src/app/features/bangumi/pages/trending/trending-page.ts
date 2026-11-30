@@ -33,7 +33,7 @@ import { transformToShowCardData } from '../../utils/transform-to-show-card-data
         [pageSize]="20"
         [columnConfig]="columnConfig"
         (onLoadMore)="handleLoadMore()"
-        [isFetching]="trendingQuery.isFetching()"
+        [isFetching]="trendingQuery.fetchStatus() !== 'idle'"
         (retry)="handleRetry()"
       >
         <ng-template #skeleton>

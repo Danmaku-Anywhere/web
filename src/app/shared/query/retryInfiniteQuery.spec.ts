@@ -4,7 +4,7 @@ import { retryInfiniteQuery } from './retryInfiniteQuery'
 
 function fakeQuery(state: { fetching?: boolean; nextPageError?: boolean }) {
   return {
-    isFetching: () => state.fetching ?? false,
+    fetchStatus: () => (state.fetching ? 'fetching' : 'idle'),
     isFetchNextPageError: () => state.nextPageError ?? false,
     fetchNextPage: vi.fn(async () => undefined),
     refetch: vi.fn(async () => undefined),
@@ -26,7 +26,7 @@ describe('retryInfiniteQuery', () => {
     expect(query.fetchNextPage).not.toHaveBeenCalled()
   })
 
-  it('does nothing while a fetch is already running', () => {
+  it('does nothing while a fetch is running or paused', () => {
     const query = fakeQuery({ fetching: true, nextPageError: true })
     retryInfiniteQuery(query)
     expect(query.fetchNextPage).not.toHaveBeenCalled()

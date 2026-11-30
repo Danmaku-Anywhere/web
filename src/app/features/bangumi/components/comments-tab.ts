@@ -29,7 +29,7 @@ import { CommentItemSkeleton } from './comment-item-skeleton'
       [estimateHeight]="120"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
-      [isFetching]="commentsQuery.isFetching()"
+      [isFetching]="commentsQuery.fetchStatus() !== 'idle'"
       (retry)="handleRetry()"
     >
       <ng-template #skeleton>

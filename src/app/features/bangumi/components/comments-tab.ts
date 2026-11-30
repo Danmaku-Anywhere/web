@@ -67,14 +67,12 @@ export class CommentsTab {
   })
 
   protected comments = computed(() => {
-    if (!this.commentsQuery.isSuccess()) {
+    const data = this.commentsQuery.data()
+    if (!data) {
       return []
     }
 
-    return this.commentsQuery
-      .data()
-      .pages.map((page) => page.data)
-      .flat()
+    return data.pages.map((page) => page.data).flat()
   })
 
   protected handleLoadMore(): void {

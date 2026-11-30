@@ -67,14 +67,12 @@ export class ReviewsTab {
   })
 
   protected reviews = computed(() => {
-    if (!this.reviewsQuery.isSuccess()) {
+    const data = this.reviewsQuery.data()
+    if (!data) {
       return []
     }
 
-    return this.reviewsQuery
-      .data()
-      .pages.map((page) => page.data)
-      .flat()
+    return data.pages.map((page) => page.data).flat()
   })
 
   protected handleLoadMore(): void {

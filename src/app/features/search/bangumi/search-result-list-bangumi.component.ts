@@ -83,17 +83,19 @@ export class SearchResultListBangumiComponent {
     viewChild.required<ElementRef<HTMLDivElement>>('scrollElement')
 
   $searchResults = computed(() => {
-    if (!this.bangumiSearchQuery.isSuccess()) {
+    const data = this.bangumiSearchQuery.data()
+    if (!data) {
       return []
     }
-    return this.bangumiSearchQuery.data().pages.flatMap((page) => page.data)
+    return data.pages.flatMap((page) => page.data)
   })
 
   $totalLength = computed(() => {
-    if (!this.bangumiSearchQuery.isSuccess()) {
+    const data = this.bangumiSearchQuery.data()
+    if (!data) {
       return 0
     }
-    return this.bangumiSearchQuery.data().pages[0]?.total ?? 0
+    return data.pages[0]?.total ?? 0
   })
 
   protected $errorMessage = computed(() =>

@@ -21,6 +21,7 @@ import {
 } from '@tanstack/angular-virtual'
 
 import { LayoutService, type ScreenSize } from '../../layout/layout.service'
+import { Button } from '../ui/button'
 
 export type VirtualGridItem =
   | {
@@ -36,7 +37,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
 @Component({
   selector: 'da-virtualized-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [Button, CommonModule],
   template: `
     @if (isLoading()) {
       <div
@@ -51,7 +52,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
           }
         }
       </div>
-    } @else if (isError()) {
+    } @else if (isError() && items().length === 0) {
       @if (error()) {
         <ng-container *ngTemplateOutlet="error()"></ng-container>
       } @else {
@@ -96,6 +97,22 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
           </div>
         }
       </div>
+      @if (isError()) {
+        <div
+          class="flex flex-col items-center gap-2 py-6"
+          data-testid="load-more-error"
+          role="alert"
+        >
+          <p class="text-red-500">加载更多失败</p>
+          <button
+            daButton
+            type="button"
+            label="重试"
+            severity="secondary"
+            (click)="onLoadMore.emit()"
+          ></button>
+        </div>
+      }
     }
   `,
 })
@@ -242,7 +259,9 @@ export class VirtualizedGrid {
 
     // fetch next page
     effect(() => {
-      if (!this.isInfiniteScroll() || this.isFetchingNext()) {
+      // After a failed page, wait for the retry button instead of re-requesting
+      // the same page every time the last row is on screen.
+      if (!this.isInfiniteScroll() || this.isFetchingNext() || this.isError()) {
         return
       }
 

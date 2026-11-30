@@ -72,15 +72,15 @@ export class TrendingPage {
   })
 
   protected gridItems = computed(() => {
-    if (!this.trendingQuery.isSuccess()) {
+    const data = this.trendingQuery.data()
+    if (!data) {
       return []
     }
 
-    const data = this.trendingQuery
-      .data()
-      .pages.map((page) => page.data)
+    return data.pages
+      .map((page) => page.data)
       .flat()
-    return data.map((item) => transformToShowCardData(item.subject))
+      .map((item) => transformToShowCardData(item.subject))
   })
 
   protected handleLoadMore(): void {

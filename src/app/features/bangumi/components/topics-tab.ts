@@ -67,14 +67,12 @@ export class TopicsTab {
   })
 
   protected topics = computed(() => {
-    if (!this.topicsQuery.isSuccess()) {
+    const data = this.topicsQuery.data()
+    if (!data) {
       return []
     }
 
-    return this.topicsQuery
-      .data()
-      .pages.map((page) => page.data)
-      .flat()
+    return data.pages.map((page) => page.data).flat()
   })
 
   protected handleLoadMore(): void {

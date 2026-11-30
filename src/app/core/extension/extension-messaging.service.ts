@@ -10,21 +10,34 @@ import {
 } from '@danmaku-anywhere/extension-protocol'
 import {
   defer,
+  EMPTY,
   filter,
   first,
   fromEvent,
   map,
+  mergeMap,
   NEVER,
   type Observable,
   of,
   share,
   switchMap,
   takeWhile,
-  tap,
   throwError,
+  timeout,
 } from 'rxjs'
 
+import {
+  ExtensionNotInstalledError,
+  ExtensionRequestError,
+  ExtensionTimeoutError,
+} from './extension-errors'
 import { ExtensionService } from './extension.service'
+
+// A rule search or chapter fetch opens a browser window and loads a page, and
+// media extraction itself gives up after 30 s, so 45 s covers the slowest
+// real call with some margin.
+export const DEFAULT_REQUEST_TIMEOUT_MS = 45_000
+export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 45_000
 
 @Injectable({
   providedIn: 'root',
@@ -48,21 +61,28 @@ export class ExtensionMessagingService {
 
   single<T extends ExtActionType>(
     action: T,
-    payload: ExtAction[T]['input']
+    payload: ExtAction[T]['input'],
+    options: { timeoutMs?: number } = {}
   ): Observable<ExtAction[T]['output']> {
+    const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
+
     return defer(() => {
       const id = this.sendMessage(action, payload)
 
       return this.allMessages$.pipe(
         filter((message) => message.id === id),
         first(),
+        timeout({
+          first: timeoutMs,
+          with: () =>
+            throwError(() => new ExtensionTimeoutError(action, timeoutMs)),
+        }),
         switchMap((message) => {
           if (message.success) {
             return of(message.data)
           }
           return throwError(
-            () =>
-              message.err ?? new Error(`Request failed for action: ${action}`)
+            () => new ExtensionRequestError(action, message.err)
           )
         })
       )
@@ -71,22 +91,39 @@ export class ExtensionMessagingService {
 
   stream<T extends ExtActionType>(
     action: T,
-    data: ExtAction[T]['input']
+    data: ExtAction[T]['input'],
+    options: { idleTimeoutMs?: number } = {}
   ): Observable<ExtAction[T]['output']> {
+    const idleTimeoutMs =
+      options.idleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS
+
     return defer(() => {
       const id = this.sendMessage(action, data)
+      let received = 0
 
       return this.allMessages$.pipe(
         filter((message) => message.id === id),
-        tap((message) => {
-          if (!message.success) {
-            console.debug('Stream encountered error:', message.err, message)
-          }
-        }),
-        // complete the stream when isLast is true
         takeWhile((message) => !message.isLast, true),
-        filter((message) => message.success),
-        map((message) => message.data as ExtAction[T]['output'])
+        timeout({
+          each: idleTimeoutMs,
+          with: () =>
+            throwError(() => new ExtensionTimeoutError(action, idleTimeoutMs)),
+        }),
+        // The extension reports the normal end of a stream as a failure
+        // ("port disconnected") once it has sent its results. A failure
+        // before any result is a real error.
+        mergeMap((message) => {
+          if (message.success) {
+            received += 1
+            return of(message.data as ExtAction[T]['output'])
+          }
+          if (received > 0) {
+            return EMPTY
+          }
+          return throwError(
+            () => new ExtensionRequestError(action, message.err)
+          )
+        })
       )
     })
   }
@@ -96,7 +133,7 @@ export class ExtensionMessagingService {
     data: ExtAction[T]['input']
   ): string {
     if (!this.extensionService.$isExtensionInstalled()) {
-      throw new Error('Extension is not installed.')
+      throw new ExtensionNotInstalledError()
     }
 
     const id = `${action}-${this.reqId}`

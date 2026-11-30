@@ -2,6 +2,7 @@ import {
   computed,
   type ElementRef,
   Injectable,
+  InjectionToken,
   inject,
   signal,
   untracked,
@@ -12,6 +13,17 @@ import type JASSUB from 'jassub'
 import { ToastService } from '../../shared/ui/toast'
 import { serializeError } from '../../shared/utils/serializeError'
 import { createJassub } from './jassub/create-jassub'
+
+type ArtplayerOption = ConstructorParameters<typeof Artplayer>[0]
+
+export const ARTPLAYER_FACTORY = new InjectionToken<
+  (option: ArtplayerOption) => Artplayer
+>('ARTPLAYER_FACTORY', {
+  providedIn: 'root',
+  factory: () => {
+    return (option) => new Artplayer(option)
+  },
+})
 
 interface ComponentOption {
   /**
@@ -131,6 +143,7 @@ const defaultPlayerState = {
 })
 export class VideoService {
   private readonly toastService = inject(ToastService)
+  private readonly createArtplayer = inject(ARTPLAYER_FACTORY)
 
   private layers: ComponentOption[] = []
   private layerNames = new Set<string>()
@@ -174,7 +187,7 @@ export class VideoService {
     this.$container.set(container)
     this.$config.set(config)
 
-    const player = new Artplayer({
+    const player = this.createArtplayer({
       container: container.nativeElement,
       url: config.url,
       volume: config.volume ?? 0.7,
@@ -224,16 +237,23 @@ export class VideoService {
   updateUrl(url: string): void {
     this.updateConfig({ url })
     const player = this.$player()
-    if (player) {
-      if (!url) {
-        this.updateState({ isVideoReady: false })
-      } else {
-        // re-arm CORS per source after a previous no-cors fallback
-        this.corsRetryPending = false
-        player.video.crossOrigin = 'anonymous'
-        void player.switchUrl(url)
-      }
+    if (!player) {
+      return
     }
+    this.clearSubtitle()
+    this.updateState({ isVideoReady: false, isEnded: false, currentTime: 0 })
+    if (!url) {
+      player.pause()
+      player.video.removeAttribute('src')
+      player.video.load()
+      return
+    }
+    // re-arm CORS per source after a previous no-cors fallback
+    this.corsRetryPending = false
+    player.video.crossOrigin = 'anonymous'
+    player.switchUrl(url).catch((e: unknown) => {
+      this.reportError(e)
+    })
   }
 
   updatePoster(poster: string): void {
@@ -274,19 +294,23 @@ export class VideoService {
 
   setSubtitleTracks(tracks: SubtitleTrack[]): void {
     this.$subtitleTracks.set(tracks)
+    const active = untracked(this.$activeSubtitleTrack)
+    if (active && !tracks.includes(active)) {
+      this.clearSubtitle()
+    }
   }
 
   setSubtitleLoading(loading: boolean): void {
     this.$subtitleLoading.set(loading)
   }
 
-  switchSubtitle(track: SubtitleTrack): void {
+  switchSubtitle(track: SubtitleTrack): boolean {
     const player = this.$player()
     if (!player) {
-      return
+      return false
     }
     if (track === untracked(this.$activeSubtitleTrack)) {
-      return
+      return true
     }
 
     this.$activeSubtitleTrack.set(track)
@@ -297,12 +321,17 @@ export class VideoService {
     } else {
       this.clearAssRenderer()
       player.subtitle.show = true
-      void player.subtitle.switch(track.url, {
-        name: track.name,
-        type: track.type,
-        escape: true,
-      })
+      player.subtitle
+        .switch(track.url, {
+          name: track.name,
+          type: track.type,
+          escape: true,
+        })
+        .catch((e: unknown) => {
+          this.reportError(e)
+        })
     }
+    return true
   }
 
   clearSubtitle(): void {
@@ -393,7 +422,7 @@ export class VideoService {
     })
 
     player.on('video:play', () => {
-      this.updateState({ isPlaying: true, isPaused: false })
+      this.updateState({ isPlaying: true, isPaused: false, isEnded: false })
     })
 
     player.on('video:pause', () => {
@@ -440,13 +469,17 @@ export class VideoService {
         this.corsRetryPending = false
         return
       }
-      this.toastService.add({
-        severity: 'error',
-        summary: '视频加载错误',
-        detail: serializeError(e),
-        closable: false,
-        life: 3000,
-      })
+      this.reportError(e)
+    })
+  }
+
+  private reportError(e: unknown): void {
+    this.toastService.add({
+      severity: 'error',
+      summary: '视频加载错误',
+      detail: serializeError(e),
+      closable: false,
+      life: 3000,
     })
   }
 

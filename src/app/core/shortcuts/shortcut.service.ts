@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core'
 import { SearchService } from '../../features/search/search.service'
 import { SettingsService } from '../../features/settings/settings.service'
 import { readStoredFlag, writeStoredFlag } from '../../shared/utils/storedFlag'
-import { VideoService } from '../video-player/video.service'
+import { PlayerControlsRegistry } from './player-controls.registry'
 import type { ShortcutAction } from './shortcut.definitions'
 
 const ENABLED_STORAGE_KEY = 'da-shortcuts-enabled'
@@ -58,7 +58,7 @@ function keepsOwnKeys(target: EventTarget | null): boolean {
 
 @Injectable({ providedIn: 'root' })
 export class ShortcutService {
-  private readonly videoService = inject(VideoService)
+  private readonly playerControls = inject(PlayerControlsRegistry)
   private readonly searchService = inject(SearchService)
   private readonly settingsService = inject(SettingsService)
 
@@ -145,38 +145,34 @@ export class ShortcutService {
   }
 
   private performPlayerAction(action: ShortcutAction): boolean {
-    const player = this.videoService.player()
+    const player = this.playerControls.current
     if (!player) {
       return false
     }
     switch (action) {
       case 'toggleFullscreen':
-        player.fullscreen = !player.fullscreen
+        player.toggleFullscreen()
         return true
       case 'togglePlay':
-        player.toggle()
+        player.togglePlay()
         return true
       case 'seekBackward':
-        player.backward = SEEK_STEP
+        player.seekBy(-SEEK_STEP)
         return true
       case 'seekForward':
-        player.forward = SEEK_STEP
+        player.seekBy(SEEK_STEP)
         return true
       case 'volumeUp':
-        player.volume = Math.min(1, player.volume + VOLUME_STEP)
+        player.changeVolume(VOLUME_STEP)
         return true
       case 'volumeDown':
-        player.volume = Math.max(0, player.volume - VOLUME_STEP)
+        player.changeVolume(-VOLUME_STEP)
         return true
       case 'toggleMute':
-        player.muted = !player.muted
+        player.toggleMute()
         return true
       case 'exitWebFullscreen':
-        if (!player.fullscreenWeb) {
-          return false
-        }
-        player.fullscreenWeb = false
-        return true
+        return player.exitWebFullscreen()
       default:
         return false
     }

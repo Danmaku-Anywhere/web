@@ -22,7 +22,9 @@ import {
 } from '@angular/core'
 import type Artplayer from 'artplayer'
 
+import { PlayerControlsRegistry } from '../shortcuts/player-controls.registry'
 import { ShortcutService } from '../shortcuts/shortcut.service'
+import { createArtplayerControls } from './artplayer-controls'
 import { SubtitleButton } from './components/subtitle-button'
 import { NEXT_EPISODE_ICON, PREV_EPISODE_ICON } from './video-icon.const'
 import {
@@ -107,10 +109,12 @@ import {
 export class VideoPlayer implements AfterViewInit, OnDestroy {
   private readonly videoService = inject(VideoService)
   private readonly shortcutService = inject(ShortcutService)
+  private readonly playerControlsRegistry = inject(PlayerControlsRegistry)
   private readonly envInjector = inject(EnvironmentInjector)
   private readonly appRef = inject(ApplicationRef)
 
   private subtitleButtonRef: ComponentRef<SubtitleButton> | null = null
+  private unregisterControls: (() => void) | null = null
 
   $artPlayerDiv = viewChild.required<ElementRef<HTMLDivElement>>('artPlayer')
   $overlayLayer = viewChild.required<ElementRef<HTMLDivElement>>('overlayLayer')
@@ -211,11 +215,15 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.initializePlayer()
+    this.unregisterControls = this.playerControlsRegistry.register(
+      createArtplayerControls(() => this.videoService.player())
+    )
     this.setupMediaSession()
     this.updateSubtitleControl()
   }
 
   ngOnDestroy() {
+    this.unregisterControls?.()
     this.shortcutService.registerEpisodeNavigation(null)
     this.clearTimers()
     this.clearMediaSession()

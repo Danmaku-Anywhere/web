@@ -21,6 +21,7 @@ import {
 } from '@tanstack/angular-virtual'
 
 import { LayoutService, type ScreenSize } from '../../layout/layout.service'
+import { Button } from '../ui/button'
 
 export type VirtualGridItem =
   | {
@@ -36,7 +37,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
 @Component({
   selector: 'da-virtualized-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [Button, CommonModule],
   template: `
     @if (isLoading()) {
       <div
@@ -51,7 +52,7 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
           }
         }
       </div>
-    } @else if (isError()) {
+    } @else if (isError() && items().length === 0) {
       @if (error()) {
         <ng-container *ngTemplateOutlet="error()"></ng-container>
       } @else {
@@ -96,7 +97,24 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
           </div>
         }
       </div>
+      @if (isError()) {
+        <div
+          class="flex flex-col items-center gap-2 py-6"
+          data-testid="load-more-error"
+        >
+          <p class="text-red-500" aria-hidden="true">加载更多失败</p>
+          <button
+            daButton
+            type="button"
+            label="重试"
+            severity="secondary"
+            [loading]="isFetching()"
+            (click)="retry.emit()"
+          ></button>
+        </div>
+      }
     }
+    <p class="sr-only" role="status">{{ $loadMoreErrorMessage() }}</p>
   `,
 })
 export class VirtualizedGrid {
@@ -112,6 +130,7 @@ export class VirtualizedGrid {
   isError = input<boolean>(false)
   isInfiniteScroll = input(false, { transform: booleanAttribute })
   isFetchingNext = input<boolean>()
+  isFetching = input(false)
   pageSize = input<number>(20)
   gap = input<number>(16)
   estimateHeight = input<number>(400)
@@ -120,6 +139,14 @@ export class VirtualizedGrid {
   scrollElement = input<ElementRef<Element>>()
 
   onLoadMore = output<void | Promise<void>>()
+  retry = output<void>()
+
+  protected $loadMoreErrorMessage = computed(() => {
+    if (this.isError() && this.items().length > 0) {
+      return '加载更多失败'
+    }
+    return ''
+  })
 
   protected $container = viewChild<ElementRef<HTMLDivElement>>('container')
   protected $virtualItems =
@@ -242,7 +269,9 @@ export class VirtualizedGrid {
 
     // fetch next page
     effect(() => {
-      if (!this.isInfiniteScroll() || this.isFetchingNext()) {
+      // After a failed page, wait for the retry button instead of re-requesting
+      // the same page every time the last row is on screen.
+      if (!this.isInfiniteScroll() || this.isFetchingNext() || this.isError()) {
         return
       }
 

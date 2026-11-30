@@ -8,6 +8,7 @@ import {
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../../shared/query/retryInfiniteQuery'
 import { ShowCard } from '../../components/show-card'
 import { ShowCardSkeleton } from '../../components/show-card-skeleton'
 import { BangumiService } from '../../services/bangumi.service'
@@ -32,6 +33,8 @@ import { transformToShowCardData } from '../../utils/transform-to-show-card-data
         [pageSize]="20"
         [columnConfig]="columnConfig"
         (onLoadMore)="handleLoadMore()"
+        [isFetching]="trendingQuery.fetchStatus() !== 'idle'"
+        (retry)="handleRetry()"
       >
         <ng-template #skeleton>
           <da-show-card-skeleton />
@@ -72,16 +75,20 @@ export class TrendingPage {
   })
 
   protected gridItems = computed(() => {
-    if (!this.trendingQuery.isSuccess()) {
+    const data = this.trendingQuery.data()
+    if (!data) {
       return []
     }
 
-    const data = this.trendingQuery
-      .data()
-      .pages.map((page) => page.data)
+    return data.pages
+      .map((page) => page.data)
       .flat()
-    return data.map((item) => transformToShowCardData(item.subject))
+      .map((item) => transformToShowCardData(item.subject))
   })
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.trendingQuery)
+  }
 
   protected handleLoadMore(): void {
     if (

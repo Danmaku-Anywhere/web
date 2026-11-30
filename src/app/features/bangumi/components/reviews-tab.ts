@@ -9,6 +9,7 @@ import {
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../shared/query/retryInfiniteQuery'
 import { BangumiService } from '../services/bangumi.service'
 import { ReviewItem } from './review-item'
 import { ReviewItemSkeleton } from './review-item-skeleton'
@@ -28,6 +29,8 @@ import { ReviewItemSkeleton } from './review-item-skeleton'
       [estimateHeight]="150"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
+      [isFetching]="reviewsQuery.fetchStatus() !== 'idle'"
+      (retry)="handleRetry()"
     >
       <ng-template #skeleton>
         <da-review-skeleton />
@@ -67,15 +70,17 @@ export class ReviewsTab {
   })
 
   protected reviews = computed(() => {
-    if (!this.reviewsQuery.isSuccess()) {
+    const data = this.reviewsQuery.data()
+    if (!data) {
       return []
     }
 
-    return this.reviewsQuery
-      .data()
-      .pages.map((page) => page.data)
-      .flat()
+    return data.pages.map((page) => page.data).flat()
   })
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.reviewsQuery)
+  }
 
   protected handleLoadMore(): void {
     if (

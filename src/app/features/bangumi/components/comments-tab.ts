@@ -9,6 +9,7 @@ import {
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../shared/query/retryInfiniteQuery'
 import { BangumiService } from '../services/bangumi.service'
 import { CommentItem } from './comment-item'
 import { CommentItemSkeleton } from './comment-item-skeleton'
@@ -28,6 +29,8 @@ import { CommentItemSkeleton } from './comment-item-skeleton'
       [estimateHeight]="120"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
+      [isFetching]="commentsQuery.fetchStatus() !== 'idle'"
+      (retry)="handleRetry()"
     >
       <ng-template #skeleton>
         <da-comment-skeleton />
@@ -67,15 +70,17 @@ export class CommentsTab {
   })
 
   protected comments = computed(() => {
-    if (!this.commentsQuery.isSuccess()) {
+    const data = this.commentsQuery.data()
+    if (!data) {
       return []
     }
 
-    return this.commentsQuery
-      .data()
-      .pages.map((page) => page.data)
-      .flat()
+    return data.pages.map((page) => page.data).flat()
   })
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.commentsQuery)
+  }
 
   protected handleLoadMore(): void {
     if (

@@ -17,6 +17,7 @@ import {
   output,
   signal,
   type TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core'
 import type Artplayer from 'artplayer'
@@ -163,6 +164,9 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
       if (url !== undefined) {
         this.hasAutoSelectedSubtitle = false
         this.videoService.updateUrl(url)
+        untracked(() => {
+          this.autoSelectSubtitle()
+        })
       }
     })
 
@@ -180,12 +184,7 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
       const loading = this.subtitleLoading()
       this.videoService.setSubtitleTracks(tracks)
       this.videoService.setSubtitleLoading(loading)
-
-      if (!loading && tracks.length > 0 && !this.hasAutoSelectedSubtitle) {
-        this.hasAutoSelectedSubtitle = this.videoService.switchSubtitle(
-          tracks[0]
-        )
-      }
+      this.autoSelectSubtitle()
     })
 
     // update controls
@@ -404,5 +403,15 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
     this.videoService.initialize(this.$artPlayerDiv(), config)
     this.addTitleLayer()
     this.addOverlayLayer()
+  }
+
+  private autoSelectSubtitle(): void {
+    const tracks = this.subtitleTracks()
+    if (this.subtitleLoading() || tracks.length === 0) {
+      return
+    }
+    if (!this.hasAutoSelectedSubtitle) {
+      this.hasAutoSelectedSubtitle = this.videoService.switchSubtitle(tracks[0])
+    }
   }
 }

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -10,6 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import type { MediaInfo } from '@danmaku-anywhere/extension-protocol'
@@ -27,6 +29,8 @@ import { Select } from '../../../shared/ui/select'
 import { Skeleton } from '../../../shared/ui/skeleton'
 import { Spinner } from '../../../shared/ui/spinner'
 import { Tag } from '../../../shared/ui/tag'
+import { optionalNumberAttribute } from '../../../shared/utils/optionalNumberAttribute'
+import { serializeError } from '../../../shared/utils/serializeError'
 import { CommentsTab } from '../../bangumi/components/comments-tab'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
 import { KazumiService } from '../services/kazumi.service'
@@ -90,7 +94,11 @@ interface Episode {
         <div class="mb-10 flex">
           <div class="flex flex-1 items-center gap-2">
             <h1 class="text-2xl font-semibold">
-              <span>加载中...</span>
+              @if ($isNotFound()) {
+                <span>未找到该规则或视频</span>
+              } @else {
+                <span>加载中...</span>
+              }
             </h1>
           </div>
         </div>
@@ -125,7 +133,7 @@ interface Episode {
                 <div class="text-center flex flex-col gap-4">
                   <p>获取剧集失败</p>
                   <p>
-                    {{ episodesQuery.error() | json }}
+                    {{ $episodesErrorMessage() }}
                   </p>
                   <button
                     daButton
@@ -247,15 +255,18 @@ export class KazumiDetailPage {
   private router = inject(Router)
   private route = inject(ActivatedRoute)
   private readonly trackingService = inject(TrackingService)
+  private readonly destroyRef = inject(DestroyRef)
 
   // query params
-  readonly id = input<number>()
+  readonly id = input(undefined, { transform: optionalNumberAttribute })
   readonly type = input<string>()
   readonly q = input<string>()
   readonly url = input<string>()
   readonly policyName = input<string>()
-  readonly p = input<number>()
-  readonly e = input<number>()
+  readonly p = input(undefined, { transform: optionalNumberAttribute })
+  readonly e = input(undefined, { transform: optionalNumberAttribute })
+
+  private readonly localPoliciesQuery = this.kazumiService.localPoliciesQuery
 
   protected $policy = computed(() => {
     const policyName = this.policyName()
@@ -263,7 +274,7 @@ export class KazumiDetailPage {
       return null
     }
 
-    const policies = this.kazumiService.localPoliciesQuery.data()
+    const policies = this.localPoliciesQuery.data()
     if (!policies) {
       return null
     }
@@ -285,6 +296,17 @@ export class KazumiDetailPage {
       url,
       policy,
     }
+  })
+
+  protected $episodesErrorMessage = computed(() =>
+    serializeError(this.episodesQuery.error())
+  )
+
+  protected $isNotFound = computed(() => {
+    if (!this.q() || !this.url() || !this.policyName()) {
+      return true
+    }
+    return this.localPoliciesQuery.isSuccess() && !this.$policy()
   })
 
   protected $mediaList = signal<MediaInfo[]>([])
@@ -395,6 +417,11 @@ export class KazumiDetailPage {
   })
 
   constructor() {
+    effect(() => {
+      this.kazumiService.setSearchDetails(this.$searchDetails())
+    })
+    this.destroyRef.onDestroy(() => this.kazumiService.setSearchDetails(null))
+
     // Handle initial episode selection from URL parameter
     effect(() => {
       const episodeIndex = this.e()
@@ -519,22 +546,22 @@ export class KazumiDetailPage {
           if (mediaInfo[0] && !this.$videoUrl()) {
             this.$videoUrl.set(mediaInfo[0].src)
           }
-          this.$mediaList.update((prev) => {
-            return [...prev, ...mediaInfo]
-          })
+          this.$mediaList.set(mediaInfo)
         })
       )
-    }).subscribe({
-      complete: () => {
-        this.$isVideoUrlLoading.set(false)
-        if (
-          this.$selectedEpisode()?.url === url &&
-          this.$mediaList().length === 0
-        ) {
-          // the episode might have changed, but if we are still on the same episode, and there are no media found, then set the error
-          this.$isVideoUrlError.set(true)
-        }
-      },
     })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        complete: () => {
+          this.$isVideoUrlLoading.set(false)
+          if (
+            this.$selectedEpisode()?.url === url &&
+            this.$mediaList().length === 0
+          ) {
+            // the episode might have changed, but if we are still on the same episode, and there are no media found, then set the error
+            this.$isVideoUrlError.set(true)
+          }
+        },
+      })
   }
 }

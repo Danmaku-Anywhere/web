@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  numberAttribute,
   signal,
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -141,7 +142,7 @@ export class DetailsPage {
   // query param
   t = input<string>('comments')
   // path param
-  id = input.required<number>()
+  id = input.required<number, unknown>({ transform: numberAttribute })
 
   private route = inject(ActivatedRoute)
   private router = inject(Router)

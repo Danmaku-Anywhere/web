@@ -1,4 +1,3 @@
-import { JsonPipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,19 +17,13 @@ import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
 import { Button } from '../../../shared/ui/button'
 import { Divider } from '../../../shared/ui/divider'
 import { Skeleton } from '../../../shared/ui/skeleton'
+import { serializeError } from '../../../shared/utils/serializeError'
 import { KazumiService } from '../services/kazumi.service'
 
 @Component({
   selector: 'da-kazumi-search-results',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    Divider,
-    JsonPipe,
-    Button,
-    Skeleton,
-    MaterialIcon,
-    UnescapePipePipe,
-  ],
+  imports: [Divider, Button, Skeleton, MaterialIcon, UnescapePipePipe],
   template: `
     <div>
       @if (!$isRunnable()) {
@@ -47,7 +40,7 @@ import { KazumiService } from '../services/kazumi.service'
         <div>
           <p>搜索错误</p>
           <p>
-            {{ searchQuery.error() | json }}
+            {{ $errorMessage() }}
           </p>
           <button
             daButton
@@ -110,5 +103,9 @@ export class SearchResultsComponent {
 
   protected searchQuery = injectQuery(() =>
     this.kazumiService.getSearchQueryOptions(this.keyword(), this.policy())
+  )
+
+  protected $errorMessage = computed(() =>
+    serializeError(this.searchQuery.error())
   )
 }

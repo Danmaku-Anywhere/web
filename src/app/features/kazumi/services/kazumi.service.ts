@@ -216,19 +216,19 @@ export class KazumiService {
         'rw',
         this.db.policies,
         this.db.settings,
-        async (db) => {
-          // if the policy exists, just do an update
-          const isExisting = !!(await db.policies.get(policyData.name))
-          await db.policies.put(policyData)
+        async () => {
+          const isExisting = !!(await this.db.policies.get(policyData.name))
+          await this.db.policies.put(policyData)
 
-          // for new policies, update the order settings
           if (!isExisting) {
-            const orderSetting = this.orderQuery.data()
-            const newOrder = [...(orderSetting ?? []), name]
-            this.updatePolicyOrderMutation.mutate(newOrder)
+            const order = (await this.db.getOrders()) ?? []
+            await this.db.setOrder([...order, policyData.name])
           }
         }
       )
+      void this.queryClient.invalidateQueries({
+        queryKey: queryKeys.kazumi.settings.order(),
+      })
       return name
     },
     onMutate: (name) => {
@@ -437,6 +437,10 @@ export class KazumiService {
       stream: newStream$,
     })
     return newStream$
+  }
+
+  setSearchDetails(details: MediaSearchDetails | null) {
+    this.$_mediaSearchDetails.set(details)
   }
 
   setActivePolicy(policy: KazumiPolicy | null) {

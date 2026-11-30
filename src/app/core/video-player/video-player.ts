@@ -182,8 +182,9 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
       this.videoService.setSubtitleLoading(loading)
 
       if (!loading && tracks.length > 0 && !this.hasAutoSelectedSubtitle) {
-        this.videoService.switchSubtitle(tracks[0])
-        this.hasAutoSelectedSubtitle = true
+        this.hasAutoSelectedSubtitle = this.videoService.switchSubtitle(
+          tracks[0]
+        )
       }
     })
 
@@ -403,7 +404,5 @@ export class VideoPlayer implements AfterViewInit, OnDestroy {
     this.videoService.initialize(this.$artPlayerDiv(), config)
     this.addTitleLayer()
     this.addOverlayLayer()
-    this.addPreviousEpisodeControl()
-    this.removePreviousEpisodeControl()
   }
 }

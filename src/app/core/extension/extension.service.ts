@@ -11,6 +11,7 @@ import { getExtensionAttr } from '@danmaku-anywhere/extension-protocol'
 
 import { TrackingService } from '../tracking.service'
 import { compareVersion } from './compareVersion'
+import { type ExtensionFeature, extensionSupports } from './extensionFeatures'
 import { LATEST_EXTENSION_VERSION } from './latestExtensionVersion'
 
 const EXT_VERSION_ATTR = 'da-ext-version'
@@ -44,6 +45,10 @@ export class ExtensionService {
     return false
   })
   readonly latestVersion = LATEST_EXTENSION_VERSION
+
+  supports(feature: ExtensionFeature): boolean {
+    return extensionSupports(this.$_version(), feature)
+  }
 
   constructor() {
     effect(() => {

@@ -6,10 +6,7 @@ import {
   input,
   output,
 } from '@angular/core'
-import {
-  isXPathPolicy,
-  type KazumiPolicy,
-} from '@danmaku-anywhere/extension-protocol'
+import type { KazumiPolicy } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
 
 import { MaterialIcon } from '../../../shared/components/material-icon'
@@ -18,7 +15,7 @@ import { Button } from '../../../shared/ui/button'
 import { Divider } from '../../../shared/ui/divider'
 import { Skeleton } from '../../../shared/ui/skeleton'
 import { serializeError } from '../../../shared/utils/serializeError'
-import { KazumiService } from '../services/kazumi.service'
+import { API_MODE_UNSUPPORTED, KazumiService } from '../services/kazumi.service'
 
 @Component({
   selector: 'da-kazumi-search-results',
@@ -27,7 +24,7 @@ import { KazumiService } from '../services/kazumi.service'
   template: `
     <div>
       @if (!$isRunnable()) {
-        <p class="p-4">该规则使用 API 模式，当前版本暂不支持搜索</p>
+        <p class="p-4">{{ apiModeUnsupported }}</p>
       }
 
       @if (searchQuery.isFetching()) {
@@ -72,19 +69,21 @@ import { KazumiService } from '../services/kazumi.service'
                     {{ item.url }}
                   </p>
                 </div>
-                <a
-                  class="absolute right-0 top-0"
-                  [href]="item.url"
-                  daButton
-                  variant="text"
-                  rounded
-                  severity="secondary"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="在新标签页打开"
-                >
-                  <da-mat-icon icon="open_in_new" size="xl" />
-                </a>
+                @if (isWebUrl(item.url)) {
+                  <a
+                    class="absolute right-0 top-0"
+                    [href]="item.url"
+                    daButton
+                    variant="text"
+                    rounded
+                    severity="secondary"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="在新标签页打开"
+                  >
+                    <da-mat-icon icon="open_in_new" size="xl" />
+                  </a>
+                }
               </div>
               @if (!$last) {
                 <da-divider class="m-1" />
@@ -108,11 +107,20 @@ export class SearchResultsComponent {
     this.itemClick.emit(item)
   }
 
-  protected $isRunnable = computed(() => isXPathPolicy(this.policy()))
+  protected readonly apiModeUnsupported = API_MODE_UNSUPPORTED
+
+  protected $isRunnable = computed(() =>
+    this.kazumiService.canRun(this.policy())
+  )
 
   protected searchQuery = injectQuery(() =>
     this.kazumiService.getSearchQueryOptions(this.keyword(), this.policy())
   )
+
+  // API mode rules return the site's id for an item instead of a page URL.
+  protected isWebUrl(url: string) {
+    return url.startsWith('http://') || url.startsWith('https://')
+  }
 
   protected $errorMessage = computed(() =>
     serializeError(this.searchQuery.error())

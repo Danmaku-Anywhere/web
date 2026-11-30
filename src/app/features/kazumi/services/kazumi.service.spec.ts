@@ -13,6 +13,8 @@ import {
   provideTanStackQuery,
   QueryClient,
 } from '@tanstack/angular-query'
+import Dexie from 'dexie'
+import { IDBKeyRange, indexedDB } from 'fake-indexeddb'
 import { defer, finalize, from, type Observable, throwError } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -136,6 +138,9 @@ describe('KazumiService.addPolicyMutation', () => {
   })
 })
 
+Dexie.dependencies.indexedDB = indexedDB
+Dexie.dependencies.IDBKeyRange = IDBKeyRange
+
 function makeXPathRule(name: string) {
   return zKazumiPolicy.parse({
     ...brokenXPathRule,
@@ -148,6 +153,43 @@ function makeXPathRule(name: string) {
     chapterResult: '//a',
   })
 }
+
+describe('KazumiService adding several rules at once', () => {
+  // Queries are disabled so the cached order stays empty, as it does while
+  // the settings panel has not refetched yet.
+  it('keeps every added rule in the stored order', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+    fetchMock.mockImplementation(async (input) => {
+      const file = new URL(String(input)).searchParams.get('file') ?? ''
+      return jsonResponse(makeXPathRule(file.replace('.json', '')))
+    })
+    TestBed.configureTestingModule({
+      providers: [
+        provideTanStackQuery(
+          () =>
+            new QueryClient({
+              defaultOptions: { queries: { retry: false, enabled: false } },
+            })
+        ),
+      ],
+    })
+    const service = TestBed.inject(KazumiService)
+    const names = ['dlma', '7sefun', 'ffdm', 'yinghua']
+
+    await Promise.all(
+      names.map((name) => service.addPolicyMutation.mutateAsync(name))
+    )
+
+    const stored = await new Dexie('KazumiDatabase').open()
+    const rules = await stored.table('policies').toArray()
+    expect(rules.map((p) => p.name).sort()).toEqual([...names].sort())
+    const setting = await stored.table('settings').get('policyOrder')
+    expect(setting.value.slice().sort()).toEqual([...names].sort())
+    stored.close()
+    vi.unstubAllGlobals()
+  })
+})
 
 interface SearchPayload {
   keyword: string

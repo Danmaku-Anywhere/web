@@ -1,4 +1,3 @@
-import { JsonPipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,6 +12,7 @@ import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
 import { Skeleton } from '../../../shared/ui/skeleton'
+import { serializeError } from '../../../shared/utils/serializeError'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
 import { SearchService } from '../search.service'
 import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.component'
@@ -21,7 +21,6 @@ import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.c
   selector: 'da-search-result-bangumi',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    JsonPipe,
     FormsModule,
     Skeleton,
     BangumiSearchResultListItem,
@@ -60,7 +59,7 @@ import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.c
         <ng-template #error>
           <p class="text-center py-8">搜索错误</p>
           <p>
-            {{ bangumiSearchQuery.error() | json }}
+            {{ $errorMessage() }}
           </p>
         </ng-template>
 
@@ -96,6 +95,10 @@ export class SearchResultListBangumiComponent {
     }
     return this.bangumiSearchQuery.data().pages[0]?.total ?? 0
   })
+
+  protected $errorMessage = computed(() =>
+    serializeError(this.bangumiSearchQuery.error())
+  )
 
   protected bangumiSearchQuery = injectInfiniteQuery(() => {
     const model = this.searchService.$model()

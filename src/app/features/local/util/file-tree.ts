@@ -126,7 +126,13 @@ function cloneWithExpanded(
   })
 }
 
+function fileIdentity(file: File, path: string): string {
+  return `${path}|${file.name}|${file.size}|${file.lastModified}`
+}
+
 export class FileTree {
+  private inlineIdentities = new Set<string>()
+  private inlineBatch = 0
   private parentMap = new WeakMap<FileTreeNode, FileTreeNode | null>()
   private flatFileNodes: FileTreeNode[] = []
 
@@ -134,9 +140,16 @@ export class FileTree {
     this.buildIndexes()
   }
 
+  hasDirectory(key: string): boolean {
+    return this.roots.some((root) => root.key === key)
+  }
+
   async addDirectory(settings: DirectoryHandleSetting): Promise<void> {
+    if (this.hasDirectory(settings.key)) {
+      return
+    }
     const root: FileTreeNode = {
-      key: settings.handle.name,
+      key: settings.key,
       label: settings.handle.name,
       type: 'removableDirectory',
       data: settings,
@@ -195,14 +208,27 @@ export class FileTree {
       attachSubtitleChildren(videoNodes, subtitles)
     }
 
-    await walk(settings.handle, root, '')
+    await walk(settings.handle, root, settings.key)
     pruneEmpty(root)
     this.roots = [...this.roots, root]
     this.buildIndexes()
   }
 
+  removeDirectory(key: string): void {
+    this.roots = this.roots.filter(
+      (root) => !(root.type === 'removableDirectory' && root.key === key)
+    )
+    this.buildIndexes()
+  }
+
+  removeAllDirectories(): void {
+    this.roots = this.roots.filter((root) => root.type !== 'removableDirectory')
+    this.buildIndexes()
+  }
+
   addFiles(files: FileList): void {
     const toArray = Array.from(files)
+    const batchPrefix = `inline-${this.inlineBatch++}`
 
     type SyntheticEntry = {
       name: string
@@ -216,14 +242,20 @@ export class FileTree {
       const relativePath =
         (file as File & { webkitRelativePath?: string }).webkitRelativePath ||
         file.name
+      const identity = fileIdentity(file, relativePath)
+      if (this.inlineIdentities.has(identity)) {
+        continue
+      }
       if (isPlayableFileName(file.name)) {
+        this.inlineIdentities.add(identity)
         entries.push({ name: file.name, file, path: relativePath })
       } else if (isSubtitleFileName(file.name)) {
+        this.inlineIdentities.add(identity)
         subtitleEntries.push({ file, path: relativePath })
       }
     }
 
-    const root: FileTreeNode = { key: '', label: '', children: [] }
+    const root: FileTreeNode = { key: batchPrefix, label: '', children: [] }
     const dirMap = new Map<string, FileTreeNode>()
     dirMap.set('', root)
 
@@ -246,7 +278,7 @@ export class FileTree {
         let dirNode = dirMap.get(currentPath)
         if (!dirNode) {
           dirNode = {
-            key: currentPath,
+            key: `${batchPrefix}/${currentPath}`,
             label: part,
             type: 'directory',
             children: [],
@@ -261,7 +293,7 @@ export class FileTree {
       const fileName = parts[parts.length - 1]
       const dirPath = currentPath
       const node: FileTreeNode = {
-        key: entry.path,
+        key: `${batchPrefix}/${entry.path}`,
         label: fileName,
         data: { source: new InlineFileSource(entry.file) },
         leaf: true,
@@ -302,6 +334,7 @@ export class FileTree {
 
   clear(): void {
     this.roots = []
+    this.inlineIdentities.clear()
     this.buildIndexes()
   }
 

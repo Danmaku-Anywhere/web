@@ -6,6 +6,7 @@ import type {
   AudioTrack,
   SubtitleTrack,
 } from '../../../core/video-player/video.service'
+import { ToastService } from '../../../shared/ui/toast'
 import {
   type ParsedStreams,
   parseFfmpegStreams,
@@ -48,10 +49,23 @@ async function writeFfmpegFile(
 @Injectable({ providedIn: 'root' })
 export class MediaExtractorService {
   private readonly ffmpegService = inject(FfmpegService)
+  private readonly toastService = inject(ToastService)
 
   private operationCounter = 0
+  private queue: Promise<unknown> = Promise.resolve()
 
-  async listStreams(file: File): Promise<ParsedStreams> {
+  /** The shared ffmpeg instance cannot run jobs side by side: probes read one global log stream. */
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const result = this.queue.then(task, task)
+    this.queue = result.catch(() => undefined)
+    return result
+  }
+
+  listStreams(file: File): Promise<ParsedStreams> {
+    return this.enqueue(() => this.listStreamsNow(file))
+  }
+
+  private async listStreamsNow(file: File): Promise<ParsedStreams> {
     const ffmpeg = await this.ffmpegService.getFFmpeg()
     const inputName = `input_${this.nextOpId()}${this.getExtension(file.name)}`
 
@@ -61,7 +75,11 @@ export class MediaExtractorService {
     return await this.probeStreams(ffmpeg, inputName)
   }
 
-  async extractSubtitles(file: File): Promise<SubtitleTrack[]> {
+  extractSubtitles(file: File): Promise<SubtitleTrack[]> {
+    return this.enqueue(() => this.extractSubtitlesNow(file))
+  }
+
+  private async extractSubtitlesNow(file: File): Promise<SubtitleTrack[]> {
     const ffmpeg = await this.ffmpegService.getFFmpeg()
     const opId = this.nextOpId()
     const inputName = `input_${opId}${this.getExtension(file.name)}`
@@ -75,6 +93,7 @@ export class MediaExtractorService {
     }
 
     const tracks: SubtitleTrack[] = []
+    let failed = 0
     for (let i = 0; i < streams.length; i++) {
       const stream = streams[i]
       const format = codecToSubtitleFormat(stream.codec)
@@ -109,7 +128,7 @@ export class MediaExtractorService {
           source: 'embedded',
         })
       } catch {
-        // Skip streams that fail to extract
+        failed++
       } finally {
         try {
           await ffmpeg.deleteFile(outputName)
@@ -119,6 +138,15 @@ export class MediaExtractorService {
       }
     }
 
+    if (failed > 0) {
+      this.toastService.add({
+        severity: 'error',
+        summary: `${failed} 个内嵌字幕提取失败`,
+        closable: true,
+        life: 3000,
+      })
+    }
+
     return tracks
   }
 
@@ -126,7 +154,11 @@ export class MediaExtractorService {
    * Extract embedded audio tracks from a video file.
    * Returns audio tracks with blob URLs for each embedded audio stream.
    */
-  async extractAudioTracks(file: File): Promise<AudioTrack[]> {
+  extractAudioTracks(file: File): Promise<AudioTrack[]> {
+    return this.enqueue(() => this.extractAudioTracksNow(file))
+  }
+
+  private async extractAudioTracksNow(file: File): Promise<AudioTrack[]> {
     const ffmpeg = await this.ffmpegService.getFFmpeg()
     const opId = this.nextOpId()
     const inputName = `input_${opId}${this.getExtension(file.name)}`

@@ -13,7 +13,10 @@ import {
   type TreeNodeInfo,
 } from '../util/file-tree'
 import { supportsFilesystemApi } from '../util/supports-filesystem-api'
-import { LocalHandleDbService } from './local-handle-db.service'
+import {
+  type DirectoryHandleSetting,
+  LocalHandleDbService,
+} from './local-handle-db.service'
 import { MediaExtractorService } from './media-extractor.service'
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +32,7 @@ export class LocalPlayerService {
   private subtitleUrlsToRevoke: string[] = []
   private isInit = true
   private subtitleExtractionToken = 0
+  private loadToken = 0
 
   private readonly fileTree = new FileTree([])
 
@@ -59,13 +63,15 @@ export class LocalPlayerService {
   $showOverlay = computed(() => this.$isLoading() || !this.$hasSelection())
 
   async addDirectory(handle: FileSystemDirectoryHandle) {
-    await this.localHandleDbService.saveHandle(handle)
-    await this.invalidateDirectories()
+    const setting = await this.localHandleDbService.saveHandle(handle)
+    await this.restoreDirectories([setting])
+    this.bumpTree()
   }
 
   async removeDirectory(key: string) {
     await this.localHandleDbService.removeHandle(key)
-    await this.invalidateDirectories()
+    this.fileTree.removeDirectory(key)
+    this.bumpTree()
   }
 
   async addFiles(files: FileList) {
@@ -75,7 +81,8 @@ export class LocalPlayerService {
 
   async removeAllDirectories() {
     await this.localHandleDbService.removeAllHandles()
-    await this.invalidateDirectories()
+    this.fileTree.removeAllDirectories()
+    this.bumpTree()
   }
 
   expandAll() {
@@ -89,6 +96,7 @@ export class LocalPlayerService {
   }
 
   async loadNode(node: FileTreeNode) {
+    const token = ++this.loadToken
     const nodeInfo = this.fileTree.getInfo(node)
     this.$nodeInfo.set(nodeInfo)
     this.$isLoading.set(true)
@@ -99,6 +107,9 @@ export class LocalPlayerService {
         return
       }
       const file = await source.getFile()
+      if (this.loadToken !== token) {
+        return
+      }
       const url = await this.createUrl(file)
       this.$videoUrl.set(url)
 
@@ -106,11 +117,20 @@ export class LocalPlayerService {
       const externalTracks = await this.resolveSubtitleFiles(
         nodeInfo.subtitleFiles
       )
+      if (this.loadToken !== token) {
+        for (const track of externalTracks) {
+          URL.revokeObjectURL(track.url)
+        }
+        return
+      }
       this.$subtitleTracks.set(externalTracks)
 
       // Extract embedded subtitles in the background (non-blocking)
       void this.extractEmbeddedSubtitles(file, externalTracks)
     } catch (e) {
+      if (this.loadToken !== token) {
+        return
+      }
       this.toastService.add({
         severity: 'error',
         summary: '读取文件失败',
@@ -120,7 +140,9 @@ export class LocalPlayerService {
       })
       this.trackingService.track('errorLoadingLocalFile', e as object)
     } finally {
-      this.$isLoading.set(false)
+      if (this.loadToken === token) {
+        this.$isLoading.set(false)
+      }
     }
   }
 
@@ -148,44 +170,73 @@ export class LocalPlayerService {
     await this.loadNode(next)
   }
 
-  private async invalidateDirectories() {
-    try {
-      this.fileTree.clear()
-      await this.requestDirectoryPermission()
-      this.bumpTree()
-    } catch (e) {
-      this.toastService.add({
-        severity: 'error',
-        summary: '读取文件列表失败',
-        detail: serializeError(e),
-        closable: true,
-        life: 3000,
-      })
+  private async restoreSavedDirectories(): Promise<boolean> {
+    if (!supportsFilesystemApi()) {
+      return false
     }
+    const settings = await this.localHandleDbService.getAllHandles()
+    return this.restoreDirectories(settings)
   }
 
-  private async requestDirectoryPermission() {
+  /** Returns true when the browser wants a user gesture before it will ask for permission. */
+  private async restoreDirectories(
+    settings: DirectoryHandleSetting[]
+  ): Promise<boolean> {
     if (!supportsFilesystemApi()) {
-      return
+      return false
     }
-    const handleSettingsList = await this.localHandleDbService.getAllHandles()
-    for (const setting of handleSettingsList) {
-      // check permission, request for permission if not granted
-      // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
-      const perm = await (setting.handle as any).queryPermission({
-        mode: 'read',
-      })
-      if (perm !== 'granted') {
-        // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
-        const status = await (setting.handle as any).requestPermission({
-          mode: 'read',
-        })
-        if (status !== 'granted') {
+    let needsUserAction = false
+    for (const setting of settings) {
+      if (this.fileTree.hasDirectory(setting.key)) {
+        continue
+      }
+      try {
+        const granted = await this.ensurePermission(setting.handle)
+        if (!granted) {
+          this.toastService.add({
+            severity: 'error',
+            summary: `没有权限读取文件夹「${setting.handle.name}」`,
+            detail: '文件夹已保留，请授权后重新打开',
+            closable: true,
+            life: 3000,
+          })
+          this.trackingService.track('localDirectoryPermissionDenied', {
+            name: setting.handle.name,
+          })
           continue
         }
+      } catch {
+        needsUserAction = true
+        continue
       }
-      await this.fileTree.addDirectory(setting)
+      try {
+        await this.fileTree.addDirectory(setting)
+      } catch (e) {
+        this.toastService.add({
+          severity: 'error',
+          summary: `读取文件夹「${setting.handle.name}」失败`,
+          detail: serializeError(e),
+          closable: true,
+          life: 3000,
+        })
+        this.trackingService.track('errorLoadingLocalDirectory', e as object)
+      }
     }
+    return needsUserAction
+  }
+
+  private async ensurePermission(
+    handle: FileSystemDirectoryHandle
+  ): Promise<boolean> {
+    const options = { mode: 'read' }
+    // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
+    const permissionHandle = handle as any
+    const current = await permissionHandle.queryPermission(options)
+    if (current === 'granted') {
+      return true
+    }
+    const status = await permissionHandle.requestPermission(options)
+    return status === 'granted'
   }
 
   async checkPersistence(): Promise<void> {
@@ -195,11 +246,9 @@ export class LocalPlayerService {
     this.isInit = false
     const hasHandles = await this.localHandleDbService.hasHandles()
     if (hasHandles) {
-      try {
-        await this.requestDirectoryPermission()
-        this.bumpTree()
-      } catch {
-        // some browsers require user action when requesting permission for handles
+      const needsUserAction = await this.restoreSavedDirectories()
+      this.bumpTree()
+      if (needsUserAction) {
         void this.promptRestoration()
       }
     }
@@ -220,7 +269,7 @@ export class LocalPlayerService {
         severity: 'secondary',
       },
       accept: () => {
-        void this.invalidateDirectories()
+        void this.restoreSavedDirectories().then(() => this.bumpTree())
       },
       reject: () => {
         void this.removeAllDirectories()
@@ -250,8 +299,16 @@ export class LocalPlayerService {
         const merged = [...existingTracks, ...embeddedTracks]
         this.$subtitleTracks.set(merged)
       }
-    } catch {
-      // best-effort
+    } catch (e) {
+      if (this.subtitleExtractionToken === token) {
+        this.toastService.add({
+          severity: 'error',
+          summary: '提取内嵌字幕失败',
+          detail: serializeError(e),
+          closable: true,
+          life: 3000,
+        })
+      }
     } finally {
       if (this.subtitleExtractionToken === token) {
         this.$isExtractingSubtitles.set(false)

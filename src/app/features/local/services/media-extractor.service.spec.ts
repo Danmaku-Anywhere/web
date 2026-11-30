@@ -5,10 +5,6 @@ import { ToastService } from '../../../shared/ui/toast'
 import { FfmpegService } from './ffmpeg.service'
 import { MediaExtractorService } from './media-extractor.service'
 
-vi.mock('@ffmpeg/util', () => ({
-  fetchFile: vi.fn(async () => new Uint8Array()),
-}))
-
 const probeLog = [
   'Stream #0:0: Video: h264, yuv420p, 1920x1080',
   'Stream #0:1(eng): Subtitle: ass (ssa)',

@@ -2,10 +2,7 @@ import { computed, Injectable, inject, signal } from '@angular/core'
 import { Router } from '@angular/router'
 
 import { BangumiService } from '../bangumi/services/bangumi.service'
-import type {
-  BgmSubjectSearchFilterModel,
-  BgmSubjectSearchSorting,
-} from '../bangumi/types/bangumi.types'
+import type { BgmSubjectSearchFilterModel } from '../bangumi/types/bangumi.types'
 import { KazumiService } from '../kazumi/services/kazumi.service'
 import { SearchHistoryService } from './history/search-history.service'
 import type {
@@ -46,7 +43,6 @@ export class SearchService {
 
   readonly $visible = this.$_visible.asReadonly()
   readonly $model = this.$_model.asReadonly()
-  readonly $provider = this.$_provider.asReadonly()
   readonly $hasModel = computed(() => {
     return this.$_model() !== null
   })
@@ -91,16 +87,6 @@ export class SearchService {
       ...drafts,
       [provider]: { ...drafts[provider], term },
     }))
-  }
-
-  setBangumiSorting(sorting: BgmSubjectSearchSorting | null) {
-    this.$_drafts.update((drafts) => {
-      const bangumiDraft = drafts.bangumi as BangumiSearchModel
-      return {
-        ...drafts,
-        bangumi: { ...bangumiDraft, sorting: sorting ?? undefined },
-      }
-    })
   }
 
   setBangumiFilter(filter: BgmSubjectSearchFilterModel | null) {

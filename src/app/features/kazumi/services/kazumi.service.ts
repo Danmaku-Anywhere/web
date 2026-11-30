@@ -130,7 +130,6 @@ export class KazumiService {
     null
   )
   readonly $searchDetails = this.$_mediaSearchDetails.asReadonly()
-  readonly $hasSearchDetails = computed(() => this.$searchDetails() !== null)
 
   readonly $hasOutdatedPolicy = computed(() => {
     if (

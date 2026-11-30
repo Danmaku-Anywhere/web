@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,18 +12,16 @@ import { KazumiService } from '../services/kazumi.service'
 
 @Component({
   selector: 'da-kazumi-policy-tab',
-  imports: [NgClass, Badge],
+  imports: [Badge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex gap-1 items-center">
       <span>{{ policy().name }}</span>
       <da-badge
-        [ngClass]="{
-          'bg-yellow-600': searchQuery.isFetching(),
-          'bg-green-600': searchQuery.isSuccess(),
-          'bg-red-600': searchQuery.isError(),
-          'bg-gray-600': !searchQuery.isEnabled(),
-        }"
+        [class.bg-yellow-600]="searchQuery.isFetching()"
+        [class.bg-green-600]="searchQuery.isSuccess()"
+        [class.bg-red-600]="searchQuery.isError()"
+        [class.bg-gray-600]="!searchQuery.isEnabled()"
       ></da-badge>
     </div>
   `,

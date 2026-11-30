@@ -187,46 +187,6 @@ export class BangumiService {
       enabled: !!subjectId,
     })
 
-  getSubjectReviewsQueryOptions = (subjectId: number) =>
-    queryOptions({
-      queryKey: queryKeys.bangumi.subject.reviews(subjectId),
-      queryFn: async () => {
-        const res = await bangumiNextClient.GET(
-          '/p1/subjects/{subjectID}/reviews',
-          {
-            params: {
-              path: {
-                subjectID: subjectId,
-              },
-            },
-          }
-        )
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
-        return res.data!
-      },
-      enabled: !!subjectId,
-    })
-
-  getSubjectTopicsQueryOptions = (subjectId: number) =>
-    queryOptions({
-      queryKey: queryKeys.bangumi.subject.topics(subjectId),
-      queryFn: async () => {
-        const res = await bangumiNextClient.GET(
-          '/p1/subjects/{subjectID}/topics',
-          {
-            params: {
-              path: {
-                subjectID: subjectId,
-              },
-            },
-          }
-        )
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
-        return res.data!
-      },
-      enabled: !!subjectId,
-    })
-
   getSubjectTopicsInfiniteQueryOptions = (subjectId: number) =>
     infiniteQueryOptions({
       queryKey: queryKeys.bangumi.subject.topicsInfinite(subjectId),
@@ -301,26 +261,6 @@ export class BangumiService {
         }
         // return the offset if there are pages remaining
         return totalSize < lastPage.total ? allPages.length : undefined
-      },
-      enabled: !!subjectId,
-    })
-
-  getSubjectCommentsQueryOptions = (subjectId: number) =>
-    queryOptions({
-      queryKey: queryKeys.bangumi.subject.comments(subjectId),
-      queryFn: async () => {
-        const res = await bangumiNextClient.GET(
-          '/p1/subjects/{subjectID}/comments',
-          {
-            params: {
-              path: {
-                subjectID: subjectId,
-              },
-            },
-          }
-        )
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in middleware
-        return res.data!
       },
       enabled: !!subjectId,
     })

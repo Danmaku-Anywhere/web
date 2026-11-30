@@ -1,7 +1,7 @@
 import type { ComparisonOperator } from '../filter/comparison-selector.component'
 import type { SearchFilterModel } from '../filter/search-filter-item.component'
 
-export function parseBangumiFilter(raw: string): SearchFilterModel | null {
+function parseBangumiFilter(raw: string): SearchFilterModel | null {
   const match = /^(>=|<=|>|=|<)(.+)$/.exec(raw)
   if (!match) {
     return null

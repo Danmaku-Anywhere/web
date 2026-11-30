@@ -4,7 +4,6 @@ import {
   computed,
   type ElementRef,
   effect,
-  HostListener,
   inject,
   viewChild,
 } from '@angular/core'
@@ -23,6 +22,9 @@ import { SearchService } from './search.service'
 @Component({
   selector: 'da-search-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     Dialog,
     FormsModule,
@@ -187,7 +189,6 @@ export class SearchDialogComponent {
     await this.searchService.search()
   }
 
-  @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent) {
     if (!this.$visible()) {
       return

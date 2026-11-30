@@ -96,6 +96,7 @@ export const routes: Routes = [
           import('./features/kazumi/layout/kazumi-layout').then(
             (m) => m.KazumiLayout
           ),
+        title: `Kazumi | ${PAGE_TITLE}`,
         data: { requireExtension: true } satisfies RouteData,
         children: [
           {

@@ -45,7 +45,7 @@ import { Button } from '../../shared/ui/button'
             <fa-icon [icon]="firefox" />
           </a>
         } @else {
-          暂不支持Chromium和Fire以外的浏览器
+          暂不支持Chromium和Firefox以外的浏览器
         }
         <a
           daExternalLink

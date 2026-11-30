@@ -109,21 +109,4 @@ export class UpdateService {
       return false
     }
   }
-
-  async manualCheckForUpdate(): Promise<void> {
-    const updateFound = await this.checkForUpdate()
-    if (updateFound) {
-      this.toastService.add({
-        severity: 'info',
-        summary: '发现新版本',
-        life: 3000,
-      })
-    } else {
-      this.toastService.add({
-        severity: 'success',
-        summary: '已是最新版本',
-        life: 3000,
-      })
-    }
-  }
 }

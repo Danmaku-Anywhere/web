@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core'
+import { Injectable, signal } from '@angular/core'
 
 import type { SearchHistoryEntry, SearchModel } from '../search-model.type'
 
@@ -49,7 +49,6 @@ export class SearchHistoryService {
   private readonly $_entries = signal<SearchHistoryEntry[]>([])
 
   readonly $entries = this.$_entries.asReadonly()
-  readonly $hasEntries = computed(() => this.$_entries().length > 0)
 
   constructor() {
     this.load()

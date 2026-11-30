@@ -1,4 +1,10 @@
-import { Component, computed, input, output } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core'
 
 import { Button } from '../../../shared/ui/button'
 import { Menu, type MenuItem, MenuTrigger } from '../../../shared/ui/menu'
@@ -23,6 +29,7 @@ const operatorMap: Record<ComparisonOperator, string> = {
 
 @Component({
   selector: 'da-comparison-selector',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [Menu, MenuTrigger, Button],
   template: `

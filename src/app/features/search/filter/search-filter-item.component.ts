@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common'
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -30,6 +31,7 @@ type SearchFilterType = 'rating' | 'rank' | 'date'
 
 @Component({
   selector: 'da-search-filter-item',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     ComparisonSelector,

@@ -80,12 +80,6 @@ export const queryKeys = {
         'recommendations',
         subjectId,
       ],
-      reviews: (subjectId: number) => [
-        'bangumi',
-        'subject',
-        'reviews',
-        subjectId,
-      ],
       reviewsInfinite: (subjectId: number) => [
         'bangumi',
         'subject',
@@ -93,23 +87,11 @@ export const queryKeys = {
         'infinite',
         subjectId,
       ],
-      topics: (subjectId: number) => [
-        'bangumi',
-        'subject',
-        'topics',
-        subjectId,
-      ],
       topicsInfinite: (subjectId: number) => [
         'bangumi',
         'subject',
         'topics',
         'infinite',
-        subjectId,
-      ],
-      comments: (subjectId: number) => [
-        'bangumi',
-        'subject',
-        'comments',
         subjectId,
       ],
       commentsInfinite: (subjectId: number) => [

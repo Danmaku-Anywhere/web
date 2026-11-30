@@ -19,6 +19,11 @@ import {
 } from './local-handle-db.service'
 import { MediaExtractorService } from './media-extractor.service'
 
+type PermissionHandle = FileSystemDirectoryHandle & {
+  queryPermission(options: { mode: 'read' }): Promise<PermissionState>
+  requestPermission(options: { mode: 'read' }): Promise<PermissionState>
+}
+
 @Injectable({ providedIn: 'root' })
 export class LocalPlayerService {
   private readonly localHandleDbService = inject(LocalHandleDbService)
@@ -228,9 +233,8 @@ export class LocalPlayerService {
   private async ensurePermission(
     handle: FileSystemDirectoryHandle
   ): Promise<boolean> {
-    const options = { mode: 'read' }
-    // oxlint-disable-next-line typescript/no-explicit-any -- api not typed yet
-    const permissionHandle = handle as any
+    const options = { mode: 'read' } as const
+    const permissionHandle = handle as PermissionHandle
     const current = await permissionHandle.queryPermission(options)
     if (current === 'granted') {
       return true
@@ -362,7 +366,7 @@ export class LocalPlayerService {
       })
     }
     const url = URL.createObjectURL(file)
-    this.trackingService.track('createUrl', { url })
+    this.trackingService.track('createUrl')
     this.objectUrlToRevoke = url
     return url
   }

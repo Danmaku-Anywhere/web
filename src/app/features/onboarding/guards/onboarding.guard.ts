@@ -7,16 +7,18 @@ import {
   type RouterStateSnapshot,
 } from '@angular/router'
 
+import { ExtensionService } from '../../../core/extension/extension.service'
 import { LayoutService } from '../../../layout/layout.service'
 import { OnboardingService } from '../services/onboarding.service'
 
-export const requireOnboarding: CanActivateFn = (
+export const requireOnboarding: CanActivateFn = async (
   route: ActivatedRouteSnapshot,
   state: RouterStateSnapshot
 ) => {
   const router = inject(Router)
   const onboardingService = inject(OnboardingService)
   const layoutService = inject(LayoutService)
+  await inject(ExtensionService).whenDetected()
 
   if (
     onboardingService.$isOnboardingComplete() ||

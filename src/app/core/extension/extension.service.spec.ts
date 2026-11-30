@@ -30,10 +30,10 @@ describe('ExtensionService', () => {
     expect(service.$isOutdated()).toBe(false)
   })
 
-  it('stops loading without an installed version when polling times out', async () => {
-    const init = service.init()
+  it('stops loading without an installed version when detection times out', async () => {
+    service.init()
     await vi.advanceTimersByTimeAsync(1000)
-    await init
+    await service.whenDetected()
 
     expect(service.$isLoading()).toBe(false)
     expect(service.$isExtensionInstalled()).toBe(false)
@@ -43,9 +43,8 @@ describe('ExtensionService', () => {
   it('detects an outdated extension version', async () => {
     announceExtension('ext-id', '0.0.1')
 
-    const init = service.init()
-    await vi.advanceTimersByTimeAsync(100)
-    await init
+    service.init()
+    await service.whenDetected()
 
     expect(service.$installedVersion()).toBe('0.0.1')
     expect(service.$id()).toBe('ext-id')
@@ -57,12 +56,31 @@ describe('ExtensionService', () => {
   it('does not flag the latest extension version as outdated', async () => {
     announceExtension('ext-id', LATEST_EXTENSION_VERSION)
 
-    const init = service.init()
-    await vi.advanceTimersByTimeAsync(100)
-    await init
+    service.init()
+    await service.whenDetected()
 
     expect(service.$installedVersion()).toBe(LATEST_EXTENSION_VERSION)
     expect(service.$isExtensionInstalled()).toBe(true)
     expect(service.$isOutdated()).toBe(false)
+  })
+
+  it('does not block on init and finishes detection when the extension is found', async () => {
+    announceExtension('ext-id', LATEST_EXTENSION_VERSION)
+    service.init()
+
+    expect(service.$isLoading()).toBe(false)
+    await expect(service.whenDetected()).resolves.toBeUndefined()
+  })
+
+  it('picks up an extension that appears after the detection window', async () => {
+    service.init()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(service.$isExtensionInstalled()).toBe(false)
+
+    announceExtension('late-id', LATEST_EXTENSION_VERSION)
+    await vi.waitFor(() => {
+      expect(service.$isExtensionInstalled()).toBe(true)
+    })
+    expect(service.$id()).toBe('late-id')
   })
 })

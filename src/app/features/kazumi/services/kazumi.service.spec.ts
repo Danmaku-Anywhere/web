@@ -15,7 +15,16 @@ import {
 } from '@tanstack/angular-query'
 import Dexie from 'dexie'
 import { IDBKeyRange, indexedDB } from 'fake-indexeddb'
-import { defer, finalize, from, type Observable, throwError } from 'rxjs'
+import {
+  defer,
+  finalize,
+  from,
+  lastValueFrom,
+  type Observable,
+  of,
+  tap,
+  throwError,
+} from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
@@ -578,5 +587,65 @@ describe('KazumiService rule search', () => {
     expect(service.getSearchQueryOptions('   ', xpathRules[0]).enabled).toBe(
       false
     )
+  })
+})
+
+describe('KazumiService.getMediaInfoStream', () => {
+  const media = { src: 'https://cdn.example.net/v.m3u8' }
+  const calls: string[] = []
+  let headerOutcome: 'ok' | 'fail'
+
+  beforeEach(() => {
+    calls.length = 0
+    headerOutcome = 'ok'
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    TestBed.configureTestingModule({
+      providers: [
+        provideTanStackQuery(() => new QueryClient()),
+        {
+          provide: ExtensionMessagingService,
+          useValue: {
+            stream: () => of(media),
+            single: (action: string) => {
+              calls.push(action)
+              if (headerOutcome === 'fail') {
+                return throwError(() => new Error('no answer'))
+              }
+              return of(1)
+            },
+          },
+        },
+      ],
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    TestBed.resetTestingModule()
+  })
+
+  it('sets the header rule before the media is emitted', async () => {
+    const service = TestBed.inject(KazumiService)
+    const seen: string[][] = []
+
+    const result = await lastValueFrom(
+      service
+        .getMediaInfoStream('https://site.example.org/ep/1')
+        .pipe(tap(() => seen.push([...calls])))
+    )
+
+    expect(result).toEqual([media])
+    expect(seen.at(-1)).toEqual(['setRequestHeaders'])
+  })
+
+  it('still emits the media when the header rule cannot be set', async () => {
+    headerOutcome = 'fail'
+    const service = TestBed.inject(KazumiService)
+
+    const result = await lastValueFrom(
+      service.getMediaInfoStream('https://site.example.org/ep/2')
+    )
+
+    expect(result).toEqual([media])
   })
 })

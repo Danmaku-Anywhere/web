@@ -47,15 +47,14 @@ export const appConfig: ApplicationConfig = {
     ),
     UpdateService,
     TitleService,
-    provideAppInitializer(async () => {
+    provideAppInitializer(() => {
       const platformId = inject(PLATFORM_ID)
       if (isPlatformBrowser(platformId)) {
         const trackingService = inject(TrackingService)
         trackingService.init()
         const extensionService = inject(ExtensionService)
-        await extensionService.init()
+        extensionService.init()
       }
-      console.log('App initialized')
     }),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

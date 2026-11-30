@@ -8,13 +8,15 @@ import {
 } from '@angular/router'
 
 import { LayoutService } from '../../layout/layout.service'
+import { ExtensionService } from './extension.service'
 
-export const hasExtension: CanActivateFn = (
+export const hasExtension: CanActivateFn = async (
   route: ActivatedRouteSnapshot,
   state: RouterStateSnapshot
 ) => {
   const router = inject(Router)
   const layoutService = inject(LayoutService)
+  await inject(ExtensionService).whenDetected()
 
   if (layoutService.$hasExtensionAndIsNotMobile()) {
     return true

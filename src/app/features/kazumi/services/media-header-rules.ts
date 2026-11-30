@@ -40,10 +40,12 @@ export class MediaHeaderRules {
   // rather than holding the video back.
   async ensureAll(episodeUrl: string, media: MediaInfo[]): Promise<void> {
     await Promise.all(
-      media.map((item) => {
-        return this.ensure(episodeUrl, item).catch((err: unknown) => {
+      media.map(async (item) => {
+        try {
+          await this.ensure(episodeUrl, item)
+        } catch (err) {
           console.warn('Failed to set request headers for media', err)
-        })
+        }
       })
     )
   }

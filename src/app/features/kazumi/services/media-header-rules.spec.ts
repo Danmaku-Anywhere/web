@@ -141,4 +141,20 @@ describe('MediaHeaderRules', () => {
       rules.ensureAll(EPISODE_URL, [media('https://cdn.example.com/a.mp4')])
     ).resolves.toBeUndefined()
   })
+
+  it('lets the other videos through when one has a malformed URL', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    await expect(
+      rules.ensureAll(EPISODE_URL, [
+        media('not a url'),
+        media('https://cdn.example.com/a.mp4'),
+      ])
+    ).resolves.toBeUndefined()
+    expect(single).toHaveBeenCalledWith(
+      'setRequestHeaders',
+      expect.objectContaining({ url: 'https://cdn.example.com' }),
+      expect.anything()
+    )
+  })
 })

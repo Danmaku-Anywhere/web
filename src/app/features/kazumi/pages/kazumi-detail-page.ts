@@ -568,6 +568,16 @@ export class KazumiDetailPage implements OnDestroy {
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        error: (err: unknown) => {
+          console.warn('Failed to get the episode media', err)
+          this.$isVideoUrlLoading.set(false)
+          if (
+            this.$selectedEpisode()?.url === url &&
+            this.$mediaList().length === 0
+          ) {
+            this.$isVideoUrlError.set(true)
+          }
+        },
         complete: () => {
           this.$isVideoUrlLoading.set(false)
           if (

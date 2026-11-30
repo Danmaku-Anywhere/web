@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastService } from '../../shared/ui/toast'
-import { type SubtitleTrack, VideoService } from './video.service'
+import {
+  ARTPLAYER_FACTORY,
+  type SubtitleTrack,
+  VideoService,
+} from './video.service'
 
 /**
  * Switching the video must reset the player state: unload on an empty URL,
@@ -13,42 +17,37 @@ import { type SubtitleTrack, VideoService } from './video.service'
 
 type Handler = () => void
 
-const mocks = vi.hoisted(() => {
-  return { instance: null as unknown }
-})
+const mocks = { instance: null as unknown }
 
-vi.mock('artplayer', () => {
-  class FakeArtplayer {
-    handlers = new Map<string, Handler>()
-    video = {
-      crossOrigin: '',
-      removeAttribute: vi.fn(),
-      load: vi.fn(),
-    }
-    subtitle = { show: true, switch: vi.fn().mockResolvedValue('') }
-    layers = { add: vi.fn() }
-    controls = { add: vi.fn(), remove: vi.fn() }
-    pause = vi.fn()
-    destroy = vi.fn()
-    switchUrl = vi.fn().mockResolvedValue('')
-    currentTime = 0
-    volume = 0.7
-    muted = false
-
-    constructor() {
-      mocks.instance = this
-    }
-
-    on(name: string, handler: Handler) {
-      this.handlers.set(name, handler)
-    }
-
-    emit(name: string) {
-      this.handlers.get(name)?.()
-    }
+class FakeArtplayer {
+  handlers = new Map<string, Handler>()
+  video = {
+    crossOrigin: '',
+    removeAttribute: vi.fn(),
+    load: vi.fn(),
   }
-  return { default: FakeArtplayer }
-})
+  subtitle = { show: true, switch: vi.fn().mockResolvedValue('') }
+  layers = { add: vi.fn() }
+  controls = { add: vi.fn(), remove: vi.fn() }
+  pause = vi.fn()
+  destroy = vi.fn()
+  switchUrl = vi.fn().mockResolvedValue('')
+  currentTime = 0
+  volume = 0.7
+  muted = false
+
+  constructor() {
+    mocks.instance = this
+  }
+
+  on(name: string, handler: Handler) {
+    this.handlers.set(name, handler)
+  }
+
+  emit(name: string) {
+    this.handlers.get(name)?.()
+  }
+}
 
 type FakePlayer = {
   emit(name: string): void
@@ -71,7 +70,10 @@ describe('VideoService', () => {
   beforeEach(() => {
     toastAdd.mockClear()
     TestBed.configureTestingModule({
-      providers: [{ provide: ToastService, useValue: { add: toastAdd } }],
+      providers: [
+        { provide: ToastService, useValue: { add: toastAdd } },
+        { provide: ARTPLAYER_FACTORY, useValue: () => new FakeArtplayer() },
+      ],
     })
     service = TestBed.inject(VideoService)
     service.initialize(new ElementRef(document.createElement('div')), {

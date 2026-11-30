@@ -26,6 +26,10 @@ export class LayoutService {
     return this.extensionService.$isExtensionInstalled() && !isMobile
   })
 
+  $isDetectingExtension = computed(() => {
+    return this.extensionService.$isLoading()
+  })
+
   private $_showSidebar = signal(false)
 
   $showSidebar = this.$_showSidebar.asReadonly()

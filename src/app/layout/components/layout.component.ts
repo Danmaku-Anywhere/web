@@ -12,6 +12,7 @@ import { NoExtensionPage } from '../../features/no-extension/no-extension-page'
 import { SearchDialogComponent } from '../../features/search/search-dialog.component'
 import { Settings } from '../../features/settings/settings.component'
 import { ConfirmDialog } from '../../shared/ui/confirm'
+import { Spinner } from '../../shared/ui/spinner'
 import { Toast } from '../../shared/ui/toast'
 import { LayoutService } from '../layout.service'
 import { AppBar } from './app-bar.component'
@@ -35,6 +36,7 @@ import { UpdateBanner } from './update-banner.component'
     NoExtensionPage,
     ConfirmDialog,
     SearchDialogComponent,
+    Spinner,
   ],
   template: `
     <da-toast
@@ -50,6 +52,13 @@ import { UpdateBanner } from './update-banner.component'
         <div class="grow flex flex-col">
           <div class="grow">
             @if (
+              layoutService.$requireExtension() &&
+              layoutService.$isDetectingExtension()
+            ) {
+              <div class="flex justify-center py-16">
+                <da-spinner />
+              </div>
+            } @else if (
               layoutService.$requireExtension() &&
               !layoutService.$hasExtensionAndIsNotMobile()
             ) {

@@ -24,6 +24,7 @@ import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
+import { queryKeys } from '../../../shared/query/queryKeys'
 import { Button } from '../../../shared/ui/button'
 import { Card } from '../../../shared/ui/card'
 import { Panel } from '../../../shared/ui/panel'
@@ -326,7 +327,7 @@ export class KazumiDetailPage implements OnDestroy {
 
     if (!searchDetails) {
       return {
-        queryKey: ['kazumi', 'chapters', 'disabled'],
+        queryKey: queryKeys.kazumi.chaptersDisabled(),
         queryFn: () => Promise.resolve([]),
         enabled: false,
       }

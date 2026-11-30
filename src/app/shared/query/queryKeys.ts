@@ -7,27 +7,31 @@ export const queryKeys = {
   kazumi: {
     manifest: {
       all: () => ['kazumi', 'manifest', 'all'],
-      id: (id: string) => ['kazumi', 'manifest', id],
     },
     local: {
       all: () => ['kazumi', 'local', 'all'],
+      rule: (policy: string) => ['kazumi', 'local', 'rule', policy],
+      search: (policy: string, query: string) => [
+        'kazumi',
+        'local',
+        'rule',
+        policy,
+        'search',
+        query,
+      ],
+      chapters: (policy: string, url: string) => [
+        'kazumi',
+        'local',
+        'rule',
+        policy,
+        'chapters',
+        url,
+      ],
     },
     settings: {
       order: () => ['kazumi', 'settings', 'order'],
     },
-    search: (policy: string, query: string) => [
-      'kazumi',
-      policy,
-      'search',
-      query,
-    ],
-    getChapters: (policy: string, chapters: string) => [
-      'kazumi',
-      policy,
-      'getChapters',
-      chapters,
-    ],
-    scrapeVideos: (url: string) => ['kazumi', 'scrapeVideos', url],
+    chaptersDisabled: () => ['kazumi', 'chapters', 'disabled'],
   },
   bangumi: {
     calendar: () => ['bangumi', 'calendar'],
@@ -38,12 +42,6 @@ export const queryKeys = {
         filter?: BgmSubjectSearchFilterModel
       ) => ['bangumi', 'search', 'subjects', query, sort, filter],
     },
-    trending: (limit?: number, offset?: number) => [
-      'bangumi',
-      'trending',
-      limit,
-      offset,
-    ],
     trendingInfinite: () => ['bangumi', 'trending', 'infinite'],
     subject: {
       details: (subjectId: number) => [
@@ -74,12 +72,6 @@ export const queryKeys = {
         'bangumi',
         'subject',
         'staff-persons',
-        subjectId,
-      ],
-      staffPositions: (subjectId: number) => [
-        'bangumi',
-        'subject',
-        'staff-positions',
         subjectId,
       ],
       recommendations: (subjectId: number) => [
@@ -125,12 +117,6 @@ export const queryKeys = {
         'subject',
         'comments',
         'infinite',
-        subjectId,
-      ],
-      collects: (subjectId: number) => [
-        'bangumi',
-        'subject',
-        'collects',
         subjectId,
       ],
     },

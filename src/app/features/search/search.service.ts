@@ -135,11 +135,15 @@ export class SearchService {
     }
 
     if (searchModel.provider === 'bangumi') {
-      this.bangumiService.searchSubject(
-        searchModel.term,
-        searchModel.sorting,
-        searchModel.filter
-      )
+      try {
+        await this.bangumiService.searchSubject(
+          searchModel.term,
+          searchModel.sorting,
+          searchModel.filter
+        )
+      } catch {
+        // The result list observes the same query and shows the error.
+      }
       return
     }
   }

@@ -196,7 +196,7 @@ export class LocalPlayerService {
           this.toastService.add({
             severity: 'error',
             summary: `没有权限读取文件夹「${setting.handle.name}」`,
-            detail: '文件夹已保留,请授权后重新打开',
+            detail: '文件夹已保留，请授权后重新打开',
             closable: true,
             life: 3000,
           })

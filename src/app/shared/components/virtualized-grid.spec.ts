@@ -19,6 +19,7 @@ import { VirtualizedGrid } from './virtualized-grid'
       [isError]="isError()"
       isInfiniteScroll
       (onLoadMore)="loadMoreCount.set(loadMoreCount() + 1)"
+      (retry)="retryCount.set(retryCount() + 1)"
     >
       <ng-template #body let-item>
         <span class="item">{{ item }}</span>
@@ -33,6 +34,7 @@ class Host {
   items = signal<unknown[]>([])
   isError = signal(false)
   loadMoreCount = signal(0)
+  retryCount = signal(0)
 }
 
 function render(items: unknown[], isError: boolean) {
@@ -57,18 +59,18 @@ describe('VirtualizedGrid errors', () => {
     const el: HTMLElement = fixture.nativeElement
 
     expect(el.querySelector('.page-error')).toBeNull()
+    expect(el.querySelectorAll('.item').length).toBeGreaterThan(0)
     expect(el.querySelector('[data-testid="load-more-error"]')).not.toBeNull()
   })
 
-  it('asks for the next page again when retry is clicked', () => {
+  it('asks the caller to retry when retry is clicked', () => {
     const fixture = render(['a', 'b', 'c'], true)
-    const before = fixture.componentInstance.loadMoreCount()
     const button = fixture.nativeElement.querySelector(
       '[data-testid="load-more-error"] button'
     ) as HTMLButtonElement
 
     button.click()
 
-    expect(fixture.componentInstance.loadMoreCount()).toBe(before + 1)
+    expect(fixture.componentInstance.retryCount()).toBe(1)
   })
 })

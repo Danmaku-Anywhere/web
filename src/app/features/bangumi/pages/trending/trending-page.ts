@@ -8,6 +8,7 @@ import {
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../../shared/query/retryInfiniteQuery'
 import { ShowCard } from '../../components/show-card'
 import { ShowCardSkeleton } from '../../components/show-card-skeleton'
 import { BangumiService } from '../../services/bangumi.service'
@@ -32,6 +33,8 @@ import { transformToShowCardData } from '../../utils/transform-to-show-card-data
         [pageSize]="20"
         [columnConfig]="columnConfig"
         (onLoadMore)="handleLoadMore()"
+        [isFetching]="trendingQuery.isFetching()"
+        (retry)="handleRetry()"
       >
         <ng-template #skeleton>
           <da-show-card-skeleton />
@@ -82,6 +85,10 @@ export class TrendingPage {
       .flat()
       .map((item) => transformToShowCardData(item.subject))
   })
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.trendingQuery)
+  }
 
   protected handleLoadMore(): void {
     if (

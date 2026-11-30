@@ -9,6 +9,7 @@ import {
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../shared/query/retryInfiniteQuery'
 import { BangumiService } from '../services/bangumi.service'
 import { TopicItem } from './topic-item'
 import { TopicItemSkeleton } from './topic-item-skeleton'
@@ -28,6 +29,8 @@ import { TopicItemSkeleton } from './topic-item-skeleton'
       [estimateHeight]="120"
       [columnConfig]="1"
       (onLoadMore)="handleLoadMore()"
+      [isFetching]="topicsQuery.isFetching()"
+      (retry)="handleRetry()"
     >
       <ng-template #skeleton>
         <da-topic-skeleton />
@@ -74,6 +77,10 @@ export class TopicsTab {
 
     return data.pages.map((page) => page.data).flat()
   })
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.topicsQuery)
+  }
 
   protected handleLoadMore(): void {
     if (

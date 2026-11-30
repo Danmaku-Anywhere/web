@@ -101,15 +101,15 @@ export type ColumnConfig = number | Partial<Record<ScreenSize, number>>
         <div
           class="flex flex-col items-center gap-2 py-6"
           data-testid="load-more-error"
-          role="alert"
         >
-          <p class="text-red-500">加载更多失败</p>
+          <p class="text-red-500" role="status">加载更多失败</p>
           <button
             daButton
             type="button"
             label="重试"
             severity="secondary"
-            (click)="onLoadMore.emit()"
+            [loading]="isFetching()"
+            (click)="retry.emit()"
           ></button>
         </div>
       }
@@ -129,6 +129,7 @@ export class VirtualizedGrid {
   isError = input<boolean>(false)
   isInfiniteScroll = input(false, { transform: booleanAttribute })
   isFetchingNext = input<boolean>()
+  isFetching = input(false)
   pageSize = input<number>(20)
   gap = input<number>(16)
   estimateHeight = input<number>(400)
@@ -137,6 +138,7 @@ export class VirtualizedGrid {
   scrollElement = input<ElementRef<Element>>()
 
   onLoadMore = output<void | Promise<void>>()
+  retry = output<void>()
 
   protected $container = viewChild<ElementRef<HTMLDivElement>>('container')
   protected $virtualItems =

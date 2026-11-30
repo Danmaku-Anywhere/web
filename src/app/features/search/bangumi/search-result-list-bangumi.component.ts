@@ -11,6 +11,7 @@ import { Router } from '@angular/router'
 import { injectInfiniteQuery } from '@tanstack/angular-query'
 
 import { VirtualizedGrid } from '../../../shared/components/virtualized-grid'
+import { retryInfiniteQuery } from '../../../shared/query/retryInfiniteQuery'
 import { Skeleton } from '../../../shared/ui/skeleton'
 import { serializeError } from '../../../shared/utils/serializeError'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
@@ -42,6 +43,8 @@ import { BangumiSearchResultListItem } from './search-result-list-item-bangumi.c
         [gap]="0"
         [columnConfig]="1"
         (onLoadMore)="handleLoadMore()"
+        [isFetching]="bangumiSearchQuery.isFetching()"
+        (retry)="handleRetry()"
         [windowVirtualizer]="false"
         [scrollElement]="$scrollElement()"
       >
@@ -129,6 +132,10 @@ export class SearchResultListBangumiComponent {
     }
     await this.router.navigate(['/details', id])
     this.searchService.close()
+  }
+
+  protected handleRetry(): void {
+    retryInfiniteQuery(this.bangumiSearchQuery)
   }
 
   protected handleLoadMore(): void {

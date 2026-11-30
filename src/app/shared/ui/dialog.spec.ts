@@ -225,7 +225,7 @@ describe('Dialog', () => {
     await open(fixture)
 
     const close = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Close"]'
+      'button[aria-label="关闭"]'
     )
     close?.click()
     await settle(fixture)
@@ -233,7 +233,7 @@ describe('Dialog', () => {
 
     fixture.componentInstance.closable.set(false)
     await open(fixture)
-    expect(document.querySelector('button[aria-label="Close"]')).toBeNull()
+    expect(document.querySelector('button[aria-label="关闭"]')).toBeNull()
   })
 
   it('plays the leave animation before it detaches', async () => {

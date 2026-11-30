@@ -24,6 +24,7 @@ import { Button } from '../../../../shared/ui/button'
           variant="text"
           severity="danger"
           size="small"
+          aria-label="移除面板"
           (click)="remove.emit()"
         ></button>
       </div>

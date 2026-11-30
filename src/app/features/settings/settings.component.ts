@@ -41,6 +41,7 @@ import { type SettingsRoute, SettingsService } from './settings.service'
         @if (settingsService.$canGoBack()) {
           <button
             class="ml-auto p-2 rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800"
+            aria-label="返回"
             (click)="settingsService.goBack()"
           >
             <da-mat-icon icon="arrow_back" size="xl" />

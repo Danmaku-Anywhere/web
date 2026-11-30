@@ -114,7 +114,7 @@ let nextId = 0
                 variant="text"
                 severity="secondary"
                 class="da-dialog-close-button"
-                aria-label="Close"
+                aria-label="关闭"
                 (click)="requestClose()"
               >
                 <svg daIcon="times"></svg>

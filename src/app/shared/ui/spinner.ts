@@ -20,6 +20,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core'
     class: 'da-spinner',
     role: 'progressbar',
     'aria-busy': 'true',
+    'aria-label': '加载中',
   },
 })
 export class Spinner {}

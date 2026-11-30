@@ -43,6 +43,7 @@ import { FeedbackFormButton } from './feedback-form-button.component'
             severity="secondary"
             rounded
             variant="text"
+            aria-label="打开导航菜单"
             (click)="layoutService.toggleSidebar()"
           >
             <da-mat-icon icon="menu" size="lg" />
@@ -66,6 +67,7 @@ import { FeedbackFormButton } from './feedback-form-button.component'
             variant="text"
             [href]="githubUrl"
             target="_blank"
+            aria-label="GitHub"
           >
             <fa-icon [icon]="github" size="lg" />
           </a>

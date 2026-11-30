@@ -92,7 +92,7 @@ let nextId = 0
           <ul
             role="listbox"
             class="da-select-list"
-            aria-label="Option List"
+            aria-label="选项列表"
             [id]="listId"
           >
             @for (option of options(); track $index) {

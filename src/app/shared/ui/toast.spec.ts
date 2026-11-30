@@ -117,7 +117,7 @@ describe('Toast', () => {
     const { fixture, add } = await render()
     await add({ severity: 'info', summary: 'Focus', life: 50 })
     const close = document.querySelector<HTMLElement>(
-      'button[aria-label="Close"]'
+      'button[aria-label="关闭"]'
     )
 
     close?.focus()
@@ -137,7 +137,7 @@ describe('Toast', () => {
     await add({ severity: 'info', summary: 'Fixed', closable: false })
 
     const buttons = document.querySelectorAll<HTMLButtonElement>(
-      'button[aria-label="Close"]'
+      'button[aria-label="关闭"]'
     )
     expect(buttons).toHaveLength(1)
     buttons[0].click()

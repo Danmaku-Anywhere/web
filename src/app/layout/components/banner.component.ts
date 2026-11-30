@@ -27,6 +27,7 @@ export interface BannerConfig {
         <button
           class="cursor-pointer absolute right-0 mr-4"
           [class]="config().textClass || 'text-black'"
+          aria-label="关闭"
           (click)="onDismiss.emit()"
         >
           <da-mat-icon icon="close" />

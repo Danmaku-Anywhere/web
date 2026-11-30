@@ -111,7 +111,7 @@ describe('ConfirmDialog', () => {
   it('stays open on a mask click, with no close button', async () => {
     const { reject, settle } = await render()
 
-    expect(document.querySelector('button[aria-label="Close"]')).toBeNull()
+    expect(document.querySelector('button[aria-label="关闭"]')).toBeNull()
     document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click()
     await settle()
 

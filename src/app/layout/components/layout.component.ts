@@ -50,7 +50,7 @@ import { UpdateBanner } from './update-banner.component'
       <div class="grow basis-0 flex">
         <da-sidebar></da-sidebar>
         <div class="grow flex flex-col">
-          <div class="grow">
+          <main class="grow">
             @if (
               layoutService.$requireExtension() &&
               layoutService.$isDetectingExtension()
@@ -66,7 +66,7 @@ import { UpdateBanner } from './update-banner.component'
             } @else {
               <router-outlet></router-outlet>
             }
-          </div>
+          </main>
           <da-app-footer></da-app-footer>
         </div>
       </div>

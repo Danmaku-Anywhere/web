@@ -34,6 +34,7 @@ import type { SearchHistoryEntry } from '../search-model.type'
             severity="secondary"
             size="small"
             icon="close"
+            aria-label="删除这条搜索记录"
             (click)="handleRemove()"
           ></button>
         </ng-template>

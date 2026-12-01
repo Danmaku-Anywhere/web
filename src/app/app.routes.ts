@@ -110,6 +110,7 @@ export const routes: Routes = [
               import('./features/kazumi/pages/kazumi-search-page').then(
                 (m) => m.KazumiSearchPage
               ),
+            title: `Kazumi 搜索 | ${PAGE_TITLE}`,
           },
           {
             path: 'detail',

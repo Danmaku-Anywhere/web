@@ -81,14 +81,6 @@ class KazumiDb extends Dexie {
   }
 }
 
-export interface MediaSearchDetails {
-  // url of the show
-  url: string
-  // title of the show
-  title: string
-  policy: KazumiPolicy
-}
-
 export const API_MODE_UNSUPPORTED = `该规则使用 API 模式，需要 Danmaku Anywhere 扩展 v${extensionReleaseWith('kazumiApiMode')} 或以上版本，请更新扩展后再使用`
 
 @Injectable({
@@ -124,12 +116,6 @@ export class KazumiService {
     source: this.$_searchQuery,
     computation: () => new Set<string>(),
   })
-
-  // the search result to load episodes for
-  private readonly $_mediaSearchDetails = signal<MediaSearchDetails | null>(
-    null
-  )
-  readonly $searchDetails = this.$_mediaSearchDetails.asReadonly()
 
   readonly $hasOutdatedPolicy = computed(() => {
     if (
@@ -437,10 +423,6 @@ export class KazumiService {
       stream: newStream$,
     })
     return newStream$
-  }
-
-  setSearchDetails(details: MediaSearchDetails | null) {
-    this.$_mediaSearchDetails.set(details)
   }
 
   setActivePolicy(policy: KazumiPolicy | null) {

@@ -46,7 +46,6 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     UpdateService,
-    TitleService,
     provideAppInitializer(() => {
       const platformId = inject(PLATFORM_ID)
       if (isPlatformBrowser(platformId)) {
@@ -54,6 +53,7 @@ export const appConfig: ApplicationConfig = {
         trackingService.init()
         const extensionService = inject(ExtensionService)
         extensionService.init()
+        inject(TitleService)
       }
     }),
     provideServiceWorker('ngsw-worker.js', {

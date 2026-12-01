@@ -1,10 +1,9 @@
-import { effect, Injectable, inject } from '@angular/core'
+import { effect, Injectable, inject, signal } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { Title } from '@angular/platform-browser'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs'
 
-import { KazumiService } from '../../features/kazumi/services/kazumi.service'
 import { PAGE_TITLE } from '../../shared/constants'
 
 @Injectable({
@@ -13,50 +12,27 @@ import { PAGE_TITLE } from '../../shared/constants'
 export class TitleService {
   private title = inject(Title)
   private router = inject(Router)
-  private kazumiService = inject(KazumiService)
+
+  private readonly $pageTitle = signal<string | null>(null)
 
   private $navEndEvent = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd))
   )
 
   constructor() {
+    // The router resets the title from the route config on every navigation,
+    // including query param changes on the same page, so reapply after each one.
     effect(() => {
-      const navEvent = this.$navEndEvent()
-      if (!navEvent) {
+      this.$navEndEvent()
+      const pageTitle = this.$pageTitle()
+      if (!pageTitle) {
         return
       }
-
-      const route = navEvent.urlAfterRedirects
-
-      // if route has static title, use that
-      if (this.getCurrentRoute().title) {
-        return
-      }
-
-      let title = PAGE_TITLE
-
-      const searchDetails = this.kazumiService.$searchDetails()
-
-      if (route.startsWith('/kazumi')) {
-        if (route.includes('search')) {
-          title = `Kazumi 搜索 | ${title}`
-        }
-        // use video title in title
-        if (searchDetails) {
-          title = `${searchDetails.title} | ${title}`
-        }
-      }
-      this.title.setTitle(title)
+      this.title.setTitle(`${pageTitle} | ${PAGE_TITLE}`)
     })
   }
 
-  private getCurrentRoute() {
-    let route = this.router.routerState.root
-
-    while (route.firstChild) {
-      route = route.firstChild
-    }
-
-    return route.snapshot
+  setPageTitle(pageTitle: string | null) {
+    this.$pageTitle.set(pageTitle)
   }
 }

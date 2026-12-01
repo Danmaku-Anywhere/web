@@ -20,6 +20,7 @@ import { injectQuery } from '@tanstack/angular-query'
 import { concatMap, defer, type Subscription, tap } from 'rxjs'
 
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
+import { TitleService } from '../../../core/services/title.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
 import { MaterialIcon } from '../../../shared/components/material-icon'
@@ -255,6 +256,7 @@ interface Episode {
 })
 export class KazumiDetailPage implements OnDestroy {
   private kazumiService = inject(KazumiService)
+  private titleService = inject(TitleService)
   private bangumiService = inject(BangumiService)
   private router = inject(Router)
   private route = inject(ActivatedRoute)
@@ -425,9 +427,9 @@ export class KazumiDetailPage implements OnDestroy {
 
   constructor() {
     effect(() => {
-      this.kazumiService.setSearchDetails(this.$searchDetails())
+      this.titleService.setPageTitle(this.$searchDetails()?.title ?? null)
     })
-    this.destroyRef.onDestroy(() => this.kazumiService.setSearchDetails(null))
+    this.destroyRef.onDestroy(() => this.titleService.setPageTitle(null))
 
     // Handle initial episode selection from URL parameter
     effect(() => {

@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { injectQuery } from '@tanstack/angular-query'
 
+import { Button } from '../../../../shared/ui/button'
 import { BangumiService } from '../../services/bangumi.service'
 import type { BgmCalendar } from '../../types/bangumi.types'
 import { transformToShowCardData } from '../../utils/transform-to-show-card-data'
@@ -13,29 +13,31 @@ import {
 @Component({
   selector: 'da-calendar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ShowCalendarGrid],
+  imports: [Button, ShowCalendarGrid],
   template: `
     <div class="container mx-auto p-4">
       <div class="mb-6">
         <h1 class="text-3xl font-bold mb-2">放送日历</h1>
       </div>
 
-      @if (calendarQuery.isPending()) {
-        <da-show-calendar-grid [weekdays]="skeletonWeekdays()" />
+      @let weeks = calendarQuery.data();
+      @if (weeks) {
+        <da-show-calendar-grid [weekdays]="transformToWeekdays(weeks)" />
       } @else if (calendarQuery.isError()) {
-        <div class="text-center py-12">
+        <div class="flex flex-col items-center gap-3 py-12">
           <p class="text-red-500">加载失败，请稍后重试</p>
+          <button
+            daButton
+            type="button"
+            label="重试"
+            severity="secondary"
+            data-testid="calendar-retry"
+            [loading]="calendarQuery.fetchStatus() !== 'idle'"
+            (click)="handleRetry()"
+          ></button>
         </div>
-      } @else if (calendarQuery.isSuccess()) {
-        @let weeks = calendarQuery.data();
-
-        @if (weeks) {
-          <da-show-calendar-grid [weekdays]="transformToWeekdays(weeks)" />
-        } @else {
-          <div class="text-center py-12">
-            <p class="text-gray-500">暂无数据</p>
-          </div>
-        }
+      } @else {
+        <da-show-calendar-grid [weekdays]="skeletonWeekdays()" />
       }
     </div>
   `,
@@ -45,6 +47,13 @@ export class CalendarPage {
   protected calendarQuery = injectQuery(() => {
     return this.bangumiService.getCalendarQueryOptions()
   })
+
+  protected handleRetry() {
+    if (this.calendarQuery.fetchStatus() !== 'idle') {
+      return
+    }
+    void this.calendarQuery.refetch()
+  }
 
   protected skeletonWeekdays(): ShowCardGridItem[][] {
     return Array.from({ length: 7 }, () =>

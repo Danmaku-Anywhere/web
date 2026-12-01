@@ -31,6 +31,7 @@ import {
 import { environment } from '../../../../environments/environment'
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
 import { ExtensionService } from '../../../core/extension/extension.service'
+import { extensionReleaseWith } from '../../../core/extension/extensionFeatures'
 import { queryKeys } from '../../../shared/query/queryKeys'
 import { createLimiter } from '../../../shared/utils/createLimiter'
 import { sortArrayByOrder } from '../../../shared/utils/utils'
@@ -88,8 +89,7 @@ export interface MediaSearchDetails {
   policy: KazumiPolicy
 }
 
-export const API_MODE_UNSUPPORTED =
-  '该规则使用 API 模式，请将 Danmaku Anywhere 扩展更新到最新版本后再使用'
+export const API_MODE_UNSUPPORTED = `该规则使用 API 模式，需要 Danmaku Anywhere 扩展 v${extensionReleaseWith('kazumiApiMode')} 或以上版本，请更新扩展后再使用`
 
 @Injectable({
   providedIn: 'root',

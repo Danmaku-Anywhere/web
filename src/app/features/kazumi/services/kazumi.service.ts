@@ -30,6 +30,7 @@ import {
 
 import { environment } from '../../../../environments/environment'
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
+import { ExtensionService } from '../../../core/extension/extension.service'
 import { queryKeys } from '../../../shared/query/queryKeys'
 import { createLimiter } from '../../../shared/utils/createLimiter'
 import { sortArrayByOrder } from '../../../shared/utils/utils'
@@ -87,12 +88,16 @@ export interface MediaSearchDetails {
   policy: KazumiPolicy
 }
 
+export const API_MODE_UNSUPPORTED =
+  '该规则使用 API 模式，请将 Danmaku Anywhere 扩展更新到最新版本后再使用'
+
 @Injectable({
   providedIn: 'root',
 })
 export class KazumiService {
   private readonly db = new KazumiDb()
   private readonly extensionMessagingService = inject(ExtensionMessagingService)
+  private readonly extensionService = inject(ExtensionService)
   private readonly queryClient = inject(QueryClient)
   private readonly searchPreferences = inject(KazumiSearchPreferences)
   private readonly searchSlots = createLimiter(SEARCH_CONCURRENCY)
@@ -209,8 +214,8 @@ export class KazumiService {
       }
       const policyData = policy.data
 
-      if (!isXPathPolicy(policyData)) {
-        throw new Error('该规则使用 API 模式，当前版本暂不支持')
+      if (!this.canRun(policyData)) {
+        throw new Error(API_MODE_UNSUPPORTED)
       }
 
       await this.db.transaction(
@@ -334,6 +339,12 @@ export class KazumiService {
     })
   }
 
+  canRun(policy: KazumiPolicy): boolean {
+    return (
+      isXPathPolicy(policy) || this.extensionService.supports('kazumiApiMode')
+    )
+  }
+
   isRuleSearched(name: string): boolean {
     return (
       this.searchPreferences.$searchAllRules() || this.$_visitedTabs().has(name)
@@ -365,7 +376,7 @@ export class KazumiService {
       queryKey: queryKeys.kazumi.local.search(policy.name, trimmedKeyword),
       enabled:
         !!trimmedKeyword &&
-        isXPathPolicy(policy) &&
+        this.canRun(policy) &&
         this.isRuleSearched(policy.name),
       staleTime: Number.POSITIVE_INFINITY,
     })

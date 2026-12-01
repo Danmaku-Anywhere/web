@@ -19,19 +19,20 @@ import { defer, finalize, from, type Observable, throwError } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
+import { ExtensionService } from '../../../core/extension/extension.service'
 import { queryKeys } from '../../../shared/query/queryKeys'
 import { KazumiSearchPreferences } from './kazumi-search-preferences'
 import { KazumiService } from './kazumi.service'
 
 /**
- * Importing a rule fetches its file and stores it for search. A rule the
- * scraper cannot run (api mode) must be refused with a reason the settings
- * panel can show next to that rule, and the reason must not bleed into
- * other rules or survive a retry of the same rule.
+ * Importing a rule fetches its file and stores it for search. An api mode
+ * rule is refused when the installed extension is too old to run it, with a
+ * reason the settings panel can show next to that rule. The reason must not
+ * bleed into other rules or survive a retry of the same rule.
  *
  * Searching opens a browser window per rule, so by default only the rule tabs
  * the user opens for the current keyword are searched. The "search all rules"
- * switch searches every runnable rule through a shared three-slot cap, with
+ * switch searches every rule the extension can run through a shared three-slot cap, with
  * the active tab first. A keyword change drops the searches still waiting for
  * the old keyword, and leaving the page keeps the ones already started.
  */
@@ -62,6 +63,11 @@ const brokenXPathRule = {
   searchURL: '',
 }
 
+async function announceExtension(version: string) {
+  document.documentElement.setAttribute('da-ext-version', version)
+  await TestBed.inject(ExtensionService).init()
+}
+
 function jsonResponse(body: unknown) {
   return new Response(JSON.stringify(body), {
     status: 200,
@@ -74,6 +80,7 @@ describe('KazumiService.addPolicyMutation', () => {
   const fetchMock = vi.fn<typeof fetch>()
 
   beforeEach(() => {
+    document.documentElement.removeAttribute('da-ext-version')
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
     TestBed.configureTestingModule({
@@ -87,21 +94,37 @@ describe('KazumiService.addPolicyMutation', () => {
     service = TestBed.inject(KazumiService)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.unstubAllGlobals()
+    TestBed.resetTestingModule()
+    await Dexie.delete('KazumiDatabase')
   })
 
-  it('refuses an api mode rule and records why', async () => {
+  it('refuses an api mode rule on an old extension and records why', async () => {
+    await announceExtension('1.5.0')
     fetchMock.mockResolvedValue(jsonResponse(apiRule))
 
     await expect(
       service.addPolicyMutation.mutateAsync('xfdmnext')
     ).rejects.toThrow('API 模式')
 
-    const requestedUrl = String(fetchMock.mock.calls[0][0])
+    const requestedUrl = String(fetchMock.mock.lastCall?.[0])
     expect(requestedUrl).toContain('file=xfdmnext.json')
     expect(service.$importErrors().get('xfdmnext')).toContain('API 模式')
     expect(service.$inProgressImports().has('xfdmnext')).toBe(false)
+  })
+
+  it('imports an api mode rule with its api config on a new extension', async () => {
+    await announceExtension('1.5.1')
+    fetchMock.mockResolvedValue(jsonResponse(apiRule))
+
+    await service.addPolicyMutation.mutateAsync('xfdmnext')
+
+    const stored = await new Dexie('KazumiDatabase').open()
+    const rule = await stored.table('policies').get('xfdmnext')
+    stored.close()
+    expect(rule?.searchApiConfig?.request.url).toBe('https://example.com')
+    expect(service.$importErrors().has('xfdmnext')).toBe(false)
   })
 
   it('keeps one reason per rule', async () => {
@@ -355,6 +378,7 @@ describe('KazumiService rule search', () => {
 
   beforeEach(() => {
     localStorage.clear()
+    document.documentElement.removeAttribute('da-ext-version')
     active = 0
     peak = 0
     searchCalls.length = 0
@@ -482,6 +506,22 @@ describe('KazumiService rule search', () => {
       'rule4:frieren',
       'rule5:frieren',
     ])
+  })
+
+  it('searches an api mode rule once the extension can run it', async () => {
+    await announceExtension('1.5.0.1859')
+    service.setActivePolicy(parsedApiRule)
+    observeAllRules()
+
+    service.updateQuery('frieren')
+    TestBed.tick()
+
+    await vi.waitFor(() => {
+      expect(searched()).toEqual(['xfdmnext:frieren'])
+    })
+    expect(searchCalls[0].policy.searchApiConfig?.request.url).toBe(
+      'https://example.com'
+    )
   })
 
   it('keeps the searches running when every observer leaves and comes back', async () => {

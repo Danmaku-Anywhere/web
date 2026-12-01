@@ -1,4 +1,9 @@
-import { Component, input, output } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core'
 import { FormsModule } from '@angular/forms'
 
 import { Button } from '../../../shared/ui/button'
@@ -6,6 +11,7 @@ import { Dialog } from '../../../shared/ui/dialog'
 
 @Component({
   selector: 'da-kazumi-policy-readme',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Button, Dialog, FormsModule],
   template: `
     <da-dialog

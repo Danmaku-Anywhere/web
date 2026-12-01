@@ -2,19 +2,15 @@ import { Injectable, inject } from '@angular/core'
 import type { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile } from '@ffmpeg/util'
 
-import type {
-  AudioTrack,
-  SubtitleTrack,
-} from '../../../core/video-player/video.service'
+import type { SubtitleTrack } from '../../../core/video-player/video.service'
 import { ToastService } from '../../../shared/ui/toast'
 import {
   type ParsedStreams,
   parseFfmpegStreams,
-  type StreamInfo,
 } from '../util/parse-ffmpeg-streams'
 import { FfmpegService } from './ffmpeg.service'
 
-export type { ParsedStreams, StreamInfo }
+export type { ParsedStreams }
 
 function codecToSubtitleFormat(codec: string): 'ass' | 'srt' | 'vtt' {
   if (codec.includes('ass') || codec.includes('ssa')) {
@@ -145,74 +141,6 @@ export class MediaExtractorService {
         closable: true,
         life: 3000,
       })
-    }
-
-    return tracks
-  }
-
-  /**
-   * Extract embedded audio tracks from a video file.
-   * Returns audio tracks with blob URLs for each embedded audio stream.
-   */
-  extractAudioTracks(file: File): Promise<AudioTrack[]> {
-    return this.enqueue(() => this.extractAudioTracksNow(file))
-  }
-
-  private async extractAudioTracksNow(file: File): Promise<AudioTrack[]> {
-    const ffmpeg = await this.ffmpegService.getFFmpeg()
-    const opId = this.nextOpId()
-    const inputName = `input_${opId}${this.getExtension(file.name)}`
-
-    await using stack = new AsyncDisposableStack()
-    stack.use(await writeFfmpegFile(ffmpeg, inputName, await fetchFile(file)))
-
-    const { audio: streams } = await this.probeStreams(ffmpeg, inputName)
-    if (streams.length === 0) {
-      return []
-    }
-
-    const tracks: AudioTrack[] = []
-    for (let i = 0; i < streams.length; i++) {
-      const stream = streams[i]
-      const outputName = `audio_${i}_${opId}.mp3`
-
-      try {
-        await ffmpeg.exec([
-          '-i',
-          inputName,
-          '-map',
-          `0:${stream.index}`,
-          '-c:a',
-          'libmp3lame',
-          outputName,
-        ])
-
-        const data = await ffmpeg.readFile(outputName)
-        const blob = new Blob(
-          [data instanceof Uint8Array ? data.slice() : data],
-          { type: 'audio/mpeg' }
-        )
-        const url = URL.createObjectURL(blob)
-
-        const name =
-          stream.title ||
-          (stream.language !== 'und' ? stream.language : '') ||
-          `音轨 ${i + 1}`
-        tracks.push({
-          name,
-          url,
-          codec: stream.codec,
-          source: 'embedded',
-        })
-      } catch {
-        // Skip streams that fail to extract
-      } finally {
-        try {
-          await ffmpeg.deleteFile(outputName)
-        } catch {
-          // ignore cleanup errors
-        }
-      }
     }
 
     return tracks

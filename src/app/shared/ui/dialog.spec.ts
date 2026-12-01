@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Dialog, DialogFooter, DialogHeader } from './dialog'
 
 @Component({
-  imports: [Dialog, DialogFooter, DialogHeader],
+  imports: [Dialog, DialogFooter],
   template: `
     <button id="opener" (click)="visible.set(true)">Open</button>
     <da-dialog

@@ -21,6 +21,7 @@
 - Tests run on Vitest + jsdom (`pnpm test`). Specs import from `vitest`, not Jasmine.
 - Build with `pnpm build`, not `pnpm -r build`. The recursive form skips the root app and builds only the packages.
 - `@danmaku-anywhere/danmaku-model` and `@danmaku-anywhere/extension-protocol` come from npm and are built in the `Danmaku-Anywhere/danmaku-anywhere` monorepo. Change them there first.
+- Do not `vi.mock` npm packages in specs. The Angular test builder bundles specs, so a package mock that passes locally fails in CI once another spec imports the same package. Inject the dependency through an `InjectionToken` factory instead, as `ARTPLAYER_FACTORY` in `video.service.ts` and `FFMPEG_FACTORY` in `ffmpeg.service.ts` do.
 - Installed extensions can be older or newer than this app, so the extension protocol must tolerate version skew.
 
 - `<da-tab>` and other `select`-projected children must be the single root of their `@for` or `@if`. Nesting `@if` inside `@for` drops them into the default slot.

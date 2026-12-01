@@ -1,6 +1,6 @@
-export type ExtensionErrorKind = 'not-installed' | 'timeout' | 'request-failed'
+type ExtensionErrorKind = 'not-installed' | 'timeout' | 'request-failed'
 
-export class ExtensionError extends Error {
+class ExtensionError extends Error {
   constructor(
     readonly kind: ExtensionErrorKind,
     message: string
@@ -38,8 +38,4 @@ export class ExtensionRequestError extends ExtensionError {
     super('request-failed', reason || `Request failed for action: ${action}`)
     this.name = 'ExtensionRequestError'
   }
-}
-
-export function isExtensionError(err: unknown): err is ExtensionError {
-  return err instanceof ExtensionError
 }

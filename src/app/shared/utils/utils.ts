@@ -1,6 +1,3 @@
-export const utils = (ms: number) =>
-  new Promise((resolve) => setTimeout(resolve, ms))
-
 export const randomFrom = <T>(list: T[]): T => {
   const len = list.length
   const i = Math.floor(Math.random() * len)

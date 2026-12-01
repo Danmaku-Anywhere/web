@@ -96,6 +96,7 @@ export const routes: Routes = [
           import('./features/kazumi/layout/kazumi-layout').then(
             (m) => m.KazumiLayout
           ),
+        title: `Kazumi | ${PAGE_TITLE}`,
         data: { requireExtension: true } satisfies RouteData,
         children: [
           {
@@ -109,6 +110,7 @@ export const routes: Routes = [
               import('./features/kazumi/pages/kazumi-search-page').then(
                 (m) => m.KazumiSearchPage
               ),
+            title: `Kazumi 搜索 | ${PAGE_TITLE}`,
           },
           {
             path: 'detail',

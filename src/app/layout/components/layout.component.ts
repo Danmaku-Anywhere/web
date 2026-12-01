@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  inject,
-} from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { RouterOutlet } from '@angular/router'
 
 import { PlatformService } from '../../core/services/platform.service'
@@ -24,6 +19,9 @@ import { UpdateBanner } from './update-banner.component'
 @Component({
   selector: 'da-app-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown)': 'onGlobalKeydown($event)',
+  },
   imports: [
     AppBar,
     RouterOutlet,
@@ -81,7 +79,6 @@ export class Layout {
   readonly layoutService = inject(LayoutService)
   private readonly shortcutService = inject(ShortcutService)
 
-  @HostListener('document:keydown', ['$event'])
   onGlobalKeydown(event: KeyboardEvent) {
     this.shortcutService.handleKeydown(event)
   }

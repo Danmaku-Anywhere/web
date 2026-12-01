@@ -12,7 +12,7 @@ export interface SettingsRoute {
   badge?: boolean
 }
 
-export interface SettingsNavigationState {
+interface SettingsNavigationState {
   currentRoute: SettingsRoute | null
   parentRoute: SettingsRoute | null
 }
@@ -45,23 +45,12 @@ export class SettingsService {
     return this.$_parentRoute.asReadonly()
   }
 
-  get $navigationHistory() {
-    return this.$_navigationHistory.asReadonly()
-  }
-
   get $routes() {
     return this.$_routes.asReadonly()
   }
 
   $canGoBack = computed(() => {
     return this.$_navigationHistory().length > 0
-  })
-
-  $currentNavigationState = computed(() => {
-    return {
-      currentRoute: this.$_currentRoute(),
-      parentRoute: this.$_parentRoute(),
-    }
   })
 
   setRoutes(routes: SettingsRoute[]) {

@@ -332,12 +332,6 @@ export class FileTree {
     this.buildIndexes()
   }
 
-  clear(): void {
-    this.roots = []
-    this.inlineIdentities.clear()
-    this.buildIndexes()
-  }
-
   getNodes(): FileTreeNode[] {
     return [...this.roots]
   }

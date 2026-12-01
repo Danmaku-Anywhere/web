@@ -8,8 +8,7 @@ export const bangumiClient = createClient<paths>({
 })
 
 bangumiClient.use({
-  // oxlint-disable-next-line typescript/no-explicit-any -- don't care about types in this case
-  onResponse: (res: any) => {
+  onResponse: (res) => {
     if (!res.response.ok) {
       throw new Error(res.response.statusText)
     }

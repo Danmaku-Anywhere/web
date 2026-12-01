@@ -6,6 +6,7 @@ import { isChromeFamily } from 'ua-parser-js/helpers'
 
 import { ExtensionService } from '../../core/extension/extension.service'
 import { TrackingService } from '../../core/tracking.service'
+import { Mascot } from '../../shared/components/mascot'
 import {
   CHROME_STORE_URL,
   FIREFOX_STORE_URL,
@@ -17,9 +18,10 @@ import { Button } from '../../shared/ui/button'
 @Component({
   selector: 'da-no-extension',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FaIconComponent, Button, ExternalLinkDirective],
+  imports: [FaIconComponent, Button, ExternalLinkDirective, Mascot],
   template: `
     <div class="flex flex-col justify-center items-center h-full">
+      <da-mascot pose="searching" class="h-40 mb-6" />
       @if (!extensionService.$isExtensionInstalled()) {
         <h1 class="text-2xl font-bold mb-4">
           此功能需要Danmaku Anywhere扩展v1.2.0或以上版本

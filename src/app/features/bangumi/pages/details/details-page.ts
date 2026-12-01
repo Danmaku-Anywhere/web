@@ -9,10 +9,11 @@ import {
   signal,
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton'
+import { HlmTabsImports } from '@spartan-ng/helm/tabs'
 import { injectQuery } from '@tanstack/angular-query'
 
-import { Spinner } from '../../../../shared/ui/spinner'
-import { Tab, TabPanel, Tabs } from '../../../../shared/ui/tabs'
+import { MascotPeek, MascotState } from '../../../../shared/components/mascot'
 import { CharactersTab } from '../../components/characters-tab'
 import { CommentsTab } from '../../components/comments-tab'
 import { EpisodesTab } from '../../components/episodes-tab'
@@ -30,10 +31,10 @@ import { SummaryCard } from './components/summary-card'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
-    Spinner,
-    Tabs,
-    Tab,
-    TabPanel,
+    HlmTabsImports,
+    HlmSkeletonImports,
+    MascotPeek,
+    MascotState,
     SubjectHeader,
     SummaryCard,
     EpisodesTab,
@@ -46,95 +47,95 @@ import { SummaryCard } from './components/summary-card'
     CommentsTab,
   ],
   template: `
-    <div class="max-w-7xl mx-auto p-4">
-      @if (subjectDetailsQuery.isPending()) {
-        <div class="flex justify-center items-center py-12">
-          <da-spinner />
-        </div>
-      } @else if (subjectDetailsQuery.isError()) {
-        <div class="text-center py-12">
-          <p class="text-red-500">加载失败，请稍后重试</p>
-        </div>
-      } @else if (subjectDetailsQuery.isSuccess()) {
-        @let response = subjectDetailsQuery.data();
-        @let subject = response;
+    <div class="sakura bg-background text-foreground min-h-full">
+      <div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 sm:p-6 *:min-w-0">
+        @if (subjectDetailsQuery.isPending()) {
+          <div class="flex gap-7">
+            <hlm-skeleton class="aspect-[2/3] w-52 rounded-xl" />
+            <div class="flex flex-1 flex-col gap-4">
+              <hlm-skeleton class="h-9 w-80" />
+              <hlm-skeleton class="h-5 w-56" />
+              <hlm-skeleton class="h-5 w-full max-w-xl" />
+            </div>
+          </div>
+        } @else if (subjectDetailsQuery.isError()) {
+          <da-mascot-state pose="apologize">
+            <p class="text-destructive">加载失败，请稍后重试</p>
+          </da-mascot-state>
+        } @else if (subjectDetailsQuery.isSuccess()) {
+          @let subject = subjectDetailsQuery.data();
 
-        <da-subject-header [subject]="subject" />
+          <da-subject-header [subject]="subject" />
 
-        <da-summary-card [summary]="subject.summary" />
-
-        <da-tabs
-          [(value)]="activeTab"
-          (valueChange)="onTabChange($event)"
-          scrollable
-        >
-          <da-tab value="comments"> 吐槽 </da-tab>
-          <da-tab value="episodes"> 剧集 </da-tab>
-          <da-tab value="characters"> 角色 </da-tab>
-          <da-tab value="staff"> 制作人员 </da-tab>
-          <da-tab value="relations"> 相关作品 </da-tab>
-          <da-tab value="recommendations"> 推荐 </da-tab>
-          <da-tab value="reviews"> 评论 </da-tab>
-          <da-tab value="topics"> 讨论 </da-tab>
+          <da-mascot-peek>
+            <da-summary-card [summary]="subject.summary" />
+          </da-mascot-peek>
 
           @let subjectId = id();
-          <da-tab-panel value="comments">
-            <da-comments-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('comments')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="episodes">
-            <da-episodes-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('episodes')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="characters">
-            <da-characters-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('characters')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="staff">
-            <da-staff-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('staff')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="relations">
-            <da-relations-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('relations')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="recommendations">
-            <da-recommendations-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('recommendations')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="reviews">
-            <da-reviews-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('reviews')"
-            />
-          </da-tab-panel>
-
-          <da-tab-panel value="topics">
-            <da-topics-tab
-              [subjectId]="subjectId"
-              [visited]="visitedTabs().has('topics')"
-            />
-          </da-tab-panel>
-        </da-tabs>
-      }
+          <hlm-tabs [tab]="activeTab()" (tabActivated)="onTabChange($event)">
+            <div class="border-border overflow-x-auto border-b">
+              <hlm-tabs-list variant="line" aria-label="作品内容">
+                <button hlmTabsTrigger="comments">吐槽</button>
+                <button hlmTabsTrigger="episodes">剧集</button>
+                <button hlmTabsTrigger="characters">角色</button>
+                <button hlmTabsTrigger="staff">制作人员</button>
+                <button hlmTabsTrigger="relations">相关作品</button>
+                <button hlmTabsTrigger="recommendations">推荐</button>
+                <button hlmTabsTrigger="reviews">评论</button>
+                <button hlmTabsTrigger="topics">讨论</button>
+              </hlm-tabs-list>
+            </div>
+            <div hlmTabsContent="comments">
+              <da-comments-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('comments')"
+              />
+            </div>
+            <div hlmTabsContent="episodes">
+              <da-episodes-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('episodes')"
+              />
+            </div>
+            <div hlmTabsContent="characters">
+              <da-characters-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('characters')"
+              />
+            </div>
+            <div hlmTabsContent="staff">
+              <da-staff-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('staff')"
+              />
+            </div>
+            <div hlmTabsContent="relations">
+              <da-relations-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('relations')"
+              />
+            </div>
+            <div hlmTabsContent="recommendations">
+              <da-recommendations-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('recommendations')"
+              />
+            </div>
+            <div hlmTabsContent="reviews">
+              <da-reviews-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('reviews')"
+              />
+            </div>
+            <div hlmTabsContent="topics">
+              <da-topics-tab
+                [subjectId]="subjectId"
+                [visited]="visitedTabs().has('topics')"
+              />
+            </div>
+          </hlm-tabs>
+        }
+      </div>
     </div>
   `,
 })
@@ -167,8 +168,9 @@ export class DetailsPage {
     this.visitedTabs.update((tabs) => new Set([...tabs, tab]))
   }
 
-  protected onTabChange(value: unknown) {
-    this.visitTab(value as string)
+  protected onTabChange(value: string) {
+    this.visitTab(value)
+    this.activeTab.set(value)
 
     void this.router.navigate([], {
       relativeTo: this.route,

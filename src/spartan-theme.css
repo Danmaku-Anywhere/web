@@ -1,0 +1,83 @@
+@theme {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+}
+
+@layer theme {
+  :root {
+    --background: #ffffff;
+    --card: #ffffff;
+    --card-foreground: #334155;
+    --popover: #ffffff;
+    --popover-foreground: #334155;
+    --primary-foreground: #ffffff;
+    --secondary-foreground: #475569;
+    --muted: #f1f5f9;
+    --accent: #f1f5f9;
+    --accent-foreground: #334155;
+    --destructive: #ef4444;
+    --border: #e2e8f0;
+    --input: #cbd5e1;
+    --ring: #ec4899;
+  }
+
+  .da-dark {
+    --background: #121212;
+    --card: #18181b;
+    --card-foreground: #ffffff;
+    --popover: #18181b;
+    --popover-foreground: #ffffff;
+    --primary-foreground: #18181b;
+    --secondary-foreground: #d4d4d8;
+    --muted: #27272a;
+    --accent: #27272a;
+    --accent-foreground: #ffffff;
+    --destructive: #f87171;
+    --border: #3f3f46;
+    --input: #52525b;
+    --ring: #f472b6;
+  }
+
+  .sakura {
+    --background: #fff8f5;
+    --card: #ffffff;
+    --card-foreground: #2a1b24;
+    --color-foreground: #2a1b24;
+    --color-muted-foreground: #7a6a74;
+    --color-primary: #e86a8e;
+    --primary-foreground: #ffffff;
+    --color-secondary: #fbefea;
+    --secondary-foreground: #2a1b24;
+    --muted: #fbefea;
+    --accent: #fce5ec;
+    --accent-foreground: #b14267;
+    --destructive: #dc2626;
+    --border: rgba(42, 27, 36, 0.09);
+    --input: rgba(42, 27, 36, 0.2);
+    --ring: #e86a8e;
+  }
+
+  .da-dark .sakura {
+    --background: #15101a;
+    --card: #1d1623;
+    --card-foreground: #f6e8ee;
+    --color-foreground: #f6e8ee;
+    --color-muted-foreground: #a89aa6;
+    --color-primary: #f48fb1;
+    --primary-foreground: #2a0f1a;
+    --color-secondary: #241c2c;
+    --secondary-foreground: #f6e8ee;
+    --muted: #241c2c;
+    --accent: rgba(244, 143, 177, 0.18);
+    --accent-foreground: #f8bbd0;
+    --destructive: #f87171;
+    --border: rgba(246, 232, 238, 0.09);
+    --input: rgba(246, 232, 238, 0.2);
+    --ring: #f48fb1;
+  }
+}

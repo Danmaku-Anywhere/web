@@ -9,6 +9,7 @@ allowBuilds:
   lfa-ponyfill: false
   lmdb: false
   msgpackr-extract: false
+  nx: false
   protobufjs: false
   sharp: false
   spawn-sync: false

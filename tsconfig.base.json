@@ -15,6 +15,15 @@
     "isolatedModules": true,
     "noEmit": false,
     "jsx": "react-jsx",
-    "noImplicitOverride": true
+    "noImplicitOverride": true,
+    "paths": {
+      "@spartan-ng/helm/button": ["./src/app/shared/helm/button/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./src/app/shared/helm/utils/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./src/app/shared/helm/badge/src/index.ts"],
+      "@spartan-ng/helm/tabs": ["./src/app/shared/helm/tabs/src/index.ts"],
+      "@spartan-ng/helm/skeleton": [
+        "./src/app/shared/helm/skeleton/src/index.ts"
+      ]
+    }
   }
 }

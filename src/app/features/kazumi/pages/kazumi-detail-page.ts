@@ -22,6 +22,7 @@ import { concatMap, defer, type Subscription, tap } from 'rxjs'
 import { ExtensionMessagingService } from '../../../core/extension/extension-messaging.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
+import { Mascot } from '../../../shared/components/mascot'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
 import { queryKeys } from '../../../shared/query/queryKeys'
@@ -53,6 +54,7 @@ interface Episode {
     Skeleton,
     Tag,
     MaterialIcon,
+    Mascot,
     FormsModule,
     Select,
     VideoPlayer,
@@ -149,7 +151,8 @@ interface Episode {
                   </button>
                 </div>
               } @else if ($isVideoUrlError()) {
-                <div class="text-center flex flex-col gap-4">
+                <div class="text-center flex flex-col items-center gap-4">
+                  <da-mascot pose="apologize" class="h-24" />
                   <p>获取视频链接失败</p>
                   <p>请尝试其他播放列表或其他Kazumi规则</p>
                 </div>

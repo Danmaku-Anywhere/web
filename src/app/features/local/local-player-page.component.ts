@@ -10,6 +10,7 @@ import {
 import { Meta, Title } from '@angular/platform-browser'
 
 import { VideoPlayer } from '../../core/video-player/video-player'
+import { Mascot } from '../../shared/components/mascot'
 import { Spinner } from '../../shared/ui/spinner'
 import { LocalFolderSelectorComponent } from './components/local-folder-selector.component'
 import { LocalPlayerService } from './services/local-player.service'
@@ -17,7 +18,13 @@ import { LocalPlayerService } from './services/local-player.service'
 @Component({
   selector: 'da-local-player-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, Spinner, VideoPlayer, LocalFolderSelectorComponent],
+  imports: [
+    CommonModule,
+    Spinner,
+    VideoPlayer,
+    LocalFolderSelectorComponent,
+    Mascot,
+  ],
   template: `
     <div class="container mx-auto px-6 py-4 flex flex-col">
       <div class="mb-10 flex items-center gap-3">
@@ -47,6 +54,7 @@ import { LocalPlayerService } from './services/local-player.service'
                   <da-spinner />
                   <p>正在加载视频...</p>
                 } @else if (!$hasSelection()) {
+                  <da-mascot pose="reading" class="mb-3 h-28" />
                   <p>请选择一个视频文件</p>
                 }
               </div>

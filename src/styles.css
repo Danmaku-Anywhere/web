@@ -2,7 +2,9 @@
 
 @import 'tailwindcss';
 @import 'material-symbols' layer(material-symbols);
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import './theme.css';
+@import './spartan-theme.css';
 @import './app/shared/ui/ui.css';
 
 @custom-variant dark (&:where(.da-dark, .da-dark *));

@@ -9,6 +9,7 @@ import {
 import type { KazumiPolicy } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
 
+import { MascotState } from '../../../shared/components/mascot'
 import { MaterialIcon } from '../../../shared/components/material-icon'
 import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
 import { Button } from '../../../shared/ui/button'
@@ -20,7 +21,14 @@ import { API_MODE_UNSUPPORTED, KazumiService } from '../services/kazumi.service'
 @Component({
   selector: 'da-kazumi-search-results',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Divider, Button, Skeleton, MaterialIcon, UnescapePipePipe],
+  imports: [
+    Divider,
+    Button,
+    Skeleton,
+    MaterialIcon,
+    UnescapePipePipe,
+    MascotState,
+  ],
   template: `
     <div>
       @if (!$isRunnable()) {
@@ -50,7 +58,9 @@ import { API_MODE_UNSUPPORTED, KazumiService } from '../services/kazumi.service'
       @if (searchQuery.data(); as results) {
         <div>
           @if (results.length === 0) {
-            <p class="p-4">无结果，请尝试其他规则</p>
+            <da-mascot-state pose="searching">
+              <p>无结果，请尝试其他规则</p>
+            </da-mascot-state>
           } @else {
             @for (item of results; track item.url) {
               <div class="relative">

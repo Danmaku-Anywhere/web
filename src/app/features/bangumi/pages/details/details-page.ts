@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -13,6 +14,10 @@ import { injectQuery } from '@tanstack/angular-query'
 
 import { Spinner } from '../../../../shared/ui/spinner'
 import { Tab, TabPanel, Tabs } from '../../../../shared/ui/tabs'
+import {
+  type PlayRequest,
+  SourcePanel,
+} from '../../../kazumi/components/source-panel'
 import { CharactersTab } from '../../components/characters-tab'
 import { CommentsTab } from '../../components/comments-tab'
 import { EpisodesTab } from '../../components/episodes-tab'
@@ -44,6 +49,7 @@ import { SummaryCard } from './components/summary-card'
     ReviewsTab,
     TopicsTab,
     CommentsTab,
+    SourcePanel,
   ],
   template: `
     <div class="max-w-7xl mx-auto p-4">
@@ -60,6 +66,12 @@ import { SummaryCard } from './components/summary-card'
         @let subject = response;
 
         <da-subject-header [subject]="subject" />
+
+        <da-source-panel
+          class="my-8"
+          [titles]="$titles()"
+          (play)="onPlay($event, subject.id)"
+        />
 
         <da-summary-card [summary]="subject.summary" />
 
@@ -195,4 +207,23 @@ export class DetailsPage {
   protected subjectDetailsQuery = injectQuery(() => {
     return this.bangumiService.getSubjectDetailsQueryOptions(this.id())
   })
+
+  protected readonly $titles = computed(() => {
+    const subject = this.subjectDetailsQuery.data()
+    return subject ? [subject.nameCN, subject.name].filter(Boolean) : []
+  })
+
+  protected onPlay(request: PlayRequest, subjectId: number) {
+    void this.router.navigate(['/kazumi/detail'], {
+      queryParams: {
+        q: request.item.name,
+        url: request.item.url,
+        policyName: request.policy.name,
+        p: request.playlist,
+        e: request.episode,
+        id: subjectId,
+        type: 'bangumi',
+      },
+    })
+  }
 }

@@ -30,7 +30,7 @@ describe('episodeSourceLabel', () => {
   })
 
   it('derives the label from the season manifestId', () => {
-    expect(episodeSourceLabel(sourceEpisode('bilibili'))).toBe('Bilibili')
+    expect(episodeSourceLabel(sourceEpisode('tencent'))).toBe('Tencent')
   })
 
   it('falls back to the manifestId for an unknown manifest', () => {

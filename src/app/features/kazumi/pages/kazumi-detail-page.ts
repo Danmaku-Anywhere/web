@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,14 +6,12 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   type OnDestroy,
   signal,
   untracked,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { FormsModule } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import type { MediaInfo } from '@danmaku-anywhere/extension-protocol'
 import { injectQuery } from '@tanstack/angular-query'
 import { concatMap, defer, type Subscription, tap } from 'rxjs'
@@ -23,243 +20,201 @@ import { ExtensionMessagingService } from '../../../core/extension/extension-mes
 import { TitleService } from '../../../core/services/title.service'
 import { TrackingService } from '../../../core/tracking.service'
 import { VideoPlayer } from '../../../core/video-player/video-player'
-import { MaterialIcon } from '../../../shared/components/material-icon'
-import { UnescapePipePipe } from '../../../shared/pipes/UrlDecodePipe'
 import { queryKeys } from '../../../shared/query/queryKeys'
 import { Button } from '../../../shared/ui/button'
-import { Card } from '../../../shared/ui/card'
-import { Panel } from '../../../shared/ui/panel'
-import { Select } from '../../../shared/ui/select'
-import { Skeleton } from '../../../shared/ui/skeleton'
+import { Mascot, MascotPeek } from '../../../shared/ui/mascot'
 import { Spinner } from '../../../shared/ui/spinner'
-import { Tag } from '../../../shared/ui/tag'
 import { optionalNumberAttribute } from '../../../shared/utils/optionalNumberAttribute'
-import { serializeError } from '../../../shared/utils/serializeError'
 import { CommentsTab } from '../../bangumi/components/comments-tab'
 import { BangumiService } from '../../bangumi/services/bangumi.service'
+import {
+  type PlayRequest,
+  SourcePanel,
+  type SourcePanelView,
+  type SourceSelection,
+} from '../components/source-panel'
 import { KazumiService } from '../services/kazumi.service'
 import { MediaHeaderRules } from '../services/media-header-rules'
+import { decodeEntities } from '../utils/title-match'
 
-interface Episode {
-  name: string
-  url: string
-}
+const SLOW_LOAD_MS = 1500
 
 @Component({
   selector: 'da-kazumi-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     Button,
-    Skeleton,
-    Tag,
-    MaterialIcon,
-    FormsModule,
-    Select,
     VideoPlayer,
     Spinner,
-    Card,
-    Panel,
-    UnescapePipePipe,
+    Mascot,
+    MascotPeek,
+    RouterLink,
     CommentsTab,
+    SourcePanel,
   ],
   template: `
-    <ng-template #commentSection>
-      @if (type() === 'bangumi') {
-        @let bgmId = id();
-        @if (bgmId) {
-          <da-panel class="border-0">
-            <h3 daPanelHeader class="text-lg bold">吐槽</h3>
-            <da-comments-tab [subjectId]="bgmId" [visited]="true" />
-          </da-panel>
-        }
-      }
-    </ng-template>
-    <div class="flex flex-col">
-      @let mediaDetails = $searchDetails();
-      @if (mediaDetails) {
-        <div class="mb-10 flex">
-          <div class="flex flex-1 items-center gap-2">
-            <h1 class="text-2xl font-semibold">
-              <span id="media-title">{{ mediaDetails.title | unescape }}</span>
-              @let selectedEpisode = $selectedEpisode();
-              @if (selectedEpisode) {
-                <span> - </span>
-              }
-              <span id="media-episode">
-                @if (selectedEpisode) {
-                  {{ selectedEpisode.name }}
-                }
-              </span>
-            </h1>
-            <da-tag [value]="mediaDetails.policy.name" severity="secondary" />
-          </div>
-        </div>
-      } @else {
-        <div class="mb-10 flex">
-          <div class="flex flex-1 items-center gap-2">
-            <h1 class="text-2xl font-semibold">
-              @if ($isNotFound()) {
-                <span>未找到该规则或视频</span>
-              } @else {
-                <span>加载中...</span>
-              }
-            </h1>
-          </div>
-        </div>
-      }
-
-      <div class="grid grid-cols-1 xl:grid-cols-[1fr_424px] gap-8">
-        <da-video-player
-          [videoUrl]="$videoUrl()"
-          [title]="$fullTitle()"
-          [poster]="$posterUrl()"
-          [showOverlay]="$showOverlay()"
-          [hasPrevious]="$hasPrevious()"
-          [hasNext]="$hasNext()"
-          (previousEpisode)="onPreviousEpisode()"
-          (nextEpisode)="onNextEpisode()"
-        >
-          <ng-template #content>
-            <div class="size-full flex flex-col justify-center items-center">
-              @let isLoading =
-                episodesQuery.isPending() || $isVideoUrlLoading();
-              @if (isLoading) {
-                <da-spinner />
-                <p>
-                  @if (episodesQuery.isPending()) {
-                    正在获取剧集列表
-                  }
-                  @if ($isVideoUrlLoading()) {
-                    正在获取视频链接
-                  }
-                </p>
-              } @else if (episodesQuery.isError()) {
-                <div class="text-center flex flex-col gap-4">
-                  <p>获取剧集失败</p>
-                  <p>
-                    {{ $episodesErrorMessage() }}
-                  </p>
-                  <button
-                    daButton
-                    class="pointer-events-auto"
-                    (click)="episodesQuery.refetch()"
-                    label="重试"
-                  >
-                    <da-mat-icon icon="refresh" />
-                  </button>
-                </div>
-              } @else if ($isVideoUrlError()) {
-                <div class="text-center flex flex-col gap-4">
-                  <p>获取视频链接失败</p>
-                  <p>请尝试其他播放列表或其他Kazumi规则</p>
-                </div>
-              } @else if (!$selectedEpisode()) {
-                <p>请选集</p>
-              }
-            </div>
-          </ng-template>
-        </da-video-player>
-        <div class="flex flex-col gap-4">
-          <da-panel toggler="header" toggleable collapsed class="border-0">
-            @let mediaList = $mediaList();
-            <div daPanelHeader class="flex items-center gap-2">
-              <h3 class="font-bold">
-                资源列表
-                <span>
-                  (
-                  {{ mediaList?.length ?? 0 }}
-                  )
-                </span>
-              </h3>
-            </div>
-            @if (mediaList?.length) {
-              @for (media of mediaList; track $index) {
-                <button
-                  daButton
-                  class="flex"
-                  [class.border-primary]="media.src === $videoUrl()"
-                  [class.border]="media.src === $videoUrl()"
-                  severity="secondary"
-                  (click)="$videoUrl.set(media.src)"
-                >
-                  <da-tag [value]="media.contentType" severity="success" />
-                  <span class="whitespace-nowrap text-ellipsis overflow-hidden">
-                    {{ media.src }}
-                  </span>
-                </button>
-              }
+    <div
+      class="grid grid-cols-1 items-start gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_26rem]"
+    >
+      <div class="flex min-w-0 flex-col gap-4">
+        <div class="flex min-h-14 items-end pr-28">
+          <h1 class="min-w-0 text-2xl font-bold">
+            @if ($isNotFound()) {
+              找不到这个片源或视频
             } @else {
-              <p>无可用资源</p>
-            }
-          </da-panel>
-          <da-card>
-            <div class="max-h-72 xl:h-max xl:w-[24rem]">
-              @if (
-                episodesQuery.isSuccess() && episodesQuery.data().length > 1
-              ) {
-                <da-select
-                  [options]="$playlistOptions()"
-                  [(ngModel)]="$playlistOption"
-                  optionLabel="label"
-                  ariaLabel="播放列表"
-                  class="mb-4"
-                />
-              }
-              <div class="h-full overflow-auto pb-4.5 da-scrollbar">
-                <div
-                  class="max-xl:flex max-xl:flex-wrap xl:grid xl:grid-cols-3 gap-2"
+              @if ($showLink(); as link) {
+                <a
+                  class="hover:text-primary hover:underline"
+                  [routerLink]="link"
+                  >{{ $showTitle() }}</a
                 >
-                  @if (episodesQuery.isLoading()) {
-                    @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
-                      <da-skeleton
-                        class="min-w-24"
-                        width="100%"
-                        height="57px"
-                      />
-                    }
-                  } @else if (episodesQuery.isSuccess()) {
-                    @if (episodesQuery.data().length === 0) {
-                      <div class="text-center col-span-full">
-                        没有找到剧集信息
-                      </div>
-                    } @else {
-                      @let selectedEpisode = $selectedEpisode();
-                      @for (episode of $playlist(); track episode.url) {
-                        @let isSelected = episode === selectedEpisode;
-                        <div
-                          class="p-4 da-button da-button-secondary transition-all hover:border-primary hover:border"
-                          [class.border-primary]="isSelected"
-                          (click)="changeEpisode(episode)"
-                        >
-                          <div class="flex-1 flex items-center">
-                            <p
-                              class="font-medium flex-1"
-                              [class.text-primary]="isSelected"
-                            >
-                              {{ episode.name }}
-                            </p>
-                          </div>
-                        </div>
-                      }
-                    }
-                  }
-                </div>
-              </div>
-            </div>
-          </da-card>
+              } @else {
+                {{ $showTitle() }}
+              }
+              @if ($selectedEpisode(); as episode) {
+                <span class="font-semibold text-muted-foreground">
+                  {{ episode.name }}</span
+                >
+              }
+            }
+          </h1>
         </div>
-        <ng-container [ngTemplateOutlet]="commentSection"></ng-container>
+
+        <div class="relative">
+          <da-mascot-peek [visible]="$peek()" [size]="96" />
+          <da-video-player
+            class="relative block overflow-hidden rounded-xl"
+            [videoUrl]="$videoUrl()"
+            [title]="$fullTitle()"
+            [poster]="$posterUrl()"
+            [showOverlay]="$showOverlay()"
+            [hasPrevious]="$hasPrevious()"
+            [hasNext]="$hasNext()"
+            (previousEpisode)="goToEpisode($episodeIndex() - 1)"
+            (nextEpisode)="goToEpisode($episodeIndex() + 1)"
+          >
+            <ng-template #content>
+              <div
+                class="flex size-full flex-col items-center justify-center gap-3 p-6 text-center text-white"
+              >
+                @if ($isLoading()) {
+                  <da-spinner />
+                  <p class="font-semibold">正在加载视频</p>
+                  <p class="text-sm text-white/70">{{ $sourceLabel() }}</p>
+                  @if ($isSlow()) {
+                    <button
+                      daButton
+                      class="pointer-events-auto"
+                      severity="secondary"
+                      variant="outlined"
+                      label="换片源"
+                      (click)="openSources()"
+                    ></button>
+                  }
+                } @else if (episodesQuery.isError()) {
+                  <da-mascot pose="knot" [size]="120" />
+                  <p class="text-lg font-bold">选集没加载出来</p>
+                  <div
+                    class="pointer-events-auto flex flex-wrap justify-center gap-2"
+                  >
+                    <button
+                      daButton
+                      label="重试"
+                      (click)="episodesQuery.refetch()"
+                    ></button>
+                    <button
+                      daButton
+                      severity="secondary"
+                      variant="outlined"
+                      label="换片源"
+                      (click)="openSources()"
+                    ></button>
+                  </div>
+                } @else if ($isVideoUrlError()) {
+                  <da-mascot pose="knot" [size]="120" />
+                  <p class="text-lg font-bold">
+                    {{ $sourceLabel() }} 掉链子了，这集没加载出来
+                  </p>
+                  <div
+                    class="pointer-events-auto flex flex-wrap justify-center gap-2"
+                  >
+                    <button
+                      daButton
+                      label="换片源"
+                      (click)="openSources()"
+                    ></button>
+                    <button
+                      daButton
+                      severity="secondary"
+                      variant="outlined"
+                      label="重试"
+                      (click)="reload()"
+                    ></button>
+                  </div>
+                } @else if (!$selectedEpisode()) {
+                  <p class="text-lg font-bold">选一集开始看</p>
+                }
+              </div>
+            </ng-template>
+          </da-video-player>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          @if ($mediaList().length > 1) {
+            <span class="text-sm text-muted-foreground">视频地址</span>
+            @for (media of $mediaList(); track media.src) {
+              <button
+                daButton
+                size="small"
+                [severity]="media.src === $videoUrl() ? 'primary' : 'secondary'"
+                variant="outlined"
+                [label]="media.contentType + ' ' + ($index + 1)"
+                [attr.aria-pressed]="media.src === $videoUrl()"
+                (click)="$videoUrl.set(media.src)"
+              ></button>
+            }
+          }
+          <span class="flex-1"></span>
+          <button
+            daButton
+            severity="secondary"
+            variant="outlined"
+            label="上一集"
+            [disabled]="!$hasPrevious()"
+            (click)="goToEpisode($episodeIndex() - 1)"
+          ></button>
+          <button
+            daButton
+            label="下一集"
+            [disabled]="!$hasNext()"
+            (click)="goToEpisode($episodeIndex() + 1)"
+          ></button>
+        </div>
+
+        @if (type() === 'bangumi' && id(); as bgmId) {
+          <section class="flex flex-col gap-2">
+            <h2 class="text-lg font-bold">吐槽</h2>
+            <da-comments-tab [subjectId]="bgmId" [visited]="true" />
+          </section>
+        }
       </div>
+
+      <da-source-panel
+        class="xl:sticky xl:top-4"
+        [titles]="$titles()"
+        [current]="$selection()"
+        [(view)]="$panelView"
+        (play)="onPlay($event)"
+      />
     </div>
   `,
 })
 export class KazumiDetailPage implements OnDestroy {
-  private kazumiService = inject(KazumiService)
-  private titleService = inject(TitleService)
-  private bangumiService = inject(BangumiService)
-  private router = inject(Router)
-  private route = inject(ActivatedRoute)
+  private readonly kazumiService = inject(KazumiService)
+  private readonly titleService = inject(TitleService)
+  private readonly bangumiService = inject(BangumiService)
+  private readonly router = inject(Router)
+  private readonly route = inject(ActivatedRoute)
   private readonly trackingService = inject(TrackingService)
   private readonly destroyRef = inject(DestroyRef)
   private readonly headerRules = new MediaHeaderRules(
@@ -275,237 +230,154 @@ export class KazumiDetailPage implements OnDestroy {
   readonly p = input(undefined, { transform: optionalNumberAttribute })
   readonly e = input(undefined, { transform: optionalNumberAttribute })
 
-  private readonly localPoliciesQuery = this.kazumiService.localPoliciesQuery
+  protected readonly $panelView = signal<SourcePanelView>('episodes')
 
-  protected $policy = computed(() => {
+  protected readonly $policy = computed(() => {
     const policyName = this.policyName()
-    if (!policyName) {
-      return null
-    }
-
-    const policies = this.localPoliciesQuery.data()
-    if (!policies) {
-      return null
-    }
-
-    return policies.find((p) => p.name === policyName) || null
+    const policies = this.kazumiService.localPoliciesQuery.data()
+    return policies?.find((p) => p.name === policyName) ?? null
   })
 
-  protected $searchDetails = computed(() => {
-    const title = this.q()
-    const url = this.url()
-    const policy = this.$policy()
-
-    if (!title || !url || !policy) {
-      return null
-    }
-
-    return {
-      title,
-      url,
-      policy,
-    }
-  })
-
-  protected $episodesErrorMessage = computed(() =>
-    serializeError(this.episodesQuery.error())
-  )
-
-  protected $isNotFound = computed(() => {
+  protected readonly $isNotFound = computed(() => {
     if (!this.q() || !this.url() || !this.policyName()) {
       return true
     }
-    return this.localPoliciesQuery.isSuccess() && !this.$policy()
+    return this.kazumiService.localPoliciesQuery.isSuccess() && !this.$policy()
   })
 
-  protected $mediaList = signal<MediaInfo[]>([])
-  protected $selectedEpisode = signal<Episode | null>(null)
-  protected $videoUrl = signal<string | undefined>(undefined)
-  protected $isVideoUrlLoading = signal(false)
-  protected $isVideoUrlError = signal(false)
-
-  protected episodesQuery = injectQuery(() => {
-    const searchDetails = this.$searchDetails()
-
-    if (!searchDetails) {
+  protected readonly episodesQuery = injectQuery(() => {
+    const url = this.url()
+    const policy = this.$policy()
+    if (!url || !policy) {
       return {
         queryKey: queryKeys.kazumi.chaptersDisabled(),
         queryFn: () => Promise.resolve([]),
         enabled: false,
       }
     }
-
-    const { url, policy } = searchDetails
     return this.kazumiService.getChaptersQueryOptions(url, policy)
   })
 
-  protected bangumiSubjectQuery = injectQuery(() => {
+  protected readonly bangumiSubjectQuery = injectQuery(() => {
     const id = this.id()
-    const type = this.type()
     return {
       // oxlint-disable-next-line typescript/no-non-null-assertion -- checked in 'enabled'
       ...this.bangumiService.getSubjectDetailsQueryOptions(id!),
-      enabled: type === 'bangumi' && !!id,
+      enabled: this.type() === 'bangumi' && !!id,
     }
   })
 
-  protected $posterUrl = computed(() => {
-    const type = this.type()
-    if (type === 'bangumi' && this.bangumiSubjectQuery.isSuccess()) {
-      const subject = this.bangumiSubjectQuery.data()
-      return subject?.images?.large || subject?.images?.common
-    }
-    return ''
-  })
+  protected readonly $playlistIndex = computed(() => this.p() ?? 0)
+  protected readonly $episodeIndex = computed(() => this.e() ?? 0)
 
-  protected $fullTitle = computed(() => {
-    const searchDetails = this.$searchDetails()
-    const title = searchDetails?.title || ''
-    const episodeTitle = this.$selectedEpisode()?.name
-    if (episodeTitle) {
-      return `${title} - ${episodeTitle}`
-    }
-    return title
-  })
-
-  protected $showOverlay = computed(() => {
-    return (
-      this.$isVideoUrlLoading() ||
-      this.$isVideoUrlError() ||
-      !this.$selectedEpisode() ||
-      this.episodesQuery.isPending()
-    )
-  })
-
-  protected $currentEpisodeIndex = computed(() => {
-    const selectedEpisode = this.$selectedEpisode()
-    const playlist = this.$playlist()
-    if (!selectedEpisode) {
-      return -1
-    }
-    return playlist.findIndex((ep) => ep.url === selectedEpisode.url)
-  })
-
-  protected $hasPrevious = computed(() => {
-    const currentIndex = this.$currentEpisodeIndex()
-    return currentIndex > 0
-  })
-
-  protected $hasNext = computed(() => {
-    const currentIndex = this.$currentEpisodeIndex()
-    const playlist = this.$playlist()
-    return currentIndex >= 0 && currentIndex < playlist.length - 1
-  })
-
-  protected $playlistOptions = computed(
-    () =>
-      this.episodesQuery.data()?.map((_, i) => ({
-        label: `播放列表${i + 1}`,
-        value: i,
-      })) ?? []
+  protected readonly $playlist = computed(
+    () => this.episodesQuery.data()?.[this.$playlistIndex()] ?? []
   )
 
-  protected $playlistOption = linkedSignal(() => {
-    const options = this.$playlistOptions()
-    const paramIndex = this.p()
+  protected readonly $selectedEpisode = computed(
+    () => this.$playlist()[this.$episodeIndex()] ?? null
+  )
 
-    if (paramIndex !== undefined && options[paramIndex]) {
-      return options[paramIndex]
-    }
+  protected readonly $hasPrevious = computed(() => this.$episodeIndex() > 0)
+  protected readonly $hasNext = computed(
+    () => this.$episodeIndex() < this.$playlist().length - 1
+  )
 
-    return options[0]
+  protected readonly $mediaList = signal<MediaInfo[]>([])
+  protected readonly $videoUrl = signal<string | undefined>(undefined)
+  protected readonly $isVideoUrlLoading = signal(false)
+  protected readonly $isVideoUrlError = signal(false)
+  protected readonly $isSlow = signal(false)
+
+  protected readonly $isLoading = computed(
+    () => this.episodesQuery.isPending() || this.$isVideoUrlLoading()
+  )
+
+  protected readonly $peek = computed(() => this.$isLoading() && this.$isSlow())
+
+  protected readonly $showOverlay = computed(
+    () =>
+      this.$isLoading() ||
+      this.$isVideoUrlError() ||
+      this.episodesQuery.isError() ||
+      !this.$selectedEpisode()
+  )
+
+  protected readonly $subject = computed(() =>
+    this.type() === 'bangumi' ? (this.bangumiSubjectQuery.data() ?? null) : null
+  )
+
+  protected readonly $showTitle = computed(() => {
+    const subject = this.$subject()
+    return subject?.nameCN || subject?.name || decodeEntities(this.q() ?? '')
   })
 
-  protected $playlist = computed(() => {
-    const data = this.episodesQuery.data()
-    const option = this.$playlistOption()
-    if (data && option) {
-      return data[option.value] ?? []
+  protected readonly $showLink = computed(() => {
+    const id = this.id()
+    return this.type() === 'bangumi' && id ? ['/details', id] : null
+  })
+
+  protected readonly $titles = computed(() => {
+    const subject = this.$subject()
+    return [
+      subject?.nameCN,
+      subject?.name,
+      decodeEntities(this.q() ?? ''),
+    ].filter((title): title is string => !!title)
+  })
+
+  protected readonly $selection = computed<SourceSelection | null>(() => {
+    const url = this.url()
+    const policyName = this.policyName()
+    if (!url || !policyName) {
+      return null
     }
-    return []
+    return {
+      policyName,
+      url,
+      title: this.q() ?? '',
+      playlist: this.$playlistIndex(),
+      episode: this.$episodeIndex(),
+    }
+  })
+
+  protected readonly $sourceLabel = computed(() => {
+    const name = this.policyName() ?? ''
+    const lists = this.episodesQuery.data()?.length ?? 0
+    return lists > 1 ? `${name} 线路${this.$playlistIndex() + 1}` : name
+  })
+
+  protected readonly $posterUrl = computed(() => {
+    const subject = this.$subject()
+    return subject?.images?.large || subject?.images?.common || ''
+  })
+
+  protected readonly $fullTitle = computed(() => {
+    const episode = this.$selectedEpisode()?.name
+    return episode ? `${this.$showTitle()} ${episode}` : this.$showTitle()
   })
 
   constructor() {
     effect(() => {
-      this.titleService.setPageTitle(this.$searchDetails()?.title ?? null)
+      this.titleService.setPageTitle(this.$showTitle() || null)
     })
     this.destroyRef.onDestroy(() => this.titleService.setPageTitle(null))
 
-    // Handle initial episode selection from URL parameter
     effect(() => {
-      const episodeIndex = this.e()
-      const playlist = this.$playlist()
-      const currentSelected = this.$selectedEpisode()
-
-      // Only set initial episode if we have an index param, playlist is loaded, and current selection doesn't match
-      if (
-        episodeIndex !== undefined &&
-        playlist.length > 0 &&
-        episodeIndex >= 0 &&
-        episodeIndex < playlist.length &&
-        !currentSelected
-      ) {
-        const episode = playlist[episodeIndex]
-        if (episode) {
-          this.changeEpisode(episode)
-        }
+      const episode = this.$selectedEpisode()
+      if (episode) {
+        untracked(() => this.loadEpisode(episode.url))
       }
     })
 
-    // Sync playlist index from URL parameter
-    effect(() => {
-      const playlistOption = this.$playlistOption()
-      const currentPlaylistIndex = this.p()
-
-      if (playlistOption && currentPlaylistIndex !== playlistOption.value) {
-        this.updateUrlParams({
-          p: playlistOption.value,
-        })
+    effect((onCleanup) => {
+      this.$isSlow.set(false)
+      if (!this.$isLoading()) {
+        return
       }
+      const timer = setTimeout(() => this.$isSlow.set(true), SLOW_LOAD_MS)
+      onCleanup(() => clearTimeout(timer))
     })
-
-    // Sync selected episode from URL parameter
-    effect(() => {
-      const selectedEpisode = this.$selectedEpisode()
-      const currentEpisodeIndex = this.e()
-      const episodeIndex = this.$currentEpisodeIndex()
-
-      if (
-        selectedEpisode &&
-        episodeIndex >= 0 &&
-        currentEpisodeIndex !== episodeIndex
-      ) {
-        this.updateUrlParams({
-          e: episodeIndex,
-        })
-      }
-    })
-
-    // Set initial video URL after episode query is successful
-    // TODO: Show be set according to the watch history
-    effect(() => {
-      const playlist = this.$playlist()
-      if (playlist.length > 0) {
-        if (!untracked(() => this.$selectedEpisode())) {
-          // if no episode is selected, set the first one
-          this.changeEpisode(playlist[0])
-        }
-      }
-    })
-  }
-
-  protected changeEpisode(episode: Episode) {
-    this.trackingService.track('changeEpisode', {
-      episode,
-    })
-    this.$selectedEpisode.set(episode)
-    this.$isVideoUrlLoading.set(true)
-    this.$isVideoUrlError.set(false)
-    this.$mediaList.set([])
-    // set url to empty string to unload the current video
-    this.$videoUrl.set('')
-    void this.headerRules.releaseAll()
-    this.subscribeMediaStream(episode.url)
   }
 
   ngOnDestroy() {
@@ -513,7 +385,51 @@ export class KazumiDetailPage implements OnDestroy {
     void this.headerRules.releaseAll()
   }
 
-  private updateUrlParams(params: { p?: number; e?: number }) {
+  protected goToEpisode(index: number) {
+    if (index < 0 || index >= this.$playlist().length) {
+      return
+    }
+    this.trackingService.track('changeEpisode', {
+      episode: this.$playlist()[index],
+    })
+    this.updateUrlParams({ e: index })
+  }
+
+  protected openSources() {
+    this.$panelView.set('sources')
+  }
+
+  protected reload() {
+    const episode = this.$selectedEpisode()
+    if (episode) {
+      this.kazumiService.forgetMediaInfo(episode.url)
+      this.loadEpisode(episode.url)
+    }
+  }
+
+  protected onPlay(request: PlayRequest) {
+    this.$panelView.set('episodes')
+    if (
+      request.policy.name === this.policyName() &&
+      request.item.url === this.url()
+    ) {
+      this.updateUrlParams({ p: request.playlist, e: request.episode })
+      return
+    }
+    this.trackingService.track('clickKazumiSearchResult', {
+      item: request.item,
+      policy: request.policy,
+    })
+    this.updateUrlParams({
+      q: request.item.name,
+      url: request.item.url,
+      policyName: request.policy.name,
+      p: request.playlist,
+      e: request.episode,
+    })
+  }
+
+  private updateUrlParams(params: Record<string, string | number>) {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: params,
@@ -522,35 +438,21 @@ export class KazumiDetailPage implements OnDestroy {
     })
   }
 
-  protected onPreviousEpisode() {
-    this.trackingService.track('goToPreviousEpisode')
-    const currentIndex = this.$currentEpisodeIndex()
-    const playlist = this.$playlist()
-    if (currentIndex > 0) {
-      const previousEpisode = playlist[currentIndex - 1]
-      this.changeEpisode(previousEpisode)
-    }
-  }
-
-  protected onNextEpisode() {
-    this.trackingService.track('goToNextEpisode')
-    const currentIndex = this.$currentEpisodeIndex()
-    const playlist = this.$playlist()
-    if (currentIndex >= 0 && currentIndex < playlist.length - 1) {
-      const nextEpisode = playlist[currentIndex + 1]
-      this.changeEpisode(nextEpisode)
-    }
-  }
-
   private mediaSubscription: Subscription | null = null
 
-  private subscribeMediaStream(url: string) {
-    if (this.mediaSubscription) {
-      this.mediaSubscription.unsubscribe()
-    }
+  private loadEpisode(url: string) {
+    this.$isVideoUrlLoading.set(true)
+    this.$isVideoUrlError.set(false)
+    this.$mediaList.set([])
+    // An empty URL unloads the current video.
+    this.$videoUrl.set('')
+    void this.headerRules.releaseAll()
+    this.mediaSubscription?.unsubscribe()
 
-    this.mediaSubscription = defer(() => {
-      return this.kazumiService.getMediaInfoStream(url).pipe(
+    const isCurrent = () => this.$selectedEpisode()?.url === url
+
+    this.mediaSubscription = defer(() =>
+      this.kazumiService.getMediaInfoStream(url).pipe(
         concatMap(async (mediaInfo) => {
           await this.headerRules.ensureAll(url, mediaInfo)
           return mediaInfo
@@ -559,35 +461,27 @@ export class KazumiDetailPage implements OnDestroy {
           this.trackingService.track('fetchMediaInfo', {
             mediaInfo,
             episode: this.$selectedEpisode(),
-            show: this.$searchDetails(),
+            show: { title: this.q(), url: this.url(), policy: this.$policy() },
           })
-          // if no video is available yet, set it to the first one found
           if (mediaInfo[0] && !this.$videoUrl()) {
             this.$videoUrl.set(mediaInfo[0].src)
           }
           this.$mediaList.set(mediaInfo)
         })
       )
-    })
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: (err: unknown) => {
           console.warn('Failed to get the episode media', err)
           this.$isVideoUrlLoading.set(false)
-          if (
-            this.$selectedEpisode()?.url === url &&
-            this.$mediaList().length === 0
-          ) {
+          if (isCurrent() && this.$mediaList().length === 0) {
             this.$isVideoUrlError.set(true)
           }
         },
         complete: () => {
           this.$isVideoUrlLoading.set(false)
-          if (
-            this.$selectedEpisode()?.url === url &&
-            this.$mediaList().length === 0
-          ) {
-            // the episode might have changed, but if we are still on the same episode, and there are no media found, then set the error
+          if (isCurrent() && this.$mediaList().length === 0) {
             this.$isVideoUrlError.set(true)
           }
         },

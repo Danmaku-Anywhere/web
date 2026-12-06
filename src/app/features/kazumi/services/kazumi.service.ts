@@ -425,6 +425,10 @@ export class KazumiService {
     return newStream$
   }
 
+  forgetMediaInfo(url: string) {
+    this.mediaStreamCache.delete(url)
+  }
+
   setActivePolicy(policy: KazumiPolicy | null) {
     this.$_activePolicy.set(policy)
   }
